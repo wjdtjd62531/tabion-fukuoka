@@ -1,17 +1,20 @@
 *{box-sizing:border-box}
-:root{--ink:#14253e;--green:#007f73;--line:#d9e3e7;--wash:#e2f7ef;color:var(--ink);background:#f7fafa;font:16px/1.6 "Yu Gothic UI","Meiryo","Malgun Gothic",Arial,sans-serif;accent-color:var(--green)}
+@font-face{font-family:TabionSans;src:url(PretendardVariable.woff2) format('woff2');font-weight:100 900;font-display:swap}
+@font-face{font-family:TabionJP;src:url(TabionJP.ttf) format('truetype');font-weight:100 900;font-display:swap}
+:root{--ink:#14253e;--green:#007f73;--line:#d9e3e7;--wash:#e2f7ef;color:var(--ink);background:#f6f9fa;font:16px/1.55 TabionSans,TabionJP,system-ui,sans-serif;accent-color:var(--green);font-synthesis:none;letter-spacing:-.012em}
+html:lang(ja),[lang=ja]{font-family:TabionJP,TabionSans,"Hiragino Sans",sans-serif;letter-spacing:0}
 body,h1,h2{margin:0}
 button,select,input,a{font:inherit;color:inherit}
 button,a,label,select,input{cursor:pointer}
 button,a.primary,.badge,label,.top,.bar,.language,.filters,nav,h2,summary,.links,.badges,footer{display:flex;align-items:center;gap:9px}
 button,a.primary{border:0;background:none;justify-content:center;min-height:42px;padding:6px 10px;font-weight:700;text-decoration:none}
-svg{width:22px;height:22px;flex:none}
+:where(svg[aria-hidden=true]:not(.leaflet-zoom-animated)){width:22px;height:22px;flex:none}
 a,button:hover,h2 svg,summary svg,form label svg{color:var(--green)}
 :focus-visible{outline:3px solid #ea983d;outline-offset:2px}
 header{background:white;border-bottom:1px solid var(--line)}
 .bar,main,footer{width:min(1200px,94%);margin:auto}
 .bar,.top,footer{justify-content:space-between}
-.logo{font:1000 30px Arial,sans-serif;letter-spacing:1px;gap:4px;padding:0;-webkit-text-stroke:1px}
+.logo{padding:0}
 .logo img{width:177px;display:block}
 nav{gap:24px}
 nav button{height:72px;border-bottom:4px solid transparent;padding:4px 18px 0;font-size:17px}
@@ -27,7 +30,7 @@ h2,summary{font-size:24px;letter-spacing:-.04em;font-weight:800}
 summary{cursor:pointer;list-style:none}
 summary::-webkit-details-marker{display:none}
 summary span{margin-left:auto;display:flex;font-size:13px;align-items:center;color:var(--green)}
-details[open] summary span svg{transform:rotate(90deg)}
+details[open]>summary span svg{transform:rotate(90deg)}
 h2 svg,summary>svg{width:28px;height:28px}
 p,small{font-size:15px;line-height:1.65;color:#45596b;margin:12px 0 19px;overflow-wrap:anywhere}
 fieldset{padding:0 0 16px;border:0;min-width:0;border-bottom:1px solid var(--line);margin:16px 0}
@@ -40,7 +43,7 @@ input[type=checkbox]{width:20px;height:20px;flex:none;margin:0 2px 0 0}
 .segments>*{flex:1;white-space:nowrap;position:relative}
 .segments>*+*{border-left:1px solid var(--line)}
 .segments input{position:absolute;opacity:0;width:100%;height:100%;margin:0}
-.segments span{width:100%;text-align:center;font-weight:700;line-height:43px}
+.segments span{width:100%;display:grid;place-items:center;height:100%;min-height:44px;font-weight:650;line-height:1.3}
 .segments input:focus-visible+span{box-shadow:inset 0 0 0 3px orange}
 .top .segments button{min-width:95px}
 .segments input:checked+span,.segments [aria-pressed=true],.filters [aria-pressed=true],.primary,a.primary{color:white;background:var(--green)}
@@ -51,7 +54,7 @@ input[type=checkbox]{width:20px;height:20px;flex:none;margin:0 2px 0 0}
 article{position:relative;margin:14px 0;border:1px solid var(--line);border-radius:15px}
 article:hover{border-color:#69bbae}
 .open{width:100%;justify-content:start;text-align:left;gap:18px;padding:13px;font-weight:400}
-.number,.marker{background:var(--green);color:white;border-radius:50%;font:700 16px/32px Arial;text-align:center}
+.number,.marker{background:var(--green);color:white;border-radius:50%;font:700 16px/32px TabionSans,sans-serif;text-align:center}
 .number{position:absolute;top:8px;left:-47px;width:32px}
 .timeline article:not(:last-child):before{content:"";position:absolute;top:37px;bottom:-24px;left:-32px;width:2px;background:#8bcfc3}
 .photo{display:block;flex:none;width:31%;font-size:11px;font-weight:400;line-height:1.5;color:#546776;text-align:center}
@@ -125,6 +128,175 @@ footer{padding:24px 0 32px;flex-wrap:wrap}
  #map{height:40dvh;min-height:260px}.list{height:auto;min-height:0}
  .filters button{padding:4px 9px;font-size:13px}
  p{font-size:14px;margin:10px 0}
- .credits{font-size:11px}
+ .credits{font-size:12px}
  dialog .top{flex-wrap:nowrap}
+}
+html:lang(ko) :is(h1,h2,p,small,button,span,legend,summary,.hero div,.delta){word-break:keep-all;overflow-wrap:break-word}
+html:lang(ja){line-break:strict}
+p,small,strong,.hero div,.delta{ text-wrap:pretty }
+html:lang(ja) :is(.open small,.near small,form p,#result>p,.split p,.delta div){text-wrap:balance}
+h1,h2,legend,strong{text-wrap:balance}
+button,summary{min-height:44px}
+.hero{height:clamp(162px,15vw,202px)}
+.hero h1{font-size:clamp(30px,3vw,42px)}
+.hero>div{line-height:1.7}
+.layout{margin-top:17px}
+form label{min-height:43px}
+.top .segments button{min-height:42px}
+.why{margin:10px 0;font-size:15px}
+.routeTools,.anchor,.near,.checkrow,.leg{display:flex;align-items:center;gap:8px}
+.routeTools{flex-wrap:wrap;justify-content:space-between}
+.routeTools button,.anchor{border:1px solid #b5dad4;background:#f2fbf8;color:#006c62;border-radius:11px;font-size:14px}
+.anchor{margin-top:12px;text-align:left}
+.delta{font-size:14px;margin-top:10px;color:#445b69}
+.delta b{color:var(--green);margin-right:5px}
+.coverage{border:1px solid var(--line);border-radius:12px;padding:12px 15px 7px;margin:14px 0}
+.coverage summary{font-size:16px;letter-spacing:0;min-height:40px;flex-wrap:wrap;margin:-6px 0 0}
+.coverage[open] summary{margin-bottom:6px}
+.sequence{display:flex;align-items:center;flex-wrap:wrap;gap:3px 14px;margin:4px 0 10px}
+.sequence button{font-size:14px;padding:3px 0;min-height:37px;gap:6px;text-align:left}
+.sequence b{background:var(--green);color:white;font:700 13px/22px TabionSans,sans-serif;text-align:center;border-radius:50%;width:22px;flex:none}
+.checkrow{display:grid;grid-template-columns:21px minmax(105px,1fr) minmax(75px,.72fr) 2.6fr;gap:7px;border-top:1px solid #e9eff1;font-size:14px;line-height:1.5;min-height:46px}
+.checkrow svg{width:20px;color:var(--green)}
+.checkrow span:nth-child(3){font-weight:bold;color:#007367}
+.checkrow span:last-child{display:flex;flex-wrap:wrap;column-gap:12px}
+.checkrow button{font-size:14px;padding:4px 0;min-height:36px;text-align:left;color:#254f70;font-weight:600;text-decoration:underline;text-decoration-color:#b2cbd8;text-underline-offset:4px}
+.checkrow span.limited,.caution{color:#905019}
+.caution{background:#fff3de}
+.coverage small,.coverage .warn{margin:6px 0}
+.preview #map{min-height:0;height:235px}
+.preview p{font-size:14px;margin:10px 0 7px}
+.preview .credits{margin-top:3px}
+.timeline article:not(:last-child):before{display:none}
+.leg{font-size:14px;min-height:40px;font-weight:700;text-decoration:none;position:relative}
+.leg:before{content:'';position:absolute;left:-31px;top:-14px;bottom:-20px;border-left:2px dashed #65afa6}
+.near{color:#1f5362;background:#f1f7fa;text-align:left;justify-content:start;width:100%;font-size:14px;line-height:1.6;padding:9px 13px;margin:-6px 0 14px;border-radius:10px}
+.near small{margin:1px 0;font-size:13px;font-weight:400}
+.filters button{min-height:42px}
+.open small{font-size:15px}
+.wide{color:#006c62}
+dialog .top{flex-wrap:nowrap}
+@media(max-width:1020px){
+ .checkrow{grid-template-columns:20px 1fr auto;padding:7px 0;gap:2px 8px}
+ .checkrow span:last-child{grid-column:2/-1}
+ .hero h1{max-width:55%}
+}
+@media(max-width:760px){
+ .layout{margin-top:12px}
+ .hero{height:148px;font-size:13px}
+ .hero h1{font-size:clamp(20px,5.5vw,29px);max-width:63%}
+ .hero>div{max-width:68%;text-wrap:pretty;line-height:1.55}
+ .hero{background-image:linear-gradient(90deg,#d9f5f3 4%,#d9f5f3ee 42%,transparent 81%),url(bay.webp)}
+ .preview,.leg:before{display:none}
+ .routeTools button{font-size:14px;padding:6px 9px;gap:5px}
+ .routeTools svg{width:18px}
+ .coverage{padding:11px 12px}
+ .checkrow span:last-child{grid-column:1/-1}
+ .checkrow button{min-height:38px}
+ .segments span,.field input,.field select{font-size:16px}
+ .field input,.field select{min-height:44px}
+ .badge,nav button{font-size:13px}
+ .top .segments button{font-size:14px}
+ .leg{justify-content:center}
+ .list .number+.open strong{padding-left:31px}
+ #result{scroll-margin-top:10px}
+}
+@media(max-width:365px){
+ .hero{font-size:12px}
+ .hero h1{font-size:19px}
+ .top .segments{margin-left:auto}
+ .routeTools button{flex:1;font-size:13px;padding:4px}
+ .routeTools button svg{display:none}
+}
+/* Shared type rhythm and control sizing */
+button,select,input,.primary{line-height:1.4;letter-spacing:inherit}
+h1{font-weight:800;letter-spacing:-.038em}
+h2,summary{letter-spacing:-.025em;line-height:1.35;font-weight:750}
+:lang(ja):is(h1,h2,summary,strong){letter-spacing:-.015em}
+h2 svg,summary>svg{width:25px;height:25px}
+summary{gap:10px}
+summary span{gap:4px;line-height:1.4}
+summary span svg{width:17px;height:17px}
+summary span,b#familyInfo{font-weight:600;font-variant-numeric:tabular-nums}
+strong{font-weight:720;line-height:1.42;letter-spacing:-.018em}
+form>p,.why,.open small,dialog p{font-weight:450;line-height:1.72}
+form>p{margin:8px 0 22px}
+legend{margin-bottom:11px}
+form label{font-weight:520;gap:12px}
+fieldset label svg{width:20px;height:20px}
+input[type=checkbox]{width:19px;height:19px;margin:0}
+.language{min-height:40px;padding:4px 10px;gap:6px}
+.language svg{width:19px;height:19px}
+.language select{height:30px;font-size:15px}
+.field{min-height:46px;gap:8px;font-weight:650}
+.field input,.field select{min-height:44px;line-height:1.35;font-weight:500;font-size:15px;color:var(--ink);padding:7px 9px}
+.field input::-webkit-date-and-time-value{text-align:left}
+.top .segments button,.filters button,.routeTools button,.anchor{font-weight:630}
+.top .segments button{padding:8px 16px;gap:7px}
+.top .segments svg{width:20px;height:20px}
+.filters button,.routeTools button{padding:9px 14px}
+.routeTools{justify-content:start;gap:10px}
+.routeTools button:first-child{background:var(--green);color:white;border-color:var(--green)}
+.preview{margin-top:18px}
+.preview p{margin-top:6px}
+.badge{font-weight:550;line-height:1.5;padding:5px 9px}
+.checkrow span:last-child{column-gap:14px}
+.checkrow button{line-height:1.6;text-underline-offset:3px}
+.checkrow span:nth-child(3){font-size:13px;font-weight:650}
+.leaflet-container{font-family:inherit}
+.hero>div{font-weight:530;line-height:1.65}
+@media(min-width:1021px){
+ :lang(ko):is(.open small,.why,form label,form>p,dialog p){font-size:16px}
+ .box{padding:24px 26px}
+ .hero{height:clamp(160px,14.5vw,200px);background-size:100% 100%,auto 122%}
+ .bar{padding:0 3px}
+ .checkrow{grid-template-columns:22px minmax(108px,1fr) minmax(75px,.72fr) 3fr}
+}
+@media(max-width:1020px){
+ .top .segments button{padding:8px 10px}
+ .filters button,.routeTools button{padding:8px 11px}
+}
+@media(max-width:760px){
+ .hero{padding:0 15px}
+ .hero h1{line-height:1.34;font-size:clamp(19px,5.4vw,28px)}
+ .hero>div{font-size:clamp(12px,3.4vw,15px)}
+ .box{padding:16px}
+ details.box{padding-block:11px}
+ details.box[open]{padding-bottom:14px}
+ .top{gap:7px}
+ h2,summary{font-size:19px;gap:7px}
+ h2 svg,summary>svg{width:22px;height:22px}
+ .top .segments button{padding:7px 9px;gap:5px;min-width:54px;font-size:14px;min-height:40px}
+ .top .segments svg{width:17px;height:17px}
+ .sequence{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:2px 10px;margin:7px 0 10px}
+ .sequence button{min-height:40px;justify-content:start;line-height:1.45}
+ .sequence button:only-child{grid-column:1/-1}
+ .routeTools{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
+ .routeTools button:only-child{grid-column:1/-1}
+ .routeTools button{padding-inline:4px}
+ html:lang(en) .sequence{grid-template-columns:100%}
+ .coverage{padding:8px 11px}
+ .coverage summary{margin:0;min-height:35px;font-size:15px}
+ .checkrow span:last-child{column-gap:12px}
+ .field input,.field select{font-size:16px}
+ .filters button{padding:9px 11px}
+ .routeTools button{padding:9px 4px;gap:5px;min-height:44px}
+ .filters{gap:7px}
+ .open{gap:10px}
+ .badge{padding:5px 7px}
+ .photo{font-size:12px}
+ .language{min-height:36px;padding:3px 7px}
+ nav button{font-size:13px;gap:3px;font-weight:650}
+}
+@media(max-width:389px){
+ .routeTools button svg{display:none}
+}
+@media(max-width:365px){
+ .box{padding-inline:12px}
+ .hero{padding:0 11px}
+ h2,summary{font-size:17px;gap:6px}
+ .top .segments button{padding:6px;gap:4px;min-width:48px;font-size:13px}
+ .routeTools button{padding:7px 5px}
+ .filters button{padding:8px}
+ .coverage summary{font-size:14px}
 }
