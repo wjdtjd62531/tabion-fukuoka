@@ -459,6 +459,10 @@ function locateTrip(){
  },fail,{timeout:10000,maximumAge:60000});
 }
 dialog.addEventListener('close',()=>{draft=null;drag=null;dialog.classList.remove('editor')});
+// Prevent a fast handle drag from suppressing the next tap as a fling.
+dialog.addEventListener('touchstart',e=>{
+ if(e.cancelable&&e.target.closest('.handle'))e.preventDefault();
+},{passive:false});
 dialog.addEventListener('pointerdown',e=>{
  const handle=e.target.closest('[data-handle]');
  if(!handle||!draft||e.button!==0)return;
