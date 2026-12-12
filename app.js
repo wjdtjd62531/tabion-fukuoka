@@ -102,7 +102,14 @@ function recommend(){
  return {stops,missing,why:why+(rain?tr(' 屋内中心です。移動中の雨にご注意ください。| 실내 중심이에요. 이동 중에는 비에 대비하세요.| Indoor stops. Transfers may be exposed to rain.'):tr(' お子さんのペースで巡りましょう。| 아이의 속도에 맞춰 둘러보세요.| Follow your child’s pace.'))};
 }
 const heartTitle=id=>saved.has(id)?tr('保存を解除|저장 해제|Unsave'):tr('保存する|저장하기|Save');
-const picture=p=>p.pic==null?'':'<span class="photo" style="--x:'+p.pic%3*50+'%;--y:'+Math.floor(p.pic/3)*50+'%"></span>';
+function picture(p,full=false){
+ const id=p.id, city=photos[id], source=commons[id];
+ if(!city&&!source)return '';
+ const label=city?'写真提供：福岡市'+(id==='abura'?' · 撮影者：Fumio Hashimoto':id==='umi'?' · lehualehua':''):source[1]+' · CC BY-SA '+source[2];
+ const url=city?'https://showcase.city.fukuoka.lg.jp/photo/img'+city+'.html':'https://commons.wikimedia.org/wiki/File:'+encodeURIComponent(source[0]);
+ const credit=full?`<a href="${url}" target="_blank" rel="noopener">${label}</a>`+(city?'':` · <a target="_blank" rel="noopener" href="https://creativecommons.org/licenses/by-sa/${source[2]}/">License</a> · resized / cropped`):label;
+ return `<span class="photo"><img src="place-${id}.webp" alt=""><span>${credit}</span></span>`;
+}
 const badges=p=>[...p.tags].map(k=>'<span class="badge">'+icon(glyph[k])+tr(tags[k])+'</span>').join('');
 const highlights={
  shika:'海沿いの島歩き|해안 따라 섬 산책|Island coastline',noko:'季節の花と博多湾|계절 꽃과 하카타만|Seasonal flowers and bay views',
@@ -175,7 +182,7 @@ function render(){
  if(map){map.remove();map=null}
  document.documentElement.lang=langs[lang];
  document.title='TABION · '+tr('子どもと楽しむ福岡|아이와 함께하는 후쿠오카|Fukuoka with kids');
- $('header').innerHTML=`<div class="bar"><button class="logo" data-tab="0">${icon('pin')}TABION</button>
+ $('header').innerHTML=`<div class="bar"><button class="logo" data-tab="0"><img src="logo.png" alt="TABION"></button>
  <nav>${tabs.map((t,i)=>`<button data-tab="${i}" aria-pressed="${view===i}">${icon(['calendar','map','heart'][i])}${tr(t)}</button>`).join('')}</nav>
  <label class="language">${icon('globe')}<select aria-label="Language" id="lang">${['日本語','한국어','English'].map((l,i)=>`<option value="${i}" ${lang===i?'selected':''}>${l}</option>`).join('')}</select></label></div>`;
  $('main').innerHTML=view===0?`<section class="hero"><h1>${tr('子どもと楽しむ福岡|아이와 함께하는 후쿠오카|Fukuoka with kids')}</h1><div>${tr('授乳も、お昼寝も、旅の一部。<br>家族のペースで巡る一日を。|수유와 낮잠도 여행의 일부니까요.<br>우리 가족의 속도에 맞춰 하루를 계획해요.|Make room for feeds and naps.<br>Explore the city at your family’s pace.')}</div></section>
@@ -183,7 +190,7 @@ function render(){
  view===1?explore():`<section class="box saved"><h2>${icon('heart')}${tr(tabs[2])} · ${saved.size}</h2>
  ${saved.size?[...saved].map(id=>card(db[id])).join(''):`<p>${tr('気になる場所のハートを押すと、ここに保存されます。|장소 옆 하트를 누르면 여기에 저장돼요.|Tap the heart next to a place to save it here.')}</p><button class="primary" data-filter="all">${tr(tabs[1])}</button>`}</section>`;
  if(view===1) drawMap();
- $('footer').innerHTML=`<span>${storage?tr('設定と保存先はこのブラウザのみ|설정과 장소는 현재 브라우저에만 저장|Saved only in this browser'):tr('保存不可|저장 불가|Storage unavailable')} · ${tr('イラストはイメージです|삽화는 실제와 다를 수 있어요|Illustrative artwork')}</span><span id="network"></span>`;
+ $('footer').innerHTML=`<span>${storage?tr('設定と保存先はこのブラウザのみ|설정과 장소는 현재 브라우저에만 저장|Saved only in this browser'):tr('保存不可|저장 불가|Storage unavailable')} · ${tr('写真は撮影当時のものです|사진은 촬영 당시 모습입니다|Photos may show earlier conditions')}</span><span id="network"></span>`;
  network();
 }
 const dialog=$('dialog');
@@ -191,10 +198,10 @@ function show(p){
  current=p;
  const href='https://www.google.com/maps/dir/?api=1&destination='+encodeURIComponent(p.names[0]+' 福岡');
  dialog.innerHTML=`<div class="top"><h2>${name(p)}</h2><button data-close aria-label="${tr('閉じる|닫기|Close')}">${icon('close')}</button></div>
- ${lang?`<p lang="ja">${p.names[0]}</p>`:''}${picture(p)}
+ ${lang?`<p lang="ja">${p.names[0]}</p>`:''}${picture(p,true)}
  <div class="badges">${badges(p)}</div>
  ${closed(p)?`<p class="warn">${tr(closedText)}</p>`:''}
- <p>${detailText(p)}</p>
+ <p>${detailText(p)}</p>${p.id==='faam'?'<p>'+tr('写真は博多リバレインの外観です。|사진은 하카타 리버레인 외관입니다.|Photo shows the Hakata Riverain complex.')+'</p>':''}
  ${p.id==='canal'?`<p>${tr('貸出対象は生後1か月〜満3歳、20kg以下。身分証明証または預り金が必要です。|생후 1개월~만 3세, 20kg 이하 대여 가능. 신분증 또는 보증금이 필요해요.|Loans for ages 1 month to 3 years, up to 20 kg. Bring ID or a deposit.')}</p>`:''}
  ${p.id==='marine'?`<p>${tr('ベビーカーは台数限定、保証金500円。|유모차 수량 한정, 보증금 500엔.|Limited strollers. Refundable ¥500 deposit.')}</p>`:''}
  <p>${tr('離乳食の温め・段差の有無は未確認です。|이유식 가열과 이동 구간 단차는 미확인입니다.|Baby food heating and step-free access are unverified.')} ${tr(tip)}</p>

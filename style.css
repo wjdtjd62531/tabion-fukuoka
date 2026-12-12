@@ -12,8 +12,7 @@ header{background:white;border-bottom:1px solid var(--line)}
 .bar,main,footer{width:min(1200px,94%);margin:auto}
 .bar,.top,footer{justify-content:space-between}
 .logo{font:1000 30px Arial,sans-serif;letter-spacing:1px;gap:4px;padding:0;-webkit-text-stroke:1px}
-.logo svg{fill:var(--green);color:var(--green);width:31px;height:36px}
-.logo circle{fill:white}
+.logo img{width:177px;display:block}
 nav{gap:24px}
 nav button{height:72px;border-bottom:4px solid transparent;padding:4px 18px 0;font-size:17px}
 nav [aria-pressed=true]{color:var(--green);border-color:currentColor}
@@ -55,7 +54,10 @@ article:hover{border-color:#69bbae}
 .number,.marker{background:var(--green);color:white;border-radius:50%;font:700 16px/32px Arial;text-align:center}
 .number{position:absolute;top:8px;left:-47px;width:32px}
 .timeline article:not(:last-child):before{content:"";position:absolute;top:37px;bottom:-24px;left:-32px;width:2px;background:#8bcfc3}
-.photo{display:block;flex:none;width:31%;aspect-ratio:1.5;border-radius:10px;background:url(places.webp) var(--x) var(--y)/300% 300%}
+.photo{display:block;flex:none;width:31%;font-size:11px;font-weight:400;line-height:1.5;color:#546776;text-align:center}
+.photo img{width:100%;height:auto;border-radius:9px;display:block;margin-bottom:4px}
+.open .photo img{aspect-ratio:1.6;object-fit:cover}
+dialog .photo img{max-height:35dvh;object-fit:contain}
 .text{flex:1}
 strong{display:block;padding-right:34px;font-size:20px;line-height:1.45;letter-spacing:-.025em}
 small{display:block;margin:6px 0 10px;font-size:14px}
@@ -96,7 +98,7 @@ footer{padding:24px 0 32px;flex-wrap:wrap}
 }
 @media(max-width:760px){
  body{padding-bottom:calc(72px + env(safe-area-inset-bottom))}
- .bar{height:60px}.logo{font-size:24px}.logo svg{width:25px}
+ .bar{height:60px}.logo img{width:136px}
  .language{padding:4px 7px;font-size:14px}
  nav{position:fixed;inset:auto 0 0;background:white;z-index:1100;box-shadow:0 -1px 6px #072c4414;padding-bottom:env(safe-area-inset-bottom)}
  nav button{flex:1;flex-direction:column;height:68px;gap:2px;font-size:12px;padding:6px 0;border-top:3px solid transparent;border-bottom:0}
@@ -109,14 +111,14 @@ footer{padding:24px 0 32px;flex-wrap:wrap}
  .timeline,.list{padding:0}
  .timeline article:before{display:none}
  .number{top:8px;left:8px;font-size:14px;width:27px;line-height:27px;pointer-events:none}
- article:not(:has(.photo)) strong,.list .number+.open strong{padding-left:31px}
+ .number+.open strong{padding-left:31px}
  .open{display:block;padding:11px}
- .open .photo{margin:0 0 10px;width:100%;background-size:300% auto;aspect-ratio:2.35}
- .open:has(.photo) strong{padding:0}
- article:has(.photo) .heart,article:has(.photo) .number{background:white;border-radius:50%;color:var(--green);top:16px;left:16px}
- article:has(.photo) .heart{left:auto;right:16px;min-height:36px;width:36px}
- .list article:has(.photo) .number{top:9px;left:7px;color:white;background:var(--green)}
- .list article:has(.photo) .heart{top:4px;right:4px}
+ .open:has(.photo){display:grid;grid-template-columns:100%;gap:8px}
+ .open:has(.photo) .text{display:contents}
+ .open .photo{width:100%;grid-row:2}
+ .open strong{min-height:27px}
+ .open small{margin:0}
+ .saved article .open strong{padding-left:0}
  .badge{font-size:12px;padding:4px 6px}
  .top .segments button{font-size:13px;gap:4px;min-width:52px;padding:4px 7px;min-height:37px}
  .segments svg{width:17px}

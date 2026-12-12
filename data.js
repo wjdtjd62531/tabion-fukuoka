@@ -76,3 +76,11 @@ const db = Object.fromEntries(locations.map(([id,ko,point,urls])=>{
  return [id,{id,names:[ja,ko,en],point,urls,pic,tags,closed,info}];
 }));
 
+const photos={"hakata":"1136","tower":"0416","art":"1350","momochi":"1040","kushida":"1333","umi":"1237","noko":"1230","bayside":"0781","shika":"1056","zoo":"1331","odo":"0203","island":"0909","abura":"0678","faam":"0436"};
+const commons={
+ canal:['Canal_City_Hakata_from_Nadanokawahashi_Bridge.jpg','そらみみ','4.0'],
+ ohori:['Ōhori_park_landscape.jpg','Tauceticentrum','4.0'],
+ museum:['Fukuoka_city_museum_01.JPG','Miya.m','4.0'],
+ marine:['Marine_World_Uminonakamichi.jpg','STA3816','3.0'],
+ science:['Fukuoka_City_Science_Museum_20180801.jpg','そらみみ','4.0']
+};
