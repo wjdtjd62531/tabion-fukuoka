@@ -458,36 +458,69 @@ function locateTrip(){
   editor();
  },fail,{timeout:10000,maximumAge:60000});
 }
-dialog.addEventListener('close',()=>{draft=null;drag=null;dialog.classList.remove('editor')});
+dialog.addEventListener('close',e=>{finishDrag(e);draft=null;dialog.classList.remove('editor')});
 // Prevent a fast handle drag from suppressing the next tap as a fling.
 dialog.addEventListener('touchstart',e=>{
  if(e.cancelable&&e.target.closest('.handle'))e.preventDefault();
 },{passive:false});
 dialog.addEventListener('pointerdown',e=>{
  const handle=e.target.closest('[data-handle]');
- if(!handle||!draft||e.button!==0)return;
+ if(!handle||!draft||drag||e.button!==0||!e.isPrimary)return;
+ e.preventDefault();
  handle.setPointerCapture(e.pointerId);
- drag={from:+handle.dataset.handle,to:+handle.dataset.handle,pointer:e.pointerId};
- handle.parentElement.classList.add('moving');
+ const rows=[...dialog.querySelectorAll('.editRow')];
+ const boxes=rows.map(row=>row.getBoundingClientRect());
+ const from=+handle.dataset.handle;
+ drag={rows,boxes,from,to:from,pointer:e.pointerId,start:e.clientY,y:e.clientY,scroll:dialog.scrollTop,frame:0};
+ rows[from].classList.add('moving');
+ dialog.classList.add('sorting');
 });
+function positionDrag(){
+ const d=drag;
+ if(!d)return;
+ const {rows,boxes,from}=d;
+ const offset=d.y-d.start+dialog.scrollTop-d.scroll;
+ const top=boxes[from].top+offset;
+ let to=0;
+ while(to<rows.length-1&&top>=(boxes[to].top+boxes[to+1].top)/2)to++;
+ rows[from].style.transform='translateY('+offset+'px)';
+ if(to===d.to)return;
+ d.to=to;
+ rows.forEach((row,i)=>{
+  if(i===from)return;
+  const target=i>from&&i<=to?i-1:i<from&&i>=to?i+1:i;
+  row.style.transform='translateY('+(boxes[target].top-boxes[i].top)+'px)';
+ });
+}
+function scrollDrag(){
+ if(!drag)return;
+ drag.frame=0;
+ const top=dialog.querySelector('.top').getBoundingClientRect().bottom;
+ const bottom=dialog.querySelector('.editFoot').getBoundingClientRect().top;
+ const before=dialog.scrollTop;
+ const speed=(drag.to>0?Math.min(0,drag.y-top-36):0)+
+  (drag.to<drag.rows.length-1?Math.max(0,drag.y-bottom+36):0);
+ if(speed)dialog.scrollTop+=Math.max(-12,Math.min(12,speed/4));
+ positionDrag();
+ if(dialog.scrollTop!==before)drag.frame=requestAnimationFrame(scrollDrag);
+}
 dialog.addEventListener('pointermove',e=>{
  if(!drag||drag.pointer!==e.pointerId)return;
- const rows=[...dialog.querySelectorAll('.editRow')];
- if(e.clientY<dialog.getBoundingClientRect().top+60)dialog.scrollTop-=12;
- if(e.clientY>dialog.getBoundingClientRect().bottom-80)dialog.scrollTop+=12;
- let min=Infinity;
- rows.forEach((row,i)=>{
-  const box=row.getBoundingClientRect(),gap=Math.abs(e.clientY-box.top-box.height/2);
-  if(gap<min){min=gap;drag.to=i}
- });
- rows.forEach((row,i)=>row.classList.toggle('drop',i===drag.to));
+ drag.y=e.clientY;
+ positionDrag();
+ if(!drag.frame)drag.frame=requestAnimationFrame(scrollDrag);
 });
-for(const event of ['pointerup','pointercancel'])dialog.addEventListener(event,e=>{
- if(!drag||drag.pointer!==e.pointerId)return;
- const {from,to}=drag;drag=null;
- dialog.querySelectorAll('.editRow').forEach(el=>el.classList.remove('moving','drop'));
- if(event==='pointerup')moveStop(from,to);
-});
+function finishDrag(e){
+ if(!drag||e.pointerId!=null&&drag.pointer!==e.pointerId)return;
+ if(e.type==='pointerup'){drag.y=e.clientY;positionDrag()}
+ const {from,to,rows,frame}=drag;drag=null;
+ cancelAnimationFrame(frame);
+ dialog.classList.remove('sorting');
+ rows.forEach(row=>{row.classList.remove('moving');row.style.transform=''});
+ if(e.type==='pointerup')moveStop(from,to);
+}
+for(const event of ['pointerup','pointercancel','lostpointercapture'])dialog.addEventListener(event,finishDrag);
+window.addEventListener('blur',finishDrag);
 function editAction(d){
  const {ids}=draft;
  draft.pending=false;

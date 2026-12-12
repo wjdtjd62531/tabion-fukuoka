@@ -315,8 +315,13 @@ input[type=checkbox]{width:19px;height:19px;margin:0}
 .editRow button{min-height:34px;padding:2px;width:100%;font-size:20px}
 .editRow button:disabled,.editor button:disabled{opacity:.43;cursor:default}
 .handle{touch-action:none;cursor:grab;user-select:none;-webkit-user-select:none;display:grid;place-items:center;align-self:stretch;font:26px system-ui;color:#527484}
-.moving{opacity:.6}
-.editRow.drop{border-color:var(--green);box-shadow:0 0 0 2px var(--green)}
+.editor.sorting{user-select:none;overflow-anchor:none;cursor:grabbing}
+.sorting .editRow{will-change:transform}
+.sorting .moving{position:relative;z-index:1;background:white;border-color:var(--green);box-shadow:0 6px 18px #12365435}
+.moving .handle{cursor:grabbing;color:var(--green)}
+@media(prefers-reduced-motion:no-preference){
+ .sorting .editRow:not(.moving){transition:transform 140ms ease-out}
+}
 .addStop,.assist,.editTools,.editFoot{display:flex;align-items:center;gap:10px}
 .addStop{color:var(--green);margin:12px 0}
 .addStop select{border-color:#83c9bd;font-weight:650}
