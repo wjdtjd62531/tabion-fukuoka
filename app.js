@@ -817,7 +817,7 @@ document.addEventListener('click',e=>{
    if(active.has(d.filter))active.delete(d.filter);else active.add(d.filter);
    filter=[...active].join('')||'all';
   }else filter=d.filter||(view===1?'course':'all');
-  render();window.scrollTo(0,0);
+  render();window.scrollTo(0,0);$('main').scrollTop=0;
  }else if('reset'in d){previous=recommend().stops;plan={...defaults};persist();render();$('details').open=true}
  else if('focus'in d||'unpin'in d){
   if(dialog.open)dialog.close();
