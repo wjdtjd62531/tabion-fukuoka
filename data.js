@@ -48,7 +48,7 @@ const locations = [["hakata", "하카타역", [33.5898, 130.4206 ],
  ["https://www.crossroadfukuoka.jp/spot/12437"]]];
 // Japanese, English, illustration index, typical closing weekday, notes (ja|ko|en).
 const guide = {
- hakata:['JR博多シティ','JR Hakata City',0,0,'博多駅直結。アミュプラザ9階に授乳室。ベビーカーの貸し出しもあります。|하카타역과 연결돼요. 아뮤플라자 9층에 수유실이 있고 유모차도 빌릴 수 있어요.|At Hakata Station. Find a nursing room on Amu Plaza 9F. Stroller loans are available.'],
+ hakata:['JR博多シティ','JR Hakata City',0,0,'博多駅直結。各階に授乳室とおむつ替え。ベビーカーは無料で借りられます。|하카타역과 연결돼요. 여러 층에 수유실과 기저귀 교환대가 있고 유모차는 무료로 빌려요.|At Hakata Station. Nursing and changing rooms on several floors; free stroller loans.'],
  canal:['キャナルシティ博多','Canal City Hakata',1,0,'ノースビル地下1階に個室授乳室と調乳機。ベビーカーはセンターウォーク1階で。|노스빌딩 지하 1층에 개별 수유실과 조유기가 있어요. 유모차는 센터워크 1층에서 대여해요.|Private nursing room and formula water in North Building B1. Ask at Center Walk 1F for a stroller.'],
  ohori:['大濠公園','Ohori Park',2,0,'池のほとりをひと休みしながら散歩。お子さんの様子に合わせて折り返しましょう。|호숫가를 따라 걷다가 아이의 컨디션에 맞춰 돌아오세요.|Take a lakeside stroll and turn back whenever your child needs a break.'],
  tower:['福岡タワー','Fukuoka Tower',3,0,'海を見渡せる展望室へはベビーカーで入場可。授乳室は1階の女性用トイレ内です。|유모차로 바다 전망대에 들어갈 수 있어요. 수유실은 1층 여성 화장실 안에 있어요.|Take a stroller to the observation deck. The nursing room is inside the women’s restroom on 1F.'],
@@ -59,7 +59,7 @@ const guide = {
  umi:['海の中道海浜公園','Uminonakamichi Seaside Park',8],
  shika:['志賀島','Shikanoshima Island'],noko:['のこのしまアイランドパーク','Nokonoshima Island Park'],
  island:['アイランドシティ中央公園','Island City Central Park'],odo:['小戸公園','Odo Park'],imazu:['今津運動公園','Imazu Sports Park'],
- seinan:['西南杜の湖畔公園','Seinan Mori Lakeside Park'],hibaru:['桧原運動公園','Hibaru Sports Park'],abura:['ABURAYAMA FUKUOKA','Aburayama Fukuoka'],zoo:['福岡市動植物園','Fukuoka Zoo & Botanical Garden'],
+ seinan:['西南杜の湖畔公園','Seinan Mori Lakeside Park'],hibaru:['桧原運動公園','Hibaru Sports Park'],abura:['ABURAYAMA FUKUOKA','Aburayama Fukuoka'],zoo:['福岡市動植物園','Fukuoka Zoo & Botanical Garden',null,1],
  aikuru:['福岡市立中央児童会館 あいくる','Aikuru Children’s Center',null,1,'親子で遊べる施設。授乳コーナーは職員にお声がけください。月末も休館に注意。|보호자와 아이가 함께 노는 공간이에요. 수유 공간은 직원에게 문의하세요. 월말 휴관도 확인하세요.|Play together here. Ask staff for nursing access. Check month-end closures too.'],
  lalaport:['ららぽーと福岡','LaLaport Fukuoka',null,0,'1〜3階の各階に授乳室とおむつ交換台のあるベビー休憩室があります。|1~3층 각 층 아기 휴게실에 수유실과 기저귀 교환대가 있어요.|Baby rooms on floors 1–3 include nursing and changing facilities.'],
  bayside:['ベイサイドプレイス博多','Bayside Place Hakata'],kushida:['櫛田神社','Kushida Shrine'],
@@ -68,20 +68,81 @@ const guide = {
 };
 // Family facilities. n nursing, s stroller loan, f packed food, r rest space, d changing table.
 // s: yes | cond (check terms) | no (checked, not available) | unknown. A missing key means unknown.
-// by: field (on-site check) | report (visitor report); omitted means the place's official source in locations.
-// at: check date YYYY-MM-DD, only when known. ages: eligible age groups (0 0–1, 1 2–3, 2 4–6, 3 7+).
-// note (ja|ko|en) is shown in the place detail.
+// by: field (on-site check) | report (visitor report); omitted means official/public info.
+// at: check date YYYY-MM-DD (official items default to checkedOn). u: source URL when not the place's first link.
+// ages: eligible age groups (0 0–1, 1 2–3, 2 4–6, 3 7+). note (ja|ko|en) is shown in the place detail.
+const checkedOn='2026-12-13';
+const art_bf='https://www.fukuoka-art-museum.jp/guide/barrierfree/', sci='https://www.fukuokacity-kagakukan.jp/use/faq.html';
+const uminaka='https://uminaka-park.jp/guide/universal/', lala='https://mitsui-shopping-park.com/lalaport/fukuoka/service/';
+const imazuBaby='https://imazu-sportspark.jp/babystation/', bay='https://www.baysideplace.jp/info/', icPark='https://ic-centralpark.jp/parkinfo';
 const facilities = {
- hakata:{n:{s:'yes'},s:{s:'cond'}},
- canal:{n:{s:'yes'},s:{s:'cond',ages:[0,1],note:'貸出対象は生後1か月〜満3歳、20kg以下。身分証明証または預り金が必要です。|생후 1개월~만 3세, 20kg 이하 대여 가능. 신분증 또는 보증금이 필요해요.|Loans for ages 1 month to 3 years, up to 20 kg. Bring ID or a deposit.'},d:{s:'yes'}},
- tower:{n:{s:'cond'},s:{s:'cond'}},
- art:{n:{s:'yes'},s:{s:'cond'},r:{s:'yes'}},
- museum:{n:{s:'yes'},r:{s:'yes'},f:{s:'yes'}},
- science:{n:{s:'yes'},d:{s:'yes'},r:{s:'yes'}},
- marine:{n:{s:'yes'},s:{s:'cond',note:'ベビーカーは台数限定、保証金500円。|유모차 수량 한정, 보증금 500엔.|Limited strollers. Refundable ¥500 deposit.'},f:{s:'cond'}},
- aikuru:{n:{s:'yes'},d:{s:'yes'},r:{s:'yes'}},
- lalaport:{n:{s:'yes'},d:{s:'yes'}},
- faam:{n:{s:'yes'},d:{s:'yes'}}
+ hakata:{n:{s:'yes',note:'アミュプラザ6・7・9・10階、デイトス地下1階、博多阪急7階。|아뮤플라자 6·7·9·10층, 데이토스 지하 1층, 하카타 한큐 7층.|Amu Plaza 6F, 7F, 9F and 10F; Deitos B1F; Hakata Hankyu 7F.'},
+  d:{s:'yes',note:'アミュプラザ1・2階と屋上を除く各階、アミュエスト地下1階、博多阪急7階。|아뮤플라자 1·2층과 옥상을 뺀 각 층, 아뮤에스트 지하 1층, 한큐 7층.|Amu Plaza floors except 1F, 2F and the rooftop; Amu Est B1F; Hankyu 7F.'},
+  s:{s:'yes',note:'無料。アミュプラザ1・3階案内所、博多阪急1・7階。対象年齢の記載はありません。|무료. 아뮤플라자 1·3층 안내소, 한큐 1·7층. 대상 연령은 안내가 없어요.|Free at Amu Plaza 1F/3F information and Hankyu 1F/7F. No age limit stated.'},
+  r:{s:'cond',u:'https://www.jrhakatacity.com/information/hours/index.html',note:'屋上つばめの杜ひろば。悪天候時は閉鎖。|옥상 쓰바메노모리 광장. 악천후 시 폐쇄.|Rooftop garden, closed in bad weather.'}},
+ canal:{n:{s:'yes',note:'ノースビル地下1階の個室など館内6か所。|노스빌딩 지하 1층 개별실 등 6곳.|Six rooms, including a private room in North Building B1F.'},
+  d:{s:'yes',note:'地下1階シーコート、ノースビル地下1階、サウスビル3階。|지하 1층 시코트, 노스빌딩 지하 1층, 사우스빌딩 3층.|B1F Sea Court, North Building B1F and South Building 3F.'},
+  s:{s:'cond',ages:[0,1],note:'センターウォーク1階総合案内。生後1か月〜3歳未満・20kg以下。写真付き身分証、なければ預り金1,000円。|센터워크 1층 종합안내. 생후 1개월~만 3세 미만·20kg 이하. 사진 신분증, 없으면 보증금 1,000엔.|Center Walk 1F. Ages 1 month to under 3, up to 20 kg. Photo ID or a ¥1,000 deposit.'},
+  r:{s:'cond',note:'ノースビル地下1階 ippuku-room（7:00〜24:00、非喫煙者は無料）。|노스빌딩 지하 1층 ippuku-room(7:00~24:00, 비흡연자 무료).|ippuku-room, North Building B1F (7:00–24:00, free for non-smokers).'}},
+ ohori:{s:{s:'cond',u:'https://www.ohorikouen.jp/guide/',note:'駐車場で1台のみ。係員に申し出るか電話で予約。|주차장에서 1대만 빌려요. 관리원에게 요청하거나 전화 예약.|One stroller at the car park. Ask the attendant or reserve by phone.'}},
+ tower:{n:{s:'cond',note:'1階エントランスホールの女性用トイレ内です。|1층 엔트런스 홀 여성 화장실 안에 있어요.|Inside the women’s restroom in the 1F entrance hall.'},
+  s:{s:'yes',note:'無料。チケットカウンターで申し出ます。|무료. 매표소에 요청하세요.|Free. Ask at the ticket counter.'},
+  f:{s:'no',note:'展望室への飲食物の持ち込みは控えるよう案内されています。|전망실에는 음식 반입을 삼가 달라고 안내해요.|Please don’t bring food to the observation deck.'},
+  r:{s:'cond',u:'https://www.fukuokatower.co.jp/floor/1f.php',note:'1階ファミリーマートのイートインスペース。|1층 패밀리마트 이트인 공간.|Eat-in space at the 1F FamilyMart.'}},
+ art:{n:{s:'yes',note:'2階キッズスペース「森のたね」。男性保護者も使える休憩室と女性専用室。|2층 키즈 공간 「모리노타네」. 남성 보호자도 쓰는 휴게실과 여성 전용실.|2F kids space: a room open to fathers and a women-only room.'},
+  d:{s:'yes',u:art_bf,note:'館内すべてのトイレエリアでおむつ交換ができます。2階チケット売場裏のみんなのトイレにベビーシート。|관내 모든 화장실 구역에서 기저귀를 갈 수 있어요. 2층 매표소 뒤 모두의 화장실에 베이비시트.|Nappy changing in every restroom area. Baby seat in the 2F all-gender restroom behind the ticket desk.'},
+  s:{s:'yes',u:art_bf,note:'無料。1階総合案内。|무료. 1층 종합안내.|Free at 1F information.'},
+  f:{s:'no',u:'https://www.fukuoka-art-museum.jp/guide/',note:'飲食はカフェ・レストランのみ。キッズスペースも飲食不可。|음식은 카페·레스토랑에서만. 키즈 공간도 음식 금지.|Eat only in the café or restaurant, not in the kids space.'},
+  r:{s:'yes',note:'2階「森のたね」（畳・絵本）。保護者の付き添いが必要です。|2층 「모리노타네」(다다미·그림책). 보호자가 함께해야 해요.|2F kids space with tatami and picture books. A guardian must stay.'}},
+ museum:{n:{s:'cond',note:'1階。利用時は1階総合案内に申し出ます。|1층. 이용하려면 1층 종합안내에 요청하세요.|1F. Ask at 1F information to use it.'},
+  d:{s:'yes',note:'1階女性トイレ、2階男女トイレ、ガーデンテラスのトイレ。|1층 여성 화장실, 2층 남녀 화장실, 가든 테라스 화장실.|1F women’s, 2F men’s and women’s, and garden-terrace restrooms.'},
+  s:{s:'yes',note:'無料。1階総合案内。|무료. 1층 종합안내.|Free at 1F information.'},
+  f:{s:'yes',u:'https://museum.city.fukuoka.jp/about/information.html',note:'2階喫茶・談話室で持ち込み飲食ができます。1階はふた付き飲料のみ。|2층 담화실에서 가져온 음식을 먹을 수 있어요. 1층은 뚜껑 있는 음료만.|Bring your own food to the 2F lounge. Lidded drinks only on 1F.'},
+  r:{s:'yes',u:'https://museum.city.fukuoka.jp/about/information.html',note:'2階喫茶・談話室、屋外休憩所、ガーデンテラス。|2층 담화실, 야외 휴게 공간, 가든 테라스.|2F lounge, outdoor rest area and garden terrace.'}},
+ science:{n:{s:'yes',u:sci,note:'4階と6階。|4층과 6층.|4F and 6F.'},d:{s:'yes',u:sci,note:'各階の多目的トイレ。|각 층 다목적 화장실.|Accessible restroom on each floor.'},
+  s:{s:'yes',u:sci,note:'無料。3階総合案内。|무료. 3층 종합안내.|Free at 3F information.'},
+  f:{s:'cond',u:sci,note:'4階交流室と6階ホワイエのみ。団体利用・イベント時は不可。|4층 교류실과 6층 로비만. 단체 이용·행사 때는 불가.|4F lounge and 6F foyer only, not during school groups or events.'},
+  r:{s:'cond',u:sci,note:'平日は学校の団体利用で使えない日があります。|평일에는 학교 단체 이용으로 쓸 수 없는 날이 있어요.|Some weekdays the space is reserved for school groups.'}},
+ marine:{n:{s:'yes',note:'館内1か所。ミルク用のお湯があります。|관내 1곳. 분유용 온수가 있어요.|One room, with hot water for formula.'},
+  s:{s:'cond',note:'無料・台数限定。保証金500円（返却時に返金）。|무료·수량 한정. 보증금 500엔(반납 시 환불).|Free but limited. ¥500 deposit, refunded on return.'},
+  f:{s:'cond',note:'ショーのない時間のショープール観覧席、晴天時の芝生広場。|공연 없는 시간의 쇼풀 관람석, 맑은 날 잔디광장.|Show-pool stands when no show is on, or the lawn in fair weather.'}},
+ umi:{n:{s:'cond',u:uminaka,note:'「赤ちゃんの駅」6か所。授乳室は女性専用です。|「아기 쉼터」 6곳. 수유실은 여성 전용이에요.|Six baby stations. Nursing rooms are for women only.'},
+  d:{s:'cond',u:uminaka,note:'ベビーシートがない駅もあり、その場合は最寄りのトイレへ。|베이비시트가 없는 곳은 가까운 화장실을 이용해요.|Some stations lack a baby seat; use the nearest restroom.'},
+  s:{s:'cond',ages:[0],u:uminaka,note:'各ゲートで無料・50台・先着順。生後2か月〜1歳（座るタイプは7か月〜）。|각 게이트에서 무료·50대·선착순. 생후 2개월~1세(앉는 형은 7개월~).|Free at each gate, 50 units, first come. Ages 2 months to 1 year (seated type from 7 months).'}},
+ island:{d:{s:'yes',u:icPark,note:'公園マップの凡例に表示。場所の記載はありません。|공원 지도 범례에 표시. 위치 안내는 없어요.|Shown in the park map legend; location not described.'},
+  r:{s:'yes',u:icPark,note:'フォリー（休憩所として利用可）。|폴리(휴게소로 이용 가능).|Follies, usable as rest shelters.'}},
+ imazu:{n:{s:'cond',ages:[0,1,2],u:imazuBaby,note:'「赤ちゃんの駅」の個室。体育館入口の管理事務所で申し込み。6歳まで・保護者同伴。|「아기 쉼터」 개별실. 체육관 입구 관리사무소에 신청. 6세까지·보호자 동반.|Private baby-station room. Apply at the office by the gym. Up to age 6, with a guardian.'},
+  d:{s:'cond',ages:[0,1,2],u:imazuBaby,note:'同じ個室でおむつ替えができます。|같은 개별실에서 기저귀를 갈 수 있어요.|Nappy changing in the same room.'}},
+ zoo:{s:{s:'cond',ages:[0],u:'https://zoo.city.fukuoka.lg.jp/general/',note:'2歳未満用ベビーカー330円・台数限定。|만 2세 미만용 유모차 330엔·수량 한정.|Strollers for under-2s, ¥330, limited.'}},
+ aikuru:{n:{s:'yes',ages:[0,1,2],note:'5階。授乳コーナーは職員に声をかけて利用します。|5층. 수유 코너는 직원에게 말하고 이용해요.|5F. Ask staff to use the nursing corner.'},d:{s:'yes',ages:[0,1,2]},
+  r:{s:'yes',ages:[0,1,2],note:'乳幼児と保護者向けの遊び場・飲食スペース。持ち込み飲食の可否は記載なし。|영유아·보호자용 놀이 공간과 음식 공간. 지참 음식 가능 여부는 안내 없음.|Play and eating space for under-7s with a guardian. Outside food not addressed.'}},
+ lalaport:{n:{s:'yes',u:lala+'baby.html',note:'モール棟1〜3階のベビー休憩室。調乳用給湯器あり。|몰동 1~3층 아기 휴게실. 조유용 온수기 있음.|Baby rooms on Mall 1F–3F, with hot water for formula.'},
+  d:{s:'yes',u:lala+'diaper.html',note:'ベビー休憩室のほか、1〜4階に7か所のおむつ交換室。|아기 휴게실 외에 1~4층 기저귀 교환실 7곳.|Baby rooms plus seven changing rooms on 1F–4F.'},
+  r:{s:'yes',u:lala+'lounge_hitoiki.html',note:'2階ラウンジ hitoiki（1人1時間まで）。|2층 라운지 hitoiki(1인 1시간까지).|Lounge hitoiki on 2F (one hour per person).'}},
+ bayside:{n:{s:'yes',u:bay,note:'C館2階。|C관 2층.|Building C, 2F.'},d:{s:'cond',u:bay,note:'A館・C館1階の多目的トイレの一部。|A관·C관 1층 다목적 화장실 일부.|Some accessible restrooms in Buildings A and C, 1F.'}},
+ faam:{n:{s:'yes',note:'8階。ソファ、おむつ替えベッド、畳、小さな流し。|8층. 소파, 기저귀 교환대, 다다미, 작은 싱크.|8F: sofa, changing bed, tatami area and small sink.'},
+  d:{s:'yes',note:'館内すべての男女トイレ。|관내 모든 남녀 화장실.|Every men’s and women’s restroom.'},
+  s:{s:'yes',note:'無料。7階総合案内。|무료. 7층 종합안내.|Free at 7F information.'},
+  f:{s:'no',u:'https://faam.city.fukuoka.lg.jp/guidance/guide/',note:'7階カフェ以外での飲食は控えるよう案内。|7층 카페 밖에서는 음식을 삼가 달라고 안내해요.|No eating outside the 7F café.'},
+  r:{s:'yes',note:'7階キッズコーナー（保護者の責任で利用）。|7층 키즈 코너(보호자 책임 하에 이용).|7F kids corner; children stay with a guardian.'}},
+ momochi:{s:{s:'no',u:'https://www.marizon-kankyo.jp/faq/',note:'ベビーカーの貸し出しはありません。|유모차 대여는 없어요.|No stroller loans.'},
+  r:{s:'yes',u:'https://www.marizon-kankyo.jp/park/',note:'地行浜地区に休憩所、百道浜地区の丘にあずまや。|지교하마 지구 휴게소, 모모치하마 언덕 정자.|Rest area at Jigyohama; a gazebo on the Momochihama hill.'}}
+};
+// Official closures beyond the weekly day in guide. off: 'MM-DD' or 'YYYY-MM-DD', ranges with ~ (yearly ranges may wrap the new year).
+// nth: [weekday, weeks of month]. monthEnd: last day of the month, or the next day when it is a Sunday. note: exceptions not computed.
+const holidayNext='祝日の場合は翌平日に休館。臨時開館・休館あり。|공휴일이면 다음 평일 휴관. 임시 개관·휴관이 있어요.|If a holiday, closed the next weekday instead. Ad hoc changes possible.';
+const parkYearEnd={off:['12-29~01-03']};
+const closures={
+ art:{off:['12-28~01-04'],note:holidayNext}, museum:{off:['12-28~01-04'],note:holidayNext}, faam:{off:['12-26~01-01'],note:holidayNext},
+ science:{off:['12-28~01-01'],note:'祝日の場合は翌平日に休館。春・GW・夏・冬休み期間は火曜も開館（年末年始を除く）。|공휴일이면 다음 평일 휴관. 봄·골든위크·여름·겨울방학 기간은 화요일에도 개관(연말연시 제외).|If a holiday, closed the next weekday. Open on Tuesdays during school holidays (except year-end).'},
+ zoo:{off:['12-29~01-01'],note:'祝日の場合は翌日休園。|공휴일이면 다음 날 휴원.|If a holiday, closed the next day.'},
+ aikuru:{off:['12-28'],monthEnd:true,note:'祝日の場合は翌日休館。月末が日曜・祝日なら翌日。年末年始の日程は公式案内で確認。|공휴일이면 다음 날 휴관. 월말이 일요일·공휴일이면 다음 날. 연말연시 일정은 공식 안내 확인.|If a holiday, closed the next day. Month-end closure moves to the next day on Sundays or holidays. Check year-end dates.'},
+ marine:{off:['2027-01-18~2027-01-21'],note:'1月第3月曜日から4日間。荒天時は臨時休業あり。|1월 셋째 월요일부터 4일간. 악천후 시 임시 휴업.|Four days from the third Monday of January. May close in storms.'},
+ tower:{off:['2027-06-28~2027-06-29']},
+ umi:{off:['2026-12-15','2026-12-22','2026-12-29','2026-12-31','2027-01-01','2027-01-05','2027-01-12','2027-01-18~2027-01-22','2027-01-26','2027-02-02','2027-02-09','2027-02-16','2027-02-24','2027-03-02','2027-03-09','2027-03-16'],
+  note:'2026年度の公式休園規則（季節ごとの火曜など）から算出。2027年4月以降は公式案内で確認。|2026년도 공식 휴원 규칙(계절별 화요일 등)으로 계산. 2027년 4월 이후는 공식 안내 확인.|Derived from the official FY2026 rule (seasonal Tuesdays and more). Check the park from April 2027.'},
+ abura:{nth:[3,[1,3]],note:'第1・第3水曜日。祝日の場合は翌週の水曜日。|첫째·셋째 수요일. 공휴일이면 다음 주 수요일.|1st and 3rd Wednesdays; if a holiday, the following Wednesday.'},
+ island:parkYearEnd, odo:parkYearEnd, seinan:parkYearEnd, imazu:parkYearEnd
 };
 // Places usable on rainy days.
 const indoor=new Set(['hakata','canal','faam','aikuru','art','science','museum','tower','marine','lalaport']);
@@ -121,13 +182,21 @@ const photoNote = {faam:'写真は博多リバレインの外観です。|사진
 const db = Object.fromEntries(locations.map(([id,ko,point,urls])=>{
  const [ja,en,pic,closed=0,info='']=guide[id];
  const f=facilities[id]||{};
+ for(const k in f)if(!f[k].by)f[k].at??=checkedOn;
  const tags=Object.keys(f).filter(k=>f[k].s==='yes'||f[k].s==='cond').join('');
  if(id==='hakata') ko='JR 하카타시티';
+ if(id==='science') urls.push(sci);
+ if(id==='umi') urls.push(uminaka);
+ if(id==='lalaport') urls.push(lala);
+ if(id==='bayside') urls.push(bay);
+ if(id==='island'||id==='imazu') urls.push(id==='island'?icPark:imazuBaby);
+ if(id==='zoo') urls.push('https://zoo.city.fukuoka.lg.jp/general/');
+ if(id==='momochi') urls.push('https://www.marizon-kankyo.jp/faq/');
  if(id==='canal') urls=urls.slice(0,1);
  if(id==='ohori') urls=['https://www.ohorikouen.jp/'];
  if(id==='art') urls.push('https://www.fukuoka-art-museum.jp/guide/');
  if(id==='museum') urls.push('https://museum.city.fukuoka.jp/about/cafe.html');
- return [id,{id,names:[ja,ko,en],point,urls,pic,tags,facilities:f,closed,info}];
+ return [id,{id,names:[ja,ko,en],point,urls,pic,tags,facilities:f,closed,closures:closures[id]||{},info}];
 }));
 
 const photos={"hakata":"1136","tower":"0416","art":"1350","momochi":"1040","kushida":"1333","umi":"1237","noko":"1230","bayside":"0781","shika":"1056","zoo":"1331","odo":"0203","island":"0909","abura":"0678","faam":"0436"};
