@@ -27,9 +27,17 @@ function icon(name) {
 }
 icons.calendar='<rect x="3" y="5" width="18" height="16" rx="3"/><path d="M7 3v4m10-4v4M3 11h18"/>';
 icons.globe='<circle cx="12" cy="12" r="10"/><ellipse cx="12" cy="12" rx="4" ry="10"/><path d="M2 12h20"/>';
+Object.assign(icons,{
+ moon:'<path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5Z"/>',
+ share:'<circle cx="18" cy="5" r="2.5"/><circle cx="6" cy="12" r="2.5"/><circle cx="18" cy="19" r="2.5"/><path d="m8.2 10.8 7.6-4.4m-7.6 6.8 7.6 4.4"/>',
+ sos:'<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="4"/><path d="m5.6 5.6 3.6 3.6m5.6 5.6 3.6 3.6m0-12.8-3.6 3.6m-5.6 5.6-3.6 3.6"/>',
+ home:'<path d="M3 11 12 3l9 8M5 9.5V21h14V9.5"/>',
+ train:'<rect x="5" y="3" width="14" height="14" rx="3"/><path d="M5 11h14M8 21l2-4m6 4-2-4"/>',
+ clock:'<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>'
+});
 const $=s=>document.querySelector(s), langs=['ja','ko','en'];
 const today=new Intl.DateTimeFormat('sv-SE',{timeZone:'Asia/Tokyo'}).format(new Date());
-const defaults={age:2,needs:['n','s','r'],area:0,date:today,rain:false,short:false};
+const defaults={age:2,needs:['n','s','r'],area:0,date:today,rain:false,short:false,start:'09:30',napAt:'13:00',napMin:90,feed:180,base:''};
 let storage=true, state={}, view=0, filter='course', map, current, timer;
 try{state=JSON.parse(localStorage.getItem('tabion.v1'))||{}}catch{storage=false}
 const hint=new URLSearchParams(location.search).get('lang')||state.lang||navigator.language.slice(0,2);
@@ -56,17 +64,60 @@ function statusMessage(msg){
 // Keep island trips separate. Each group follows a plausible visiting order.
 const districts=[[],['hakata','canal','kushida','faam','aikuru'],['ohori','art','science'],['museum','tower','momochi'],['marine','umi']];
 const corridors=[...districts.slice(1),['hakata','canal','faam','ohori','art','science'],['science','art','ohori','museum','tower','momochi'],['hakata','canal','museum','tower'],['hakata','lalaport'],['faam','bayside'],['zoo','science','art']];
-const indoor=new Set(['hakata','canal','faam','aikuru','art','science','museum','tower','marine','lalaport']);
 const distance=(a,b)=>Math.hypot((a.point[0]-b.point[0])*111,(a.point[1]-b.point[1])*92.7);
 const condition='条件付き|조건부|Conditional';
 const unmatched='未確認|미확인|Unknown';
 const confirmed='設備あり|시설 확인|Listed';
 const restricted='対象外|대상 아님|Ineligible';
+const absent='なし|없음|Not available';
+// 2 listed, 1 conditional, 0 none or unknown, -1 not for this age.
 function level(p,k){
- if(!p.tags.includes(k))return 0;
- if(k==='s'&&p.id==='canal'&&plan.age>=2)return -1;
- if(k==='s'||(p.id==='tower'&&k==='n')||(p.id==='marine'&&k==='f'))return 1;
- return 2;
+ const f=p.facilities[k];
+ if(f?.s!=='yes'&&f?.s!=='cond')return 0;
+ if(f.ages&&!f.ages.includes(plan.age))return -1;
+ return f.s==='cond'?1:2;
+}
+const appealPoints=(p,i)=>{
+ const now=new Set([plan.rain?'rain':'dry','age'+plan.age,...plan.needs]);
+ if(!i&&!plan.base)now.add('first');
+ return (appeal[p.id]||[]).reduce((n,[when,v])=>when.split(' ').every(w=>now.has(w))?n+v:n,0);
+};
+const mins=s=>+s.slice(0,2)*60+ +s.slice(3);
+const clock=m=>String(Math.floor(m/60)%24).padStart(2,'0')+':'+String(m%60).padStart(2,'0');
+const baseOf=()=>db[plan.base]||lodgings.find(h=>h.id===plan.base)||null;
+// Walking metres from the OSRM table, or straight line × 1.3 where the table has no entry.
+const metres=(a,b)=>a===b?0:Number.isFinite(walk(a.id,b.id))?walk(a.id,b.id):Math.round(distance(a,b)*1300);
+// Design values until timed on site: stroller walk 50 m/min; transit 15 min access + 2.5 min/km.
+function legInfo(a,b){
+ const m=metres(a,b), known=legs.find(l=>l.a===a.id&&l.b===b.id||l.a===b.id&&l.b===a.id);
+ const walking=m<=1500&&!known;
+ return {m,walking,known,min:known?.min??(walking?Math.ceil(m/50):Math.round(15+m/400)),estimate:!known?.min};
+}
+// Clock times for a route from the start time, plus feeding and nap checks.
+// pos is the stop an event is listed after (-1 before the first stop).
+function schedule(stops){
+ const base=baseOf(), rows=[];
+ let t=mins(plan.start), prev=base;
+ for(const p of stops){
+  const leg=prev&&prev!==p?legInfo(prev,p):null;
+  if(leg)t+=leg.min;
+  rows.push({p,leg,arrive:t,leave:t+=stay[p.id]||60});
+  prev=p;
+ }
+ const home=base&&stops.length&&base!==stops.at(-1)?legInfo(stops.at(-1),base):null;
+ const end=t+(home?home.min:0), events=[];
+ const after=at=>rows.findLastIndex(r=>r.arrive<=at);
+ const fits=p=>plan.age<2?level(p,'n')>0:['n','r','f'].some(k=>level(p,k)>0)||indoor.has(p.id);
+ if(plan.feed&&rows.length)for(let at=mins(plan.start)+plan.feed;at<rows.at(-1).leave;at+=plan.feed){
+  const near=rows.find(r=>r.arrive-30<=at&&at<=r.leave+30&&fits(r.p));
+  events.push({type:'feed',at,ok:!!near,place:near?.p,pos:near?rows.indexOf(near):after(at)});
+ }
+ if(plan.napMin&&rows.length){
+  const a=mins(plan.napAt),b=a+plan.napMin,overlap=r=>Math.max(0,Math.min(b,r.leave)-Math.max(a,r.arrive));
+  const busy=rows.reduce((n,r)=>napOk.has(r.p.id)?n:n+overlap(r),0);
+  events.push({type:'nap',at:a,ok:busy<=plan.napMin/2,pos:after(a)});
+ }
+ return {rows,home,end,events};
 }
 function coverage(stops){
  return plan.needs.map(k=>{
@@ -195,16 +246,12 @@ function recommend(){
    }
    links.push(nearby);
    if(i)score-=distance(stops[i-1],p)*(short||age===0?5:1.6);
-   if(!rain&&!indoor.has(p.id))score+=p.id==='ohori'?15:7;
-   if(p.id==='tower')score+=rain?-18:4;
-   if(p.id==='hakata'&&!i)score+=12;
-   if(p.id==='science'&&age>=2)score+=age===3?12:4;
-   if(p.id==='aikuru')score+=age<2?7:-6;
-   if(p.id==='art'&&age<3)score+=4;
-   if(p.id==='marine'&&rain&&needs.includes('f'))score-=8;
-   if(p.id==='canal'&&needs.includes('d'))score+=4;
+   score+=(!rain&&!indoor.has(p.id)?7:0)+appealPoints(p,i);
   });
   score+=stops.length*9-16*Math.max(0,stops.filter(p=>!indoor.has(p.id)).length-1);
+  const base=baseOf();
+  if(base)score-=(distance(base,stops[0])+distance(stops.at(-1),base))*(short||age===0?5:1.6);
+  score-=30*schedule(stops).events.filter(e=>!e.ok).length;
   if(missing.includes('f'))score-=26;
   unique.set(key,{stops,score,checks,missing,links,key});
  }
@@ -242,7 +289,18 @@ function picture(p,full=false){
  const credit=full?`<a href="${url}" target="_blank" rel="noopener">${label}</a>`+(city?'':` · <a target="_blank" rel="noopener" href="https://creativecommons.org/licenses/by-sa/${source[2]}/">License</a> · resized / cropped`):label;
  return `<span class="photo"><img src="place-${id}.webp" alt=""><span>${credit}</span></span>`;
 }
-const badges=p=>[...p.tags].map(k=>`<span class="badge ${level(p,k)<2?'caution':''}">${icon(glyph[k])}${tr(tags[k])}${level(p,k)<2?' · '+tr(level(p,k)<0?restricted:condition):''}</span>`).join('');
+const onSite='現地確認|현장 확인|Checked on site';
+const badges=p=>[...p.tags].map(k=>`<span class="badge ${level(p,k)<2?'caution':''}">${icon(glyph[k])}${tr(tags[k])}${level(p,k)<2?' · '+tr(level(p,k)<0?restricted:condition):''}${p.facilities[k].by==='field'?' · '+icon('check')+tr(onSite):''}</span>`).join('');
+// Each facility with its status, who confirmed it and when. Older than 180 days fades as "recheck".
+function facts(p){
+ const status={yes:confirmed,cond:condition,no:absent};
+ return Object.entries(p.facilities).map(([k,f])=>{
+  const old=f.at&&(Date.parse(today)-Date.parse(f.at))/864e5>180;
+  const source=f.by==='field'?onSite:f.by==='report'?'利用者からの情報|이용자 제보|Visitor report':'公式案内による|공식 안내 기준|From official info';
+  return `<li class="${old?'stale':''}">${icon(glyph[k])}<span>${tr(tags[k])}</span><b>${tr(status[f.s]||unmatched)}${level(p,k)<0?' · '+tr(restricted):''}</b>
+  <small>${tr(source)}${f.at?' · '+f.at:''}${old?' · '+tr('再確認が必要|재확인 필요|Needs rechecking'):''}</small></li>`;
+ }).join('');
+}
 const highlights={
  shika:'海沿いの島歩き|해안 따라 섬 산책|Island coastline',noko:'季節の花と博多湾|계절 꽃과 하카타만|Seasonal flowers and bay views',
  umi:'広い園内で外遊び|넓은 공원에서 야외 놀이|Outdoor play in a spacious park',
@@ -254,9 +312,9 @@ const highlights={
 };
 const detailText=p=>p.info?tr(p.info):tr(highlights[p.id])+' · '+tr(unknown);
 const mapLabel='地図で見る|지도에서 보기|View map';
-function card(p,i){
+function card(p,i,when){
  return `<article>${i?`<b class="number">${i}</b>`:''}
- <button class="open" data-place="${p.id}">${picture(p)}<span class="text"><strong>${name(p)}</strong>
+ <button class="open" data-place="${p.id}">${picture(p)}<span class="text">${when?`<span class="clock">${when}</span>`:''}<strong>${name(p)}</strong>
  ${closed(p)?`<small class="warn">${tr(closedText)}</small>`:''}
  <small>${detailText(p)}</small><span class="badges">${badges(p)}</span></span></button>
  <button class="heart" data-save="${p.id}" aria-label="${heartTitle(p.id)} · ${name(p)}" aria-pressed="${saved.has(p.id)}">${icon('heart')}</button></article>`;
@@ -268,6 +326,15 @@ function settings(){
  <fieldset><legend>${tr('優先したい設備・サービス|우선하는 편의시설|Facility preferences')}</legend>
  ${Object.keys(tags).map(k=>`<label><input type="checkbox" value="${k}" name="need" ${plan.needs.includes(k)?'checked':''}>${icon(glyph[k])}${k==='f'?tr('離乳食などの持ち込み|이유식 등 지참 식사|Packed meals / baby food'):tr(tags[k])}</label>`).join('')}</fieldset>
  <label class="field">${tr('お出かけ日|방문일|Visit date')}<input type="date" required name="date" value="${plan.date}" min="${today}" max="2099-12-31"></label>
+ <fieldset><legend>${tr('一日のリズム|하루 리듬|Daily rhythm')}</legend>
+ <label class="field">${tr('出発時刻|출발 시각|Start time')}<input type="time" required name="start" value="${plan.start}"></label>
+ <label class="field">${tr('お昼寝の開始|낮잠 시작|Nap starts')}<input type="time" required name="napAt" value="${plan.napAt}"></label>
+ <label class="field">${tr('お昼寝の長さ|낮잠 길이|Nap length')}<select name="napMin">${napLengths.map(v=>`<option value="${v}" ${plan.napMin===v?'selected':''}>${v?v+tr(perMin):tr(noneLabel)}</option>`).join('')}</select></label>
+ <label class="field">${tr('授乳・食事の間隔|수유·식사 간격|Feeding interval')}<select name="feed">${feedGaps.map(v=>`<option value="${v}" ${plan.feed===v?'selected':''}>${v?v/60+tr('時間|시간| h'):tr(noneLabel)}</option>`).join('')}</select></label>
+ <label class="field">${tr('宿・出発地|숙소·출발지|Stay or start')}<select name="base"><option value="">${tr('指定しない|지정 안 함|Not set')}</option>
+ ${lodgings.length?`<optgroup label="${tr('宿|숙소|Stays')}">${lodgings.map(h=>`<option value="${h.id}" ${plan.base===h.id?'selected':''}>${name(h)}</option>`).join('')}</optgroup>`:''}
+ <optgroup label="${tr('登録スポット|등록 장소|Listed places')}">${Object.values(db).map(p=>`<option value="${p.id}" ${plan.base===p.id?'selected':''}>${name(p)}</option>`).join('')}</optgroup></select></label>
+ <small>${tr('宿を選ぶと、出発と帰りの移動も時間に入ります。|숙소를 고르면 출발·귀가 이동도 시간에 넣어요.|With a stay set, travel to and from it is included.')}</small></fieldset>
  ${custom()?`<small>${tr('エリアを変えると自動提案に戻ります。|지역을 변경하면 자동 추천으로 돌아가요.|Changing area replaces your custom route.')}</small>`:''}
  <label class="field">${tr('エリア|지역|Area')}<select name="area">${areas.map((s,i)=>`<option value="${i}" ${plan.area===i?'selected':''}>${tr(s)}</option>`).join('')}</select></label>
  <label><input type="checkbox" name="short" ${plan.short?'checked':''}>${tr('移動を少なく（最大2か所）|짧은 일정 (최대 2곳)|Short trip (up to 2 stops)')}</label>
@@ -288,8 +355,36 @@ function changes(stops){
  const row=(arr,title)=>arr.length?`<div><b>${tr(title)}</b> ${arr.map(name).join(' · ')}</div>`:'';
  return `<div class="delta">${row(removed,'外した場所|제외|Removed')}${row(added,'追加した場所|추가|Added')}${!added.length&&!removed.length?tr(previous.every((p,i)=>p===stops[i])?'訪問先は変わりません。|방문지는 그대로예요.|Same stops.':'訪問順を変更しました。|방문 순서가 바뀌었어요.|Visit order changed.') :''}</div>`;
 }
+const perMin='分|분| min', about='約|약 |≈ ', estimated='（推定）| (추정)| (est.)';
+const napLengths=[0,60,90,120], feedGaps=[0,120,180,240], noneLabel='なし|없음|None';
+const sosTitle='いま必要|지금 필요해요|Need it now';
+function legRow(a,b,leg,label){
+ if(!leg)return '';
+ const how=leg.walking?tr('徒歩|도보|Walk')+' '+km(leg.m):leg.known?tr(leg.known.via):tr('公共交通・タクシー推奨|대중교통·택시 권장|Transit or taxi advised');
+ return `<a class="leg" target="_blank" rel="noopener" href="${directions(a,b)}">${icon(leg.walking?'route':'train')}<span>${label} · ${how} · ${tr(about)}${leg.min}${tr(perMin)}${leg.estimate?tr(estimated):''} ↗
+ ${leg.walking?'':`<small>${tr('エレベーター・出口は未確認です。経路はリンク先で確認してください。|엘리베이터·출구는 미확인이에요. 경로는 링크에서 확인하세요.|Lifts and exits unverified. Check the route via the link.')}</small>`}</span></a>`;
+}
+function eventRows(day,pos){
+ return day.events.filter(e=>e.pos===pos).map(e=>{
+  const infant=plan.age<2;
+  const text=e.type==='nap'?tr(e.ok?'お昼寝 · 移動中や散歩で寝かせられます|낮잠 · 이동이나 산책 중에 재울 수 있어요|Nap · fits a transfer or a stroll':
+   'お昼寝の時間に見学が重なります。短い日程や順番の変更を検討してください。|낮잠 시간이 관람과 겹쳐요. 짧은 일정이나 순서 변경을 고려하세요.|Nap time overlaps a visit. Consider a shorter trip or a new order.')+` (${plan.napMin}${tr(perMin)})`:
+   e.ok?tr(infant?'授乳・ミルク|수유·분유|Feed':'食事・おやつ|식사·간식|Meal or snack')+' · '+name(e.place):
+   tr(infant?'この時間の近くに授乳室がありません。前後の場所で済ませましょう。|이 시간 근처에 수유실이 없어요. 앞뒤 장소에서 미리 해 두세요.|No nursing room around this time. Feed before or after.':
+   'この時間の近くに座って食べられる場所が未確認です。|이 시간 근처에 앉아서 먹을 곳이 미확인이에요.|No confirmed place to sit and eat around this time.');
+  return `<p class="event ${e.ok?'':'warn'}">${icon(e.type==='nap'?'moon':infant?'bottle':'food')}<span><b>${clock(e.at)}</b> ${text}</span></p>`;
+ }).join('');
+}
+function rhythm(day){
+ const feeds=day.events.filter(e=>e.type==='feed'),nap=day.events.find(e=>e.type==='nap');
+ return `<div class="rhythm">${icon('clock')}<span><b>${clock(mins(plan.start))} → ${clock(day.end)}</b>
+ ${feeds.length?` · ${tr(plan.age<2?'授乳|수유|Feeds':'食事・おやつ|식사·간식|Meals')} ${feeds.filter(e=>e.ok).length}/${feeds.length}`:''}
+ ${nap?` · ${tr('お昼寝|낮잠|Nap')} ${nap.ok?'✓':tr('要調整|조정 필요|adjust')}`:''}
+ <small>${tr('滞在・移動時間は目安です。現地で計った値に順次置き換えます。|체류·이동 시간은 추정값이에요. 현장 실측값으로 차례로 바꿉니다.|Stay and travel times are estimates, replaced as they are timed on site.')}</small></span></div>`;
+}
 function results(){
  const {stops,why,missing,checks,links,options,focus,usingFocus,key}=recommend();
+ const day=schedule(stops), base=baseOf(), span=r=>clock(r.arrive)+'–'+clock(r.leave);
  choices=options;
  const excluded=Object.values(db).filter(closed);
  const conditional=checks.filter(c=>c.best===1);
@@ -297,20 +392,26 @@ function results(){
  ${['晴れ|맑음|Dry','雨|비|Rain'].map((s,i)=>`<button data-weather="${i}" aria-pressed="${+plan.rain===i}">${icon(i?'rain':'sun')}${tr(s)}</button>`).join('')}</div></div>
  ${focus?`<button class="anchor" data-unpin>${icon('pin')}${name(focus)} · ${tr('指定を解除|지정 해제|Unpin')} ${icon('close')}</button>${!usingFocus?`<p class="warn">${tr('通常の休館日または雨天のため、指定の場所を外しました。|정기 휴관일 또는 비 때문에 지정 장소를 제외했어요.|Pinned stop skipped due to its usual closure or rain.')}</p>`:''}`:''}
  <p class="why">${why}</p>
+ ${stops.length?rhythm(day):''}
  <div class="sequence">${stops.map((p,i)=>`<button data-place="${p.id}"><b>${i+1}</b>${name(p)}</button>`).join('')}</div>
  <div class="routeTools"><button data-filter="course">${icon('map')}${tr('地図|지도 보기|Map')} · ${stops.length}${tr('か所|곳| stops')}</button>
  <button data-edit>${icon('sliders')}${tr(routeTitle)}</button>
+ <button data-sos>${icon('sos')}${tr(sosTitle)}</button>
+ <button data-share>${icon('share')}${tr('コースを共有|일정 공유|Share trip')}</button>
  ${custom()?`<button data-auto>${tr(backToAuto)}</button>`:''}
  ${options.length>1?`<button data-next>${icon('reset')}${tr('別のコース|다른 코스|Other trip')} ${options.findIndex(o=>o.key===key)+1}/${options.length}</button>`:''}</div>
  ${routeNotes(stops)}
  ${changes(stops)}
  <div class="preview">${routeBox()}<p>${tr(schematic)}</p></div>
  ${checks.length?`<details class="coverage" ${innerWidth>760||missing.length?'open':''}><summary>${tr('コース内の設備|일정 내 시설|Trip facilities')}<span>${missing.length?tr('要確認 |미확인 |Check ')+missing.length:conditional.length?tr('条件付き |조건부 |Conditional ')+conditional.length:tr('設備あり|시설 확인|Listed')} ${icon('chevron')}</span></summary>
- ${checks.map(({k,best,places})=>`<div class="checkrow">${icon(glyph[k])}<span>${tr(tags[k])}</span><span class="${best<2?'limited':''}">${tr([restricted,unmatched,condition,confirmed][best+1])}</span><span>${places.length?places.map(p=>`<button data-place="${p.id}">${stops.indexOf(p)+1}. ${name(p)}</button>`).join(''):`<button data-filter="${k}">${tr('地図で探す|지도에서 찾기|Find on map')} ›</button>`}</span></div>`).join('')}
+ ${checks.map(({k,best,places})=>`<div class="checkrow">${icon(glyph[k])}<span>${tr(tags[k])}</span><span class="${best<2?'limited':''}">${tr(!best&&stops.every(p=>p.facilities[k]?.s==='no')?absent:[restricted,unmatched,condition,confirmed][best+1])}</span><span>${places.length?places.map(p=>`<button data-place="${p.id}">${stops.indexOf(p)+1}. ${name(p)}</button>`).join(''):`<button data-filter="${k}">${tr('地図で探す|지도에서 찾기|Find on map')} ›</button>`}</span></div>`).join('')}
  ${conditional.length?`<small>${tr('条件付きの設備は場所名を押して利用条件をご確認ください。|조건부 시설은 장소명을 눌러 이용 조건을 확인하세요.|Tap a venue to check restrictions.')}</small>`:''}
  ${missing.length?`<p class="warn">${tr('すべての条件を確認できません。エリアや訪問日を変えてみてください。|일부 조건이 맞지 않거나 미확인이에요. 지역이나 날짜를 바꿔 보세요.|Some needs are unmet or unverified. Try another area or date.')}</p>`:''}</details>`:''}
- <div class="timeline">${stops.map((p,i)=>`${i?`<a class="leg" target="_blank" rel="noopener" href="${directions(stops[i-1],p)}">${icon('route')}${i} → ${i+1} · ${tr('経路検索|구간 길찾기|Directions')} ${Number.isFinite(walk(stops[i-1].id,p.id))?'· ≈ '+km(walk(stops[i-1].id,p.id)):''} ↗</a>`:''}${card(p,i+1)}
- ${[...links[i]].map(([q,ks])=>`<button class="near" data-place="${q.id}">${icon('pin')}<span>${ks.map(k=>tr(tags[k])).join(' · ')} → ${stops.indexOf(q)+1}. ${name(q)} <small>${tr('直線で約|직선 약 |Approx. ')}${Math.round(distance(p,q)*100)*10} m${tr('（徒歩距離ではありません）| · 도보 거리 아님| straight line')}</small></span></button>`).join('')}`).join('')}</div>
+ <div class="timeline">${base&&stops.length?`<p class="event">${icon('home')}<span><b>${clock(mins(plan.start))}</b> ${tr('出発|출발|Start')} · ${name(base)}</span></p>`+legRow(base,stops[0],day.rows[0].leg,'→ 1'):''}
+ ${eventRows(day,-1)}
+ ${stops.map((p,i)=>`${i?legRow(stops[i-1],p,day.rows[i].leg,`${i} → ${i+1}`):''}${card(p,i+1,span(day.rows[i]))}
+ ${[...links[i]].map(([q,ks])=>`<button class="near" data-place="${q.id}">${icon('pin')}<span>${ks.map(k=>tr(tags[k])).join(' · ')} → ${stops.indexOf(q)+1}. ${name(q)} <small>${tr('直線で約|직선 약 |Approx. ')}${Math.round(distance(p,q)*100)*10} m${tr('（徒歩距離ではありません）| · 도보 거리 아님| straight line')}</small></span></button>`).join('')}${eventRows(day,i)}`).join('')}
+ ${day.home?legRow(stops.at(-1),base,day.home,`${stops.length} → ${name(base)}`)+`<p class="event">${icon('home')}<span><b>${clock(day.end)}</b> ${tr('到着|도착|Back')} · ${name(base)}</span></p>`:''}</div>
  <button class="primary" data-filter="course">${icon('map')}${tr(mapLabel)}</button>
  <p>${plan.date} · ${tr(tip)}</p>
  ${!custom()&&excluded.length?`<p>${tr('通常の休館日のため候補から除外：|정기 휴관일로 추천 제외 · |Excluded for usual closure · ')}${excluded.map(name).join(' · ')}</p>`:''}
@@ -386,7 +487,8 @@ function render(){
  view===1?explore():`<section class="box saved"><h2>${icon('heart')}${tr(tabs[2])} · ${saved.size}</h2>
  ${saved.size?[...saved].map(id=>card(db[id])).join(''):`<p>${tr('気になる場所のハートを押すと、ここに保存されます。|장소 옆 하트를 누르면 여기에 저장돼요.|Tap the heart next to a place to save it here.')}</p><button class="primary" data-filter="all">${tr(tabs[1])}</button>`}</section>`;
  if(view===1||view===0&&innerWidth>760)drawMap();
- $('footer').innerHTML=`<span>${storage?tr('設定と保存先はこのブラウザのみ|설정과 장소는 현재 브라우저에만 저장|Saved only in this browser'):tr('保存不可|저장 불가|Storage unavailable')} · ${tr('写真は撮影当時のものです|사진은 촬영 당시 모습입니다|Photos may show earlier conditions')}</span><span id="network"></span>`;
+ const checks=Object.values(db).flatMap(p=>Object.values(p.facilities));
+ $('footer').innerHTML=`<span>${tr(onSite)} ${checks.filter(f=>f.by==='field').length} · ${tr('公式案内|공식 안내|Official info')} ${checks.filter(f=>!f.by).length}</span><span>${storage?tr('設定と保存先はこのブラウザのみ|설정과 장소는 현재 브라우저에만 저장|Saved only in this browser'):tr('保存不可|저장 불가|Storage unavailable')} · ${tr('写真は撮影当時のものです|사진은 촬영 당시 모습입니다|Photos may show earlier conditions')}</span><span id="network"></span>`;
  network();
 }
 const dialog=$('dialog');
@@ -458,7 +560,7 @@ function locateTrip(){
   editor();
  },fail,{timeout:10000,maximumAge:60000});
 }
-dialog.addEventListener('close',e=>{finishDrag(e);draft=null;dialog.classList.remove('editor')});
+dialog.addEventListener('close',e=>{finishDrag(e);draft=null;sos=null;dialog.classList.remove('editor')});
 // Prevent a fast handle drag from suppressing the next tap as a fling.
 dialog.addEventListener('touchstart',e=>{
  if(e.cancelable&&e.target.closest('.handle'))e.preventDefault();
@@ -545,15 +647,14 @@ function editAction(d){
  editor();
 }
 function show(p){
- current=p;
+ current=p;sos=null;
  const href='https://www.google.com/maps/dir/?api=1&destination='+encodeURIComponent(p.names[0]+' 福岡');
  dialog.innerHTML=`<div class="top"><h2>${name(p)}</h2><button data-close aria-label="${tr('閉じる|닫기|Close')}">${icon('close')}</button></div>
  ${lang?`<p lang="ja">${p.names[0]}</p>`:''}${picture(p,true)}
- <div class="badges">${badges(p)}</div>
+ ${facts(p)?`<ul class="facts">${facts(p)}</ul>`:''}
  ${closed(p)?`<p class="warn">${tr(closedText)}</p>`:''}
- ${p.tags.includes('s')?`<p class="warn">${tr('年齢・体重の制限や貸出状況は施設にご確認ください。|대여 가능 연령·체중과 남은 수량은 시설에 확인하세요.|Check age, weight and availability directly with the venue.')}</p>`:''}<p>${detailText(p)}</p>${p.id==='faam'?'<p>'+tr('写真は博多リバレインの外観です。|사진은 하카타 리버레인 외관입니다.|Photo shows the Hakata Riverain complex.')+'</p>':''}
- ${p.id==='canal'?`<p>${tr('貸出対象は生後1か月〜満3歳、20kg以下。身分証明証または預り金が必要です。|생후 1개월~만 3세, 20kg 이하 대여 가능. 신분증 또는 보증금이 필요해요.|Loans for ages 1 month to 3 years, up to 20 kg. Bring ID or a deposit.')}</p>`:''}
- ${p.id==='marine'?`<p>${tr('ベビーカーは台数限定、保証金500円。|유모차 수량 한정, 보증금 500엔.|Limited strollers. Refundable ¥500 deposit.')}</p>`:''}
+ ${p.tags.includes('s')?`<p class="warn">${tr('年齢・体重の制限や貸出状況は施設にご確認ください。|대여 가능 연령·체중과 남은 수량은 시설에 확인하세요.|Check age, weight and availability directly with the venue.')}</p>`:''}<p>${detailText(p)}</p>${photoNote[p.id]?'<p>'+tr(photoNote[p.id])+'</p>':''}
+ ${Object.values(p.facilities).filter(f=>f.note).map(f=>`<p>${tr(f.note)}</p>`).join('')}
  <p>${tr('離乳食の温め・段差の有無は未確認です。|이유식 가열과 이동 구간 단차는 미확인입니다.|Baby food heating and step-free access are unverified.')} ${tr(tip)}</p>
  <div class="links">${p.urls.map((url,i)=>`<a target="_blank" rel="noopener" href="${url}">${tr('参考情報|참고 자료|Source')} ${i+1}${icon('external')}</a>`).join('')}</div>
  <a class="primary" target="_blank" rel="noopener" href="${href}">${icon('route')}Google Maps · ${tr('経路検索|길찾기|Directions')}</a>
@@ -563,11 +664,94 @@ function show(p){
  if(!dialog.open)dialog.showModal();
  dialog.scrollTop=0;
 }
+// "Need it now": from the stop the family is at, nearest listed places for the need,
+// using the offline distance table. Changes to the trip become a custom route.
+let sos=null;
+const sosNeeds={
+ n:['bottle','授乳・おむつ替え|수유·기저귀|Feed or change',p=>level(p,'n')>0||level(p,'d')>0],
+ r:['bench','休みたい|쉬고 싶어요|Need a rest',p=>level(p,'r')>0||indoor.has(p.id)],
+ f:['food','食事したい|배고파요|Time to eat',p=>level(p,'f')>0],
+ rain:['rain','雨が降ってきた|비가 와요|It’s raining',p=>indoor.has(p.id)],
+ home:['home','今日はここまで|여기서 마칠래요|Call it a day',null]
+};
+function sosView(){
+ const {stops}=recommend(), base=baseOf(), i=Math.min(sos.here,stops.length-1), here=stops[i], match=sosNeeds[sos.need]?.[2];
+ const go=p=>legInfo(here,p);
+ const found=match?Object.values(db).filter(p=>match(p)&&!closed(p)&&(!plan.rain||indoor.has(p.id))).sort((a,b)=>go(a).m-go(b).m).slice(0,3):[];
+ const row=p=>`<div class="sosRow"><button data-place="${p.id}"><b>${name(p)}</b><span>${p===here?tr('いまいる場所|지금 있는 곳|You are here'):
+  `${go(p).walking?tr('徒歩|도보|Walk'):tr('交通機関|대중교통|Transit')} ${tr(about)}${go(p).min}${tr(perMin)} · ${km(go(p).m)}`}</span></button><span class="badges">${badges(p)}</span>
+  <div class="sosLinks">${p===here?'':`<a target="_blank" rel="noopener" href="${directions(here,p)}">${icon('route')}${tr('経路|길찾기|Directions')} ↗</a>`}
+  ${stops.includes(p)?'':`<button data-insert="${p.id}">${icon('plus')}${tr('次の行き先にする|다음 방문지로 넣기|Visit next')}</button>`}</div></div>`;
+ const home=`${base&&base!==here?`<a class="primary" target="_blank" rel="noopener" href="${directions(here,base)}">${icon('home')}${name(base)} · ${tr(about)}${go(base).min}${tr(perMin)} ↗</a>`:''}
+  <button class="wide" data-finish>${tr('ここで今日のコースを終える|여기서 오늘 일정 마치기|End today’s route here')}</button>
+  ${base?'':`<small>${tr('家族の設定で宿を選ぶと帰り道も表示します。|가족 설정에서 숙소를 고르면 돌아가는 길도 보여요.|Set your stay in family settings to see the way back.')}</small>`}`;
+ dialog.innerHTML=`<div class="top"><h2>${icon('sos')}${tr(sosTitle)}</h2><button data-close aria-label="${tr('閉じる|닫기|Close')}">${icon('close')}</button></div>
+ <label class="field">${tr('いまいる場所|지금 있는 곳|You are at')}<select data-here>${stops.map((p,j)=>`<option value="${j}" ${j===i?'selected':''}>${j+1}. ${name(p)}</option>`).join('')}</select></label>
+ <div class="sosChoices">${Object.entries(sosNeeds).map(([k,[ic,s]])=>`<button data-need="${k}" aria-pressed="${sos.need===k}">${icon(ic)}${tr(s)}</button>`).join('')}</div>
+ <div role="status">${sos.message}</div>
+ ${sos.need==='home'?home:match?found.map(row).join('')||`<p class="warn">${tr('条件に合う登録スポットがありません。|조건에 맞는 등록 장소가 없어요.|No listed place matches.')}</p>`:''}
+ <small>${tr('登録スポットと事前計算の距離で探すのでオフラインでも使えます。営業状況は現地でご確認ください。|등록 장소와 미리 계산한 거리로 찾아서 오프라인에서도 돼요. 운영 여부는 현장에서 확인하세요.|Uses listed places and pre-computed distances, so it works offline. Check opening on site.')}</small>`;
+ if(!dialog.open)dialog.showModal();
+}
+function sosAction(d){
+ const ids=recommend().stops.map(p=>p.id), i=Math.min(sos.here,ids.length-1);
+ const route=(manual,extra)=>{revise({manual,assist:false,omit:[],focus:'',area:0,...extra});if(view===0)refreshResults()};
+ sos.message='';
+ if('need'in d){
+  sos.need=d.need;
+  if(d.need==='rain'&&!plan.rain){
+   const kept=ids.filter((id,j)=>j<=i||indoor.has(id));
+   route(kept,{rain:true});
+   sos.message=tr('雨の日に切り替え、この先の屋外スポットを外しました。|비 오는 날로 바꾸고 남은 야외 장소를 뺐어요.|Switched to rain and dropped the outdoor stops ahead.')+(kept.length<ids.length?` (${ids.length-kept.length})`:'');
+  }
+ }
+ if(d.insert){
+  if(ids.length>=maxManual)sos.message=tr('上限は8か所です。|최대 8곳까지 지정할 수 있어요.|Select up to eight places.');
+  else{ids.splice(i+1,0,d.insert);route(ids);sos.message=tr('次の行き先にしました。|다음 방문지로 넣었어요.|Added as your next stop.')}
+ }
+ if('finish'in d){route(ids.slice(0,i+1));dialog.close();goToTrip();return}
+ sosView();
+}
+// Share a trip as a link. Everything travels in the URL fragment; nothing is sent to a server.
+const shareKeys=['age','needs','date','area','rain','short','manual','assist','omit','focus','start','napAt','napMin','feed','base','pick'];
+function shareTrip(){
+ const url=location.href.split(/[?#]/)[0]+'?lang='+langs[lang]+'#p='+encodeURIComponent(JSON.stringify(Object.fromEntries(shareKeys.map(k=>[k,plan[k]]))));
+ const copied=()=>statusMessage(tr('リンクをコピーしました|링크를 복사했어요|Link copied'));
+ // Fallback for in-app browsers that block the clipboard: show the link to copy by hand.
+ const manual=()=>{
+  dialog.innerHTML=`<div class="top"><h2>${icon('share')}${tr('コースを共有|일정 공유|Share trip')}</h2><button data-close aria-label="${tr('閉じる|닫기|Close')}">${icon('close')}</button></div>
+  <p>${tr('下のリンクをコピーして送ってください。|아래 링크를 복사해 보내 주세요.|Copy and send this link.')}</p><input class="shareUrl" readonly value="${url.replace(/"/g,'&quot;')}">`;
+  if(!dialog.open)dialog.showModal();
+  dialog.querySelector('input').select();
+ };
+ if(navigator.share&&matchMedia('(pointer:coarse)').matches)return navigator.share({title:document.title,url}).catch(()=>{});
+ if(navigator.clipboard)return navigator.clipboard.writeText(url).then(copied,manual);
+ manual();
+}
+// Shared links are untrusted input: keep only known keys with valid values.
+function sanitize(o){
+ const ok={}, isId=id=>Object.hasOwn(db,id), time=/^([01]\d|2[0-3]):[0-5]\d$/;
+ if([0,1,2,3].includes(o.age))ok.age=o.age;
+ if(Array.isArray(o.needs))ok.needs=[...new Set(o.needs.filter(k=>Object.hasOwn(tags,k)))];
+ if(/^\d{4}-\d\d-\d\d$/.test(o.date))ok.date=o.date;
+ if([0,1,2,3,4].includes(o.area))ok.area=o.area;
+ for(const k of ['rain','short','assist'])if(typeof o[k]==='boolean')ok[k]=o[k];
+ if(o.manual===null||Array.isArray(o.manual)&&o.manual.length<=maxManual&&o.manual.every(isId)&&new Set(o.manual).size===o.manual.length)ok.manual=o.manual;
+ if(Array.isArray(o.omit)&&o.omit.every(isId))ok.omit=o.omit;
+ if(o.focus===''||isId(o.focus))ok.focus=o.focus;
+ if(o.base===''||isId(o.base)||lodgings.some(h=>h.id===o.base))ok.base=o.base;
+ for(const k of ['start','napAt'])if(time.test(o[k]))ok[k]=o[k];
+ if(napLengths.includes(o.napMin))ok.napMin=o.napMin;
+ if(feedGaps.includes(o.feed))ok.feed=o.feed;
+ if(typeof o.pick==='string'&&o.pick.length<200)ok.pick=o.pick;
+ return ok;
+}
 function network(){
  $('#network').textContent=!navigator.onLine?tr('オフライン · 外部リンクは接続が必要です|오프라인 · 외부 링크는 연결 필요|Offline · external links need a connection'):
  ready?tr('オフライン準備完了|오프라인 준비 완료|Offline ready'):'';
 }
 document.addEventListener('change',e=>{
+ if(sos&&'here'in e.target.dataset){sos.here=+e.target.value;sos.message='';sosView();return}
  if(draft&&dialog.contains(e.target)){
   const d=e.target.dataset;
   draft.message='';
@@ -600,7 +784,8 @@ function refreshResults(){
 }
 function applyFamily(form){
  const f=new FormData(form);
- const update={age:+f.get('age'),area:+f.get('area'),needs:f.getAll('need'),date:f.get('date'),short:f.has('short')};
+ const update={age:+f.get('age'),area:+f.get('area'),needs:f.getAll('need'),date:f.get('date'),short:f.has('short'),
+  start:f.get('start')||plan.start,napAt:f.get('napAt')||plan.napAt,napMin:+f.get('napMin'),feed:+f.get('feed'),base:f.get('base')};
  if(update.area!==plan.area){update.focus='';update.manual=null}
  if(Object.keys(update).every(k=>String(update[k])===String(plan[k])))return;
  revise(update);refreshResults();
@@ -621,6 +806,9 @@ document.addEventListener('click',e=>{
  if('edit'in d||'build'in d)return editRoute(d.build);
  if('auto'in d){revise({manual:null,omit:[],focus:''});goToTrip();return}
  if(draft&&dialog.contains(btn)&&!('close'in d))return editAction(d);
+ if(sos&&dialog.contains(btn)&&!('close'in d)&&!d.place)return sosAction(d);
+ if('sos'in d){sos={here:0,need:'',message:''};return sosView()}
+ if('share'in d)return shareTrip();
  if('tab'in d||'filter'in d){
   const isMap=view===1;
   view='tab'in d?+d.tab:1;
@@ -658,6 +846,14 @@ document.addEventListener('click',e=>{
  }
 });
 let ready=false;
+if(location.hash.startsWith('#p=')){
+ try{
+  plan={...plan,...sanitize(JSON.parse(decodeURIComponent(location.hash.slice(3))))};
+  if(plan.date<today)plan.date=today;
+  persist();statusMessage(tr('共有されたコースを開きました|공유받은 일정을 열었어요|Opened a shared trip'));
+ }catch{statusMessage(tr('リンクを読み込めませんでした|링크를 읽을 수 없어요|Could not read the link'))}
+ try{history.replaceState(null,'',location.pathname+location.search)}catch{}
+}
 render();
 window.addEventListener('online',network);
 window.addEventListener('offline',network);

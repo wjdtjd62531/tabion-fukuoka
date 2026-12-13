@@ -344,3 +344,40 @@ input[type=checkbox]{width:19px;height:19px;margin:0}
  .editTools{gap:5px}
  .editTools svg{width:18px}
 }
+/* Daily rhythm, legs, facility checks, "need it now" */
+input[type=time]{background:white;border:1px solid #bfcdd5;padding:7px 10px;border-radius:10px;min-width:0}
+.clock{display:block;font-size:13px;font-weight:700;color:var(--green);font-variant-numeric:tabular-nums;letter-spacing:0}
+.rhythm{display:flex;gap:9px;align-items:start;background:#f2fbf8;border:1px solid #cdebe4;border-radius:11px;padding:10px 13px;font-size:14px;margin:10px 0;color:#214863;line-height:1.6}
+.rhythm b{font-variant-numeric:tabular-nums}
+.rhythm small{margin:2px 0 0;font-size:12px}
+.event{display:flex;gap:8px;align-items:center;font-size:14px;line-height:1.55;margin:-6px 0 14px;background:#f1f7fa;color:#1f5362;border-radius:10px;padding:8px 12px}
+.event b{font-variant-numeric:tabular-nums;margin-right:3px}
+.event.warn{background:#fff5e3;color:#924613}
+.leg span{display:block}
+.leg small{margin:0;font-size:12px;font-weight:450}
+.facts{list-style:none;padding:0;margin:12px 0}
+.facts li{display:grid;grid-template-columns:22px 1fr auto;gap:0 8px;align-items:center;border-top:1px solid #e9eff1;padding:7px 0;font-size:14px}
+.facts li svg{width:20px;height:20px;color:var(--green)}
+.facts b{color:#007367;font-size:13px}
+.facts small{grid-column:2/-1;margin:0;font-size:12px}
+.facts .stale{opacity:.6}
+.badge svg:last-of-type:not(:first-child){width:14px;height:14px}
+.routeTools [data-sos]{background:#fff3de;color:#8a4a12;border-color:#f1d3a6}
+.sosChoices{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:12px 0}
+.sosChoices button{border:1px solid var(--line);border-radius:11px;justify-content:start;text-align:left;font-size:14px}
+.sosChoices button:last-child{grid-column:1/-1}
+.sosChoices [aria-pressed=true]{background:var(--green);color:white}
+.sosRow{border:1px solid var(--line);border-radius:12px;padding:8px 12px;margin:8px 0}
+.sosRow>button{display:block;width:100%;text-align:left;padding:2px 0}
+.sosRow>button span{display:block;font-size:13px;font-weight:500;color:#45596b}
+.sosRow .badges{margin:4px 0}
+.sosLinks{display:flex;gap:8px;flex-wrap:wrap;margin-top:6px}
+.sosLinks a,.sosLinks button{font-size:13px;border-radius:9px;background:#e6f7f3;color:#086b60;padding:6px 10px;min-height:40px;display:flex;align-items:center;gap:5px;text-decoration:none}
+dialog [role=status]:not(:empty){font-size:14px;font-weight:650;color:#075e55;margin:8px 0}
+@media(max-width:760px){
+ .number+.open .clock{padding-left:31px;line-height:27px}
+ .number+.open:has(.clock) strong{padding-left:0}
+ .open:has(.clock) .photo{grid-row:3}
+}
+fieldset .field input,fieldset .field select{width:56%}
+.shareUrl{width:100%;padding:10px;border:1px solid #bfcdd5;border-radius:10px;font-size:14px;margin-bottom:16px}
