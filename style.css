@@ -468,3 +468,20 @@ body:has(#update) #status:not(:empty){bottom:calc(95px + 90px)}
 #map.loading::after{content:attr(data-loading);position:absolute;inset:0;display:grid;place-items:center;z-index:450;color:#3f5568;font-size:15px;font-weight:650;background:#e9f2f5c0;pointer-events:none}
 html.offline a[target=_blank]{opacity:.6}
 .net[hidden]{display:none}
+
+/* Family settings and evidence */
+.more,.stay{border:1px solid var(--line);padding:10px 12px;border-radius:14px;margin:10px 0;overflow-wrap:anywhere}
+.stay{background:#f2faf7}
+.stay summary,.more summary{min-height:44px;gap:8px;color:var(--green);font-weight:700;cursor:pointer}
+.more summary::after,.stay summary::after{content:'＋';margin-left:auto}
+.more[open] summary::after,.stay[open] summary::after{content:'−'}
+.stay button{display:block;width:100%;margin-block:6px;text-align:left;white-space:normal}
+.ev{border-top:1px solid var(--line);margin:12px 0;padding-top:10px;overflow-wrap:anywhere}
+.ev p{margin:2px 0}
+.help{display:flex;flex-wrap:wrap;gap:4px 12px;margin:10px 0;align-items:center}
+.help>a,.help small>a{display:inline-flex;align-items:center;min-height:44px;font-weight:700;color:var(--green)}
+.help>a:first-child{color:#a33628}
+.lookup{display:flex;align-items:center;gap:12px;margin:14px 0;font-weight:600}
+.lookup input{min-height:44px;min-width:0;flex:1;border:1px solid #9ebcb6;padding:8px 12px;border-radius:12px;cursor:text;font-size:16px}
+.more label,form>label,.filters button,[data-delay]{min-height:44px}
+.more .field select{max-width:44%}
