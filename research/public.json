@@ -1,282 +1,3274 @@
 [
-  {
-    "key": "place",
-    "id": "okura",
-    "type": "hotel",
-    "names": [
-      "ホテルオークラ福岡",
-      "호텔 오쿠라 후쿠오카",
-      "Hotel Okura Fukuoka"
-    ],
-    "address": "福岡市博多区下川端町3-2",
-    "point": [
-      33.5955,
-      130.4051
-    ],
-    "source": "https://www.fuk.hotelokura.co.jp/access/",
-    "geo": "https://mapfan.com/spots/S3W33%2CJ%2C5ZB4Y",
-    "kind": "official",
-    "at": "2026-12-14"
-  },
-  {
-    "key": "place",
-    "id": "nikko",
-    "type": "hotel",
-    "names": [
-      "ホテル日航福岡",
-      "호텔 닛코 후쿠오카",
-      "Hotel Nikko Fukuoka"
-    ],
-    "address": "福岡市博多区博多駅前2-18-25",
-    "point": [
-      33.59132,
-      130.41723
-    ],
-    "source": "https://hotelnikko-fukuoka.com/stay/faq.html",
-    "geo": "https://arch.hilo-ba.com/buildings/hotel-nikko-fukuoka",
-    "kind": "official",
-    "at": "2026-12-14"
-  },
-  {
-    "key": "place",
-    "id": "airport",
-    "type": "transport",
-    "names": [
-      "福岡空港 国内線",
-      "후쿠오카공항 국내선",
-      "Fukuoka Airport Domestic"
-    ],
-    "address": "福岡空港 国内線旅客ターミナル",
-    "point": [
-      33.59771,
-      130.44765
-    ],
-    "source": "https://www.fukuoka-airport.jp/service/m-nursing-room.html",
-    "geo": "https://arch.hilo-ba.com/buildings/fukuoka-airport-domestic-terminal",
-    "kind": "official",
-    "at": "2026-12-14"
-  },
-  {
-    "key": "place",
-    "id": "solaria",
-    "type": "spot",
-    "names": [
-      "ソラリアプラザ",
-      "솔라리아 플라자",
-      "Solaria Plaza"
-    ],
-    "address": "福岡市中央区天神2-2-43",
-    "point": [
-      33.589,
-      130.3988
-    ],
-    "source": "https://solariaplaza.com/info/index.html",
-    "geo": "https://www.navitime.co.jp/poi?spot=02301-t8273",
-    "kind": "official",
-    "at": "2026-12-14"
-  },
-  {
-    "id": "okura",
-    "key": "crib",
-    "kind": "official",
-    "at": "2026-12-14",
-    "source": "https://www.fuk.hotelokura.co.jp/stay/rental/",
-    "s": "cond",
-    "note": "18か月未満、無料。客室・在庫を事前確認|18개월 미만 무료. 객실 유형과 잔여 수량 사전 확인|Free under 18 months. Check room type and availability ahead"
-  },
-  {
-    "id": "okura",
-    "key": "rail",
-    "kind": "official",
-    "at": "2026-12-14",
-    "source": "https://www.fuk.hotelokura.co.jp/stay/rental/",
-    "s": "cond",
-    "note": "18か月〜5歳、数量限定|18개월~5세, 수량 한정|18 months to 5 years, limited stock"
-  },
-  {
-    "id": "okura",
-    "key": "bath",
-    "kind": "official",
-    "at": "2026-12-14",
-    "source": "https://www.fuk.hotelokura.co.jp/stay/rental/",
-    "s": "cond",
-    "note": "18か月未満、数量限定|18개월 미만, 수량 한정|Under 18 months, limited stock"
-  },
-  {
-    "id": "nikko",
-    "key": "crib",
-    "kind": "official",
-    "at": "2026-12-14",
-    "source": "https://hotelnikko-fukuoka.com/stay/faq.html",
-    "s": "cond",
-    "note": "1歳未満|만 1세 미만|Under one year"
-  },
-  {
-    "id": "nikko",
-    "key": "booking",
-    "kind": "official",
-    "at": "2026-12-14",
-    "source": "https://hotelnikko-fukuoka.com/stay/facilities.html",
-    "s": "yes",
-    "note": "ベビーベッドは要予約、数量限定|아기 침대 예약 필수, 수량 한정|Reserve a crib in advance. Limited stock"
-  },
-  {
-    "id": "airport",
-    "key": "n",
-    "kind": "official",
-    "at": "2026-12-14",
-    "source": "https://www.fukuoka-airport.jp/service/m-nursing-room.html",
-    "s": "yes",
-    "note": "国内線1〜4階。保安区域をフロアマップで確認|국내선 1~4층. 보안구역은 층별 지도 확인|Domestic 1F–4F. Check security boundaries on the floor map"
-  },
-  {
-    "id": "airport",
-    "key": "water",
-    "kind": "official",
-    "at": "2026-12-14",
-    "source": "https://www.fukuoka-airport.jp/service/m-nursing-room.html",
-    "s": "yes",
-    "note": "授乳室に給湯器|수유실 온수기|Hot water in nursing rooms"
-  },
-  {
-    "id": "airport",
-    "key": "indoor",
-    "kind": "official",
-    "at": "2026-12-14",
-    "source": "https://www.fukuoka-airport.jp/service/m-nursing-room.html",
-    "s": "yes",
-    "note": "国内線ターミナル内|국내선 터미널 내부|Inside the domestic terminal"
-  },
-  {
-    "id": "solaria",
-    "key": "indoor",
-    "kind": "official",
-    "at": "2026-12-14",
-    "source": "https://solariaplaza.com/info/index.html",
-    "s": "yes",
-    "note": "天神の商業ビル|텐진 쇼핑몰|Shopping complex in Tenjin"
-  },
-  {
-    "id": "solaria",
-    "key": "meal",
-    "kind": "official",
-    "at": "2026-12-14",
-    "source": "https://solariaplaza.com/info/index.html",
-    "s": "yes",
-    "note": "6・7階 11:00–22:00 店舗別に確認|6·7층 11:00~22:00 매장별 확인|6F–7F 11:00–22:00, check individual restaurants"
-  },
-  {
-    "id": "solaria",
-    "key": "hours",
-    "kind": "official",
-    "at": "2026-12-14",
-    "source": "https://solariaplaza.com/info/index.html",
-    "s": "yes",
-    "note": "物販の平日基準、土日祝10時から|쇼핑층 평일 기준, 주말·공휴일 10시부터|Retail weekdays, from 10 on weekends and holidays",
-    "value": "11:00-20:00"
-  },
-  {
-    "id": "art",
-    "key": "hours",
-    "kind": "official",
-    "at": "2026-12-14",
-    "source": "https://www.fukuoka-art-museum.jp/guide/",
-    "s": "yes",
-    "note": "入館17時まで、7–10月金土は延長|입장 17시까지, 7~10월 금·토 연장|Last entry 17:00, extended Fri/Sat Jul–Oct",
-    "value": "09:30-17:30"
-  },
-  {
-    "id": "museum",
-    "key": "hours",
-    "kind": "official",
-    "at": "2026-12-14",
-    "source": "https://museum.city.fukuoka.jp/sp/about/information.html",
-    "s": "yes",
-    "note": "入館17時まで、季節延長あり|입장 17시까지, 계절별 연장 확인|Last entry 17:00, seasonal extensions",
-    "value": "09:30-17:30"
-  },
-  {
-    "id": "tower",
-    "key": "hours",
-    "kind": "official",
-    "at": "2026-12-14",
-    "source": "https://www.fukuokatower.co.jp/faq/",
-    "s": "yes",
-    "note": "入館21:30まで|입장 21:30까지|Last entry 21:30",
-    "value": "09:30-22:00"
-  },
-  {
-    "id": "faam",
-    "key": "hours",
-    "kind": "official",
-    "at": "2026-12-14",
-    "source": "https://faam.city.fukuoka.lg.jp/guidance/guide/",
-    "s": "yes",
-    "note": "展示室は金土20時まで、入室は閉室30分前まで|전시실 금·토 20시까지, 마감 30분 전 입장 종료|Galleries until 20:00 Fri/Sat, last entry 30 min before close",
-    "value": "09:30-18:00"
-  },
-  {
-    "id": "zoo",
-    "key": "hours",
-    "kind": "official",
-    "at": "2026-12-14",
-    "source": "https://zoo.city.fukuoka.lg.jp/",
-    "s": "yes",
-    "note": "入園16:30まで|입장 16:30까지|Last entry 16:30",
-    "value": "09:00-17:00"
-  },
-  {
-    "id": "marine",
-    "key": "toilet",
-    "kind": "official",
-    "at": "2026-12-14",
-    "source": "https://marine-world.jp/facility-info/maps/",
-    "s": "yes",
-    "note": "みんなのトイレ5か所|가족도 이용 가능한 공용 화장실 5곳|Five accessible toilets open to families"
-  },
-  {
-    "id": "marine",
-    "key": "water",
-    "kind": "official",
-    "at": "2026-12-14",
-    "source": "https://marine-world.jp/facility-info/maps/",
-    "s": "yes",
-    "note": "授乳室に調乳用のお湯|수유실 분유용 온수|Hot water for formula in the nursing room"
-  },
-  {
-    "id": "art",
-    "key": "lift",
-    "kind": "official",
-    "at": "2026-12-14",
-    "source": "https://www.fukuoka-art-museum.jp/assets/pdf/social_guide_B5.pdf#page=15",
-    "s": "yes",
-    "note": "館内案内に記載。全経路の段差は未確認|관내 안내에 표시. 전 구간 단차 미확인|Shown in the building guide. Step-free route unverified"
-  },
-  {
-    "id": "canal",
-    "key": "water",
-    "kind": "official",
-    "at": "2026-12-14",
-    "source": "https://canalcity.co.jp/service",
-    "s": "cond",
-    "note": "一部の授乳コーナーに調乳機|일부 수유 코너에 분유용 온수 설비|Formula preparation units in some nursing areas"
-  },
-  {
-    "id": "canal",
-    "key": "meal",
-    "kind": "official",
-    "at": "2026-12-14",
-    "source": "https://canalcity.co.jp/shop/detail/10501202?tenant_id=10501202",
-    "s": "yes",
-    "note": "あぷろ食堂、子供用設備は店舗に確認|아프로 식당, 유아 시설은 매장 확인|Apuro restaurant, ask about child facilities"
-  },
-  {
-    "id": "canal",
-    "key": "s",
-    "kind": "official",
-    "at": "2026-12-14",
-    "source": "https://canalcity.co.jp/service",
-    "s": "cond",
-    "note": "1か月〜満3歳との表記、20kg以下。3歳は要確認、身分証か預り金1,000円|1개월~만 3세 표기, 20kg 이하. 만 3세 포함 여부 확인, 신분증 또는 보증금 1,000엔|Listed as 1 month to age 3, up to 20 kg. Confirm age 3 eligibility. ID or ¥1,000 deposit"
-  }
+ {
+  "key": "place",
+  "id": "okura",
+  "type": "hotel",
+  "names": [
+   "ホテルオークラ福岡",
+   "호텔 오쿠라 후쿠오카",
+   "Hotel Okura Fukuoka"
+  ],
+  "address": "福岡市博多区下川端町3-2",
+  "point": [
+   33.595295,
+   130.405487
+  ],
+  "source": "https://www.fuk.hotelokura.co.jp/access/",
+  "geo": "https://msearch.gsi.go.jp/address-search/AddressSearch?q=%E7%A6%8F%E5%B2%A1%E5%B8%82%E5%8D%9A%E5%A4%9A%E5%8C%BA%E4%B8%8B%E5%B7%9D%E7%AB%AF%E7%94%BA3-2",
+  "kind": "official",
+  "at": "2026-12-14"
+ },
+ {
+  "key": "place",
+  "id": "nikko",
+  "type": "hotel",
+  "names": [
+   "ホテル日航福岡",
+   "호텔 닛코 후쿠오카",
+   "Hotel Nikko Fukuoka"
+  ],
+  "address": "福岡市博多区博多駅前2-18-25",
+  "point": [
+   33.59132,
+   130.41723
+  ],
+  "source": "https://hotelnikko-fukuoka.com/stay/faq.html",
+  "geo": "https://arch.hilo-ba.com/buildings/hotel-nikko-fukuoka",
+  "kind": "official",
+  "at": "2026-12-14"
+ },
+ {
+  "key": "place",
+  "id": "airport",
+  "type": "transport",
+  "names": [
+   "福岡空港 国内線",
+   "후쿠오카공항 국내선",
+   "Fukuoka Airport Domestic"
+  ],
+  "address": "福岡空港 国内線旅客ターミナル",
+  "point": [
+   33.59771,
+   130.44765
+  ],
+  "source": "https://www.fukuoka-airport.jp/service/m-nursing-room.html",
+  "geo": "https://arch.hilo-ba.com/buildings/fukuoka-airport-domestic-terminal",
+  "kind": "official",
+  "at": "2026-12-14"
+ },
+ {
+  "key": "place",
+  "id": "solaria",
+  "type": "spot",
+  "names": [
+   "ソラリアプラザ",
+   "솔라리아 플라자",
+   "Solaria Plaza"
+  ],
+  "address": "福岡市中央区天神2-2-43",
+  "point": [
+   33.589,
+   130.3988
+  ],
+  "source": "https://solariaplaza.com/info/index.html",
+  "geo": "https://www.navitime.co.jp/poi?spot=02301-t8273",
+  "kind": "official",
+  "at": "2026-12-14"
+ },
+ {
+  "id": "okura",
+  "key": "crib",
+  "kind": "official",
+  "at": "2026-12-14",
+  "source": "https://www.fuk.hotelokura.co.jp/stay/rental/",
+  "s": "cond",
+  "note": "18か月未満、無料。客室・在庫を事前確認|18개월 미만 무료. 객실 유형과 잔여 수량 사전 확인|Free under 18 months. Check room type and availability ahead"
+ },
+ {
+  "id": "okura",
+  "key": "rail",
+  "kind": "official",
+  "at": "2026-12-14",
+  "source": "https://www.fuk.hotelokura.co.jp/stay/rental/",
+  "s": "cond",
+  "note": "18か月〜5歳、数量限定|18개월~5세, 수량 한정|18 months to 5 years, limited stock"
+ },
+ {
+  "id": "okura",
+  "key": "bath",
+  "kind": "official",
+  "at": "2026-12-14",
+  "source": "https://www.fuk.hotelokura.co.jp/stay/rental/",
+  "s": "cond",
+  "note": "18か月未満、数量限定|18개월 미만, 수량 한정|Under 18 months, limited stock"
+ },
+ {
+  "id": "nikko",
+  "key": "crib",
+  "kind": "official",
+  "at": "2026-12-14",
+  "source": "https://hotelnikko-fukuoka.com/stay/faq.html",
+  "s": "cond",
+  "note": "1歳未満|만 1세 미만|Under one year"
+ },
+ {
+  "id": "nikko",
+  "key": "booking",
+  "kind": "official",
+  "at": "2026-12-14",
+  "source": "https://hotelnikko-fukuoka.com/stay/facilities.html",
+  "s": "yes",
+  "note": "ベビーベッドは要予約、数量限定|아기 침대 예약 필수, 수량 한정|Reserve a crib in advance. Limited stock"
+ },
+ {
+  "id": "airport",
+  "key": "n",
+  "kind": "official",
+  "at": "2026-12-14",
+  "source": "https://www.fukuoka-airport.jp/service/m-nursing-room.html",
+  "s": "yes",
+  "note": "国内線1〜4階。保安区域をフロアマップで確認|국내선 1~4층. 보안구역은 층별 지도 확인|Domestic 1F–4F. Check security boundaries on the floor map"
+ },
+ {
+  "id": "airport",
+  "key": "water",
+  "kind": "official",
+  "at": "2026-12-14",
+  "source": "https://www.fukuoka-airport.jp/service/m-nursing-room.html",
+  "s": "yes",
+  "note": "授乳室に給湯器|수유실 온수기|Hot water in nursing rooms"
+ },
+ {
+  "id": "airport",
+  "key": "indoor",
+  "kind": "official",
+  "at": "2026-12-14",
+  "source": "https://www.fukuoka-airport.jp/service/m-nursing-room.html",
+  "s": "yes",
+  "note": "国内線ターミナル内|국내선 터미널 내부|Inside the domestic terminal"
+ },
+ {
+  "id": "solaria",
+  "key": "indoor",
+  "kind": "official",
+  "at": "2026-12-14",
+  "source": "https://solariaplaza.com/info/index.html",
+  "s": "yes",
+  "note": "天神の商業ビル|텐진 쇼핑몰|Shopping complex in Tenjin"
+ },
+ {
+  "id": "solaria",
+  "key": "meal",
+  "kind": "official",
+  "at": "2026-12-14",
+  "source": "https://solariaplaza.com/info/index.html",
+  "s": "yes",
+  "note": "6・7階 11:00–22:00 店舗別に確認|6·7층 11:00~22:00 매장별 확인|6F–7F 11:00–22:00, check individual restaurants"
+ },
+ {
+  "id": "solaria",
+  "key": "hours",
+  "kind": "official",
+  "at": "2026-12-14",
+  "source": "https://solariaplaza.com/info/index.html",
+  "s": "yes",
+  "note": "物販の平日基準、土日祝10時から|쇼핑층 평일 기준, 주말·공휴일 10시부터|Retail weekdays, from 10 on weekends and holidays",
+  "value": "11:00-20:00"
+ },
+ {
+  "id": "art",
+  "key": "hours",
+  "kind": "official",
+  "at": "2026-12-14",
+  "source": "https://www.fukuoka-art-museum.jp/guide/",
+  "s": "yes",
+  "note": "入館17時まで、7–10月金土は延長|입장 17시까지, 7~10월 금·토 연장|Last entry 17:00, extended Fri/Sat Jul–Oct",
+  "value": "09:30-17:30"
+ },
+ {
+  "id": "museum",
+  "key": "hours",
+  "kind": "official",
+  "at": "2026-12-14",
+  "source": "https://museum.city.fukuoka.jp/sp/about/information.html",
+  "s": "yes",
+  "note": "入館17時まで、季節延長あり|입장 17시까지, 계절별 연장 확인|Last entry 17:00, seasonal extensions",
+  "value": "09:30-17:30"
+ },
+ {
+  "id": "tower",
+  "key": "hours",
+  "kind": "official",
+  "at": "2026-12-14",
+  "source": "https://www.fukuokatower.co.jp/faq/",
+  "s": "yes",
+  "note": "入館21:30まで|입장 21:30까지|Last entry 21:30",
+  "value": "09:30-22:00"
+ },
+ {
+  "id": "faam",
+  "key": "hours",
+  "kind": "official",
+  "at": "2026-12-14",
+  "source": "https://faam.city.fukuoka.lg.jp/guidance/guide/",
+  "s": "yes",
+  "note": "展示室は金土20時まで、入室は閉室30分前まで|전시실 금·토 20시까지, 마감 30분 전 입장 종료|Galleries until 20:00 Fri/Sat, last entry 30 min before close",
+  "value": "09:30-18:00"
+ },
+ {
+  "id": "zoo",
+  "key": "hours",
+  "kind": "official",
+  "at": "2026-12-14",
+  "source": "https://zoo.city.fukuoka.lg.jp/",
+  "s": "yes",
+  "note": "入園16:30まで|입장 16:30까지|Last entry 16:30",
+  "value": "09:00-17:00"
+ },
+ {
+  "id": "marine",
+  "key": "toilet",
+  "kind": "official",
+  "at": "2026-12-14",
+  "source": "https://marine-world.jp/facility-info/maps/",
+  "s": "yes",
+  "note": "みんなのトイレ5か所|가족도 이용 가능한 공용 화장실 5곳|Five accessible toilets open to families"
+ },
+ {
+  "id": "marine",
+  "key": "water",
+  "kind": "official",
+  "at": "2026-12-14",
+  "source": "https://marine-world.jp/facility-info/maps/",
+  "s": "yes",
+  "note": "授乳室に調乳用のお湯|수유실 분유용 온수|Hot water for formula in the nursing room"
+ },
+ {
+  "id": "art",
+  "key": "lift",
+  "kind": "official",
+  "at": "2026-12-14",
+  "source": "https://www.fukuoka-art-museum.jp/assets/pdf/social_guide_B5.pdf#page=15",
+  "s": "yes",
+  "note": "館内案内に記載。全経路の段差は未確認|관내 안내에 표시. 전 구간 단차 미확인|Shown in the building guide. Step-free route unverified"
+ },
+ {
+  "id": "canal",
+  "key": "water",
+  "kind": "official",
+  "at": "2026-12-14",
+  "source": "https://canalcity.co.jp/service",
+  "s": "cond",
+  "note": "一部の授乳コーナーに調乳機|일부 수유 코너에 분유용 온수 설비|Formula preparation units in some nursing areas"
+ },
+ {
+  "id": "canal",
+  "key": "meal",
+  "kind": "official",
+  "at": "2026-12-14",
+  "source": "https://canalcity.co.jp/shop/detail/10501202?tenant_id=10501202",
+  "s": "yes",
+  "note": "あぷろ食堂、子供用設備は店舗に確認|아프로 식당, 유아 시설은 매장 확인|Apuro restaurant, ask about child facilities"
+ },
+ {
+  "id": "canal",
+  "key": "s",
+  "kind": "official",
+  "at": "2026-12-14",
+  "source": "https://canalcity.co.jp/service",
+  "s": "cond",
+  "note": "1か月〜満3歳との表記、20kg以下。3歳は要確認、身分証か預り金1,000円|1개월~만 3세 표기, 20kg 이하. 만 3세 포함 여부 확인, 신분증 또는 보증금 1,000엔|Listed as 1 month to age 3, up to 20 kg. Confirm age 3 eligibility. ID or ¥1,000 deposit"
+ },
+ {
+  "id": "art",
+  "key": "fees",
+  "kind": "official",
+  "at": "2026-12-14",
+  "source": "https://www.fukuoka-art-museum.jp/collection/",
+  "s": "yes",
+  "note": "コレクション展 一般200円、中学生以下無料|소장품전 일반 200엔, 중학생 이하 무료|Collection: adults ¥200, free through junior high"
+ },
+ {
+  "id": "zoo",
+  "key": "fees",
+  "kind": "official",
+  "at": "2026-12-14",
+  "source": "https://zoo.city.fukuoka.lg.jp/",
+  "s": "yes",
+  "note": "大人600円、高校生300円、中学生以下無料|성인 600엔, 고교생 300엔, 중학생 이하 무료|Adults ¥600, high school ¥300, free through junior high"
+ },
+ {
+  "id": "umi",
+  "key": "hours",
+  "kind": "official",
+  "at": "2026-12-14",
+  "source": "https://uminaka-park.jp/guide/open-hour/",
+  "s": "yes",
+  "note": "3〜10月は17:30まで。入園は閉園1時間前まで|3~10월 17:30까지. 입장 마감은 폐장 1시간 전|Until 17:30 Mar–Oct. Last entry one hour before closing",
+  "value": "09:30-17:00"
+ },
+ {
+  "id": "tower",
+  "key": "meal",
+  "kind": "official",
+  "at": "2026-12-14",
+  "source": "https://www.fukuokatower.co.jp/faq/",
+  "s": "yes",
+  "note": "1階と展望2階にレストラン|1층 및 전망 2층 레스토랑|Restaurants on 1F and observation level 2"
+ },
+ {
+  "id": "lalaport",
+  "key": "water",
+  "kind": "official",
+  "at": "2026-12-14",
+  "source": "https://mitsui-shopping-park.com/lalaport/fukuoka/service/baby.html",
+  "s": "yes",
+  "note": "各ベビー休憩室に調乳用給湯器|각 베이비 휴게실 분유용 온수기|Formula water heaters in all baby rooms"
+ },
+ {
+  "id": "lalaport",
+  "key": "lift",
+  "kind": "official",
+  "at": "2026-12-14",
+  "source": "https://mitsui-shopping-park.com/lalaport/fukuoka/service/baby.html",
+  "s": "yes",
+  "note": "2階北・3階西エレベーター付近にベビー休憩室|2층 북쪽·3층 서쪽 엘리베이터 근처 베이비 휴게실|Baby rooms near north lift 2F and west lift 3F"
+ },
+ {
+  "id": "airport",
+  "key": "s",
+  "kind": "official",
+  "at": "2026-12-14",
+  "source": "https://www.fukuoka-airport.jp/help/?oc=lost-and-found",
+  "s": "yes",
+  "note": "国内線1階案内所。空きは要確認|국내선 1층 안내소. 잔여 수량 확인|Domestic 1F information counter. Check availability"
+ },
+ {
+  "id": "hakata",
+  "key": "guide",
+  "kind": "official",
+  "at": "2026-12-14",
+  "source": "https://gofukuoka.jp/zh-tw/spots/detail/27478",
+  "s": "yes",
+  "note": "博多駅総合案内所、英語・韓国語対応|하카타역 종합안내소 영어·한국어 대응|Hakata Station tourist information: English and Korean assistance"
+ },
+ {
+  "key": "place",
+  "id": "metro280",
+  "type": "transport",
+  "names": [
+   "地下鉄祇園駅",
+   "지하철 기온역",
+   "Gion subway station"
+  ],
+  "address": "福岡市博多区御供所町",
+  "point": [
+   33.59412,
+   130.41461
+  ],
+  "geo": "https://www.rosenzu.net/%E4%B9%9D%E5%B7%9E%E3%83%BB%E6%B2%96%E7%B8%84/%E7%A6%8F%E5%B2%A1%E5%B8%82%E5%9C%B0%E4%B8%8B%E9%89%84%E7%A9%BA%E6%B8%AF%E7%B7%9A%EF%BC%88%E7%A6%8F%E5%B2%A1%E7%A9%BA%E6%B8%AF%E3%80%9C%E5%A7%AA%E6%B5%9C%EF%BC%89",
+  "source": "https://www.city.fukuoka.lg.jp/kodomo-mirai/jigyo-tyosei/child/baby-station.html",
+  "at": "2026-12-14",
+  "kind": "official"
+ },
+ {
+  "id": "metro280",
+  "key": "d",
+  "s": "yes",
+  "note": "福岡市地下鉄　祇園駅 · 利用条件は現地で確認|이용 조건은 현장 확인|Check conditions on site",
+  "source": "https://www.city.fukuoka.lg.jp/kodomo-mirai/jigyo-tyosei/child/baby-station.html",
+  "at": "2026-12-14",
+  "kind": "official"
+ },
+ {
+  "key": "place",
+  "id": "metro283",
+  "type": "transport",
+  "names": [
+   "地下鉄中洲川端駅",
+   "지하철 나카스카와바타역",
+   "Nakasu-Kawabata subway station"
+  ],
+  "address": "福岡市博多区上川端町",
+  "point": [
+   33.59475,
+   130.40642
+  ],
+  "geo": "https://www.rosenzu.net/%E4%B9%9D%E5%B7%9E%E3%83%BB%E6%B2%96%E7%B8%84/%E7%A6%8F%E5%B2%A1%E5%B8%82%E5%9C%B0%E4%B8%8B%E9%89%84%E7%A9%BA%E6%B8%AF%E7%B7%9A%EF%BC%88%E7%A6%8F%E5%B2%A1%E7%A9%BA%E6%B8%AF%E3%80%9C%E5%A7%AA%E6%B5%9C%EF%BC%89",
+  "source": "https://www.city.fukuoka.lg.jp/kodomo-mirai/jigyo-tyosei/child/baby-station.html",
+  "at": "2026-12-14",
+  "kind": "official"
+ },
+ {
+  "id": "metro283",
+  "key": "n",
+  "s": "yes",
+  "note": "福岡市地下鉄　中洲川端駅 · 利用条件は現地で確認|이용 조건은 현장 확인|Check conditions on site",
+  "source": "https://www.city.fukuoka.lg.jp/kodomo-mirai/jigyo-tyosei/child/baby-station.html",
+  "at": "2026-12-14",
+  "kind": "official"
+ },
+ {
+  "id": "metro283",
+  "key": "d",
+  "s": "yes",
+  "note": "福岡市地下鉄　中洲川端駅 · 利用条件は現地で確認|이용 조건은 현장 확인|Check conditions on site",
+  "source": "https://www.city.fukuoka.lg.jp/kodomo-mirai/jigyo-tyosei/child/baby-station.html",
+  "at": "2026-12-14",
+  "kind": "official"
+ },
+ {
+  "key": "place",
+  "id": "metro284",
+  "type": "transport",
+  "names": [
+   "地下鉄博多駅",
+   "지하철 하카타역",
+   "Hakata subway station"
+  ],
+  "address": "福岡市博多区博多駅中央街",
+  "point": [
+   33.59,
+   130.42062
+  ],
+  "geo": "https://www.rosenzu.net/%E4%B9%9D%E5%B7%9E%E3%83%BB%E6%B2%96%E7%B8%84/%E7%A6%8F%E5%B2%A1%E5%B8%82%E5%9C%B0%E4%B8%8B%E9%89%84%E7%A9%BA%E6%B8%AF%E7%B7%9A%EF%BC%88%E7%A6%8F%E5%B2%A1%E7%A9%BA%E6%B8%AF%E3%80%9C%E5%A7%AA%E6%B5%9C%EF%BC%89",
+  "source": "https://www.city.fukuoka.lg.jp/kodomo-mirai/jigyo-tyosei/child/baby-station.html",
+  "at": "2026-12-14",
+  "kind": "official"
+ },
+ {
+  "id": "metro284",
+  "key": "n",
+  "s": "yes",
+  "note": "福岡市地下鉄　博多駅 · 利用条件は現地で確認|이용 조건은 현장 확인|Check conditions on site",
+  "source": "https://www.city.fukuoka.lg.jp/kodomo-mirai/jigyo-tyosei/child/baby-station.html",
+  "at": "2026-12-14",
+  "kind": "official"
+ },
+ {
+  "id": "metro284",
+  "key": "d",
+  "s": "yes",
+  "note": "福岡市地下鉄　博多駅 · 利用条件は現地で確認|이용 조건은 현장 확인|Check conditions on site",
+  "source": "https://www.city.fukuoka.lg.jp/kodomo-mirai/jigyo-tyosei/child/baby-station.html",
+  "at": "2026-12-14",
+  "kind": "official"
+ },
+ {
+  "key": "place",
+  "id": "metro285",
+  "type": "transport",
+  "names": [
+   "地下鉄東比恵駅",
+   "지하철 히가시히에역",
+   "Higashi-Hie subway station"
+  ],
+  "address": "福岡市博多区東比恵２丁目",
+  "point": [
+   33.58996,
+   130.43128
+  ],
+  "geo": "https://www.rosenzu.net/%E4%B9%9D%E5%B7%9E%E3%83%BB%E6%B2%96%E7%B8%84/%E7%A6%8F%E5%B2%A1%E5%B8%82%E5%9C%B0%E4%B8%8B%E9%89%84%E7%A9%BA%E6%B8%AF%E7%B7%9A%EF%BC%88%E7%A6%8F%E5%B2%A1%E7%A9%BA%E6%B8%AF%E3%80%9C%E5%A7%AA%E6%B5%9C%EF%BC%89",
+  "source": "https://www.city.fukuoka.lg.jp/kodomo-mirai/jigyo-tyosei/child/baby-station.html",
+  "at": "2026-12-14",
+  "kind": "official"
+ },
+ {
+  "id": "metro285",
+  "key": "d",
+  "s": "yes",
+  "note": "福岡市地下鉄　東比恵駅 · 利用条件は現地で確認|이용 조건은 현장 확인|Check conditions on site",
+  "source": "https://www.city.fukuoka.lg.jp/kodomo-mirai/jigyo-tyosei/child/baby-station.html",
+  "at": "2026-12-14",
+  "kind": "official"
+ },
+ {
+  "key": "place",
+  "id": "metro286",
+  "type": "transport",
+  "names": [
+   "地下鉄福岡空港駅",
+   "지하철 후쿠오카공항역",
+   "Fukuoka-Airport subway station"
+  ],
+  "address": "福岡市博多区大字下臼井",
+  "point": [
+   33.59705,
+   130.4486
+  ],
+  "geo": "https://www.rosenzu.net/%E4%B9%9D%E5%B7%9E%E3%83%BB%E6%B2%96%E7%B8%84/%E7%A6%8F%E5%B2%A1%E5%B8%82%E5%9C%B0%E4%B8%8B%E9%89%84%E7%A9%BA%E6%B8%AF%E7%B7%9A%EF%BC%88%E7%A6%8F%E5%B2%A1%E7%A9%BA%E6%B8%AF%E3%80%9C%E5%A7%AA%E6%B5%9C%EF%BC%89",
+  "source": "https://www.city.fukuoka.lg.jp/kodomo-mirai/jigyo-tyosei/child/baby-station.html",
+  "at": "2026-12-14",
+  "kind": "official"
+ },
+ {
+  "id": "metro286",
+  "key": "d",
+  "s": "yes",
+  "note": "福岡市地下鉄　福岡空港駅 · 利用条件は現地で確認|이용 조건은 현장 확인|Check conditions on site",
+  "source": "https://www.city.fukuoka.lg.jp/kodomo-mirai/jigyo-tyosei/child/baby-station.html",
+  "at": "2026-12-14",
+  "kind": "official"
+ },
+ {
+  "key": "place",
+  "id": "metro364",
+  "type": "transport",
+  "names": [
+   "地下鉄赤坂駅",
+   "지하철 아카사카역",
+   "Akasaka subway station"
+  ],
+  "address": "福岡市中央区赤坂１丁目",
+  "point": [
+   33.58912,
+   130.39101
+  ],
+  "geo": "https://www.rosenzu.net/%E4%B9%9D%E5%B7%9E%E3%83%BB%E6%B2%96%E7%B8%84/%E7%A6%8F%E5%B2%A1%E5%B8%82%E5%9C%B0%E4%B8%8B%E9%89%84%E7%A9%BA%E6%B8%AF%E7%B7%9A%EF%BC%88%E7%A6%8F%E5%B2%A1%E7%A9%BA%E6%B8%AF%E3%80%9C%E5%A7%AA%E6%B5%9C%EF%BC%89",
+  "source": "https://www.city.fukuoka.lg.jp/kodomo-mirai/jigyo-tyosei/child/baby-station.html",
+  "at": "2026-12-14",
+  "kind": "official"
+ },
+ {
+  "id": "metro364",
+  "key": "d",
+  "s": "yes",
+  "note": "福岡市地下鉄　赤坂駅 · 利用条件は現地で確認|이용 조건은 현장 확인|Check conditions on site",
+  "source": "https://www.city.fukuoka.lg.jp/kodomo-mirai/jigyo-tyosei/child/baby-station.html",
+  "at": "2026-12-14",
+  "kind": "official"
+ },
+ {
+  "key": "place",
+  "id": "metro365",
+  "type": "transport",
+  "names": [
+   "地下鉄大濠公園駅",
+   "지하철 오호리공원역",
+   "Ohorikoen subway station"
+  ],
+  "address": "福岡市中央区大手門１丁目",
+  "point": [
+   33.58996,
+   130.37878
+  ],
+  "geo": "https://www.rosenzu.net/%E4%B9%9D%E5%B7%9E%E3%83%BB%E6%B2%96%E7%B8%84/%E7%A6%8F%E5%B2%A1%E5%B8%82%E5%9C%B0%E4%B8%8B%E9%89%84%E7%A9%BA%E6%B8%AF%E7%B7%9A%EF%BC%88%E7%A6%8F%E5%B2%A1%E7%A9%BA%E6%B8%AF%E3%80%9C%E5%A7%AA%E6%B5%9C%EF%BC%89",
+  "source": "https://www.city.fukuoka.lg.jp/kodomo-mirai/jigyo-tyosei/child/baby-station.html",
+  "at": "2026-12-14",
+  "kind": "official"
+ },
+ {
+  "id": "metro365",
+  "key": "d",
+  "s": "yes",
+  "note": "福岡市地下鉄　大濠公園駅 · 利用条件は現地で確認|이용 조건은 현장 확인|Check conditions on site",
+  "source": "https://www.city.fukuoka.lg.jp/kodomo-mirai/jigyo-tyosei/child/baby-station.html",
+  "at": "2026-12-14",
+  "kind": "official"
+ },
+ {
+  "key": "place",
+  "id": "metro367",
+  "type": "transport",
+  "names": [
+   "地下鉄天神駅",
+   "지하철 텐진역",
+   "Tenjin subway station"
+  ],
+  "address": "福岡市中央区天神２丁目",
+  "point": [
+   33.59135,
+   130.39906
+  ],
+  "geo": "https://www.rosenzu.net/%E4%B9%9D%E5%B7%9E%E3%83%BB%E6%B2%96%E7%B8%84/%E7%A6%8F%E5%B2%A1%E5%B8%82%E5%9C%B0%E4%B8%8B%E9%89%84%E7%A9%BA%E6%B8%AF%E7%B7%9A%EF%BC%88%E7%A6%8F%E5%B2%A1%E7%A9%BA%E6%B8%AF%E3%80%9C%E5%A7%AA%E6%B5%9C%EF%BC%89",
+  "source": "https://www.city.fukuoka.lg.jp/kodomo-mirai/jigyo-tyosei/child/baby-station.html",
+  "at": "2026-12-14",
+  "kind": "official"
+ },
+ {
+  "id": "metro367",
+  "key": "n",
+  "s": "yes",
+  "note": "福岡市地下鉄　天神駅 · 利用条件は現地で確認|이용 조건은 현장 확인|Check conditions on site",
+  "source": "https://www.city.fukuoka.lg.jp/kodomo-mirai/jigyo-tyosei/child/baby-station.html",
+  "at": "2026-12-14",
+  "kind": "official"
+ },
+ {
+  "id": "metro367",
+  "key": "d",
+  "s": "yes",
+  "note": "福岡市地下鉄　天神駅 · 利用条件は現地で確認|이용 조건은 현장 확인|Check conditions on site",
+  "source": "https://www.city.fukuoka.lg.jp/kodomo-mirai/jigyo-tyosei/child/baby-station.html",
+  "at": "2026-12-14",
+  "kind": "official"
+ },
+ {
+  "key": "place",
+  "id": "metro369",
+  "type": "transport",
+  "names": [
+   "地下鉄唐人町駅",
+   "지하철 도진마치역",
+   "Tojinmachi subway station"
+  ],
+  "address": "福岡市中央区唐人町１丁目",
+  "point": [
+   33.59023,
+   130.37045
+  ],
+  "geo": "https://www.rosenzu.net/%E4%B9%9D%E5%B7%9E%E3%83%BB%E6%B2%96%E7%B8%84/%E7%A6%8F%E5%B2%A1%E5%B8%82%E5%9C%B0%E4%B8%8B%E9%89%84%E7%A9%BA%E6%B8%AF%E7%B7%9A%EF%BC%88%E7%A6%8F%E5%B2%A1%E7%A9%BA%E6%B8%AF%E3%80%9C%E5%A7%AA%E6%B5%9C%EF%BC%89",
+  "source": "https://www.city.fukuoka.lg.jp/kodomo-mirai/jigyo-tyosei/child/baby-station.html",
+  "at": "2026-12-14",
+  "kind": "official"
+ },
+ {
+  "id": "metro369",
+  "key": "d",
+  "s": "yes",
+  "note": "福岡市地下鉄　唐人町駅 · 利用条件は現地で確認|이용 조건은 현장 확인|Check conditions on site",
+  "source": "https://www.city.fukuoka.lg.jp/kodomo-mirai/jigyo-tyosei/child/baby-station.html",
+  "at": "2026-12-14",
+  "kind": "official"
+ },
+ {
+  "key": "place",
+  "id": "metro539",
+  "type": "transport",
+  "names": [
+   "地下鉄西新駅",
+   "지하철 니시진역",
+   "Nishijin subway station"
+  ],
+  "address": "福岡市早良区西新３丁目",
+  "point": [
+   33.58385,
+   130.35962
+  ],
+  "geo": "https://www.rosenzu.net/%E4%B9%9D%E5%B7%9E%E3%83%BB%E6%B2%96%E7%B8%84/%E7%A6%8F%E5%B2%A1%E5%B8%82%E5%9C%B0%E4%B8%8B%E9%89%84%E7%A9%BA%E6%B8%AF%E7%B7%9A%EF%BC%88%E7%A6%8F%E5%B2%A1%E7%A9%BA%E6%B8%AF%E3%80%9C%E5%A7%AA%E6%B5%9C%EF%BC%89",
+  "source": "https://www.city.fukuoka.lg.jp/kodomo-mirai/jigyo-tyosei/child/baby-station.html",
+  "at": "2026-12-14",
+  "kind": "official"
+ },
+ {
+  "id": "metro539",
+  "key": "d",
+  "s": "yes",
+  "note": "福岡市地下鉄　西新駅 · 利用条件は現地で確認|이용 조건은 현장 확인|Check conditions on site",
+  "source": "https://www.city.fukuoka.lg.jp/kodomo-mirai/jigyo-tyosei/child/baby-station.html",
+  "at": "2026-12-14",
+  "kind": "official"
+ },
+ {
+  "key": "place",
+  "id": "metro541",
+  "type": "transport",
+  "names": [
+   "地下鉄藤崎駅",
+   "지하철 후지사키역",
+   "Fujisaki subway station"
+  ],
+  "address": "福岡市早良区百道２丁目",
+  "point": [
+   33.58135,
+   130.34823
+  ],
+  "geo": "https://www.rosenzu.net/%E4%B9%9D%E5%B7%9E%E3%83%BB%E6%B2%96%E7%B8%84/%E7%A6%8F%E5%B2%A1%E5%B8%82%E5%9C%B0%E4%B8%8B%E9%89%84%E7%A9%BA%E6%B8%AF%E7%B7%9A%EF%BC%88%E7%A6%8F%E5%B2%A1%E7%A9%BA%E6%B8%AF%E3%80%9C%E5%A7%AA%E6%B5%9C%EF%BC%89",
+  "source": "https://www.city.fukuoka.lg.jp/kodomo-mirai/jigyo-tyosei/child/baby-station.html",
+  "at": "2026-12-14",
+  "kind": "official"
+ },
+ {
+  "id": "metro541",
+  "key": "d",
+  "s": "yes",
+  "note": "福岡市地下鉄　藤崎駅 · 利用条件は現地で確認|이용 조건은 현장 확인|Check conditions on site",
+  "source": "https://www.city.fukuoka.lg.jp/kodomo-mirai/jigyo-tyosei/child/baby-station.html",
+  "at": "2026-12-14",
+  "kind": "official"
+ },
+ {
+  "key": "place",
+  "id": "metro542",
+  "type": "transport",
+  "names": [
+   "地下鉄室見駅",
+   "지하철 무로미역",
+   "Muromi subway station"
+  ],
+  "address": "福岡市早良区室見１丁目",
+  "point": [
+   33.58107,
+   130.34018
+  ],
+  "geo": "https://www.rosenzu.net/%E4%B9%9D%E5%B7%9E%E3%83%BB%E6%B2%96%E7%B8%84/%E7%A6%8F%E5%B2%A1%E5%B8%82%E5%9C%B0%E4%B8%8B%E9%89%84%E7%A9%BA%E6%B8%AF%E7%B7%9A%EF%BC%88%E7%A6%8F%E5%B2%A1%E7%A9%BA%E6%B8%AF%E3%80%9C%E5%A7%AA%E6%B5%9C%EF%BC%89",
+  "source": "https://www.city.fukuoka.lg.jp/kodomo-mirai/jigyo-tyosei/child/baby-station.html",
+  "at": "2026-12-14",
+  "kind": "official"
+ },
+ {
+  "id": "metro542",
+  "key": "d",
+  "s": "yes",
+  "note": "福岡市地下鉄　室見駅 · 利用条件は現地で確認|이용 조건은 현장 확인|Check conditions on site",
+  "source": "https://www.city.fukuoka.lg.jp/kodomo-mirai/jigyo-tyosei/child/baby-station.html",
+  "at": "2026-12-14",
+  "kind": "official"
+ },
+ {
+  "key": "place",
+  "id": "metro589",
+  "type": "transport",
+  "names": [
+   "地下鉄姪浜駅",
+   "지하철 메이노하마역",
+   "Meinohama subway station"
+  ],
+  "address": "福岡市西区姪の浜4丁目",
+  "point": [
+   33.58376,
+   130.32521
+  ],
+  "geo": "https://www.rosenzu.net/%E4%B9%9D%E5%B7%9E%E3%83%BB%E6%B2%96%E7%B8%84/%E7%A6%8F%E5%B2%A1%E5%B8%82%E5%9C%B0%E4%B8%8B%E9%89%84%E7%A9%BA%E6%B8%AF%E7%B7%9A%EF%BC%88%E7%A6%8F%E5%B2%A1%E7%A9%BA%E6%B8%AF%E3%80%9C%E5%A7%AA%E6%B5%9C%EF%BC%89",
+  "source": "https://www.city.fukuoka.lg.jp/kodomo-mirai/jigyo-tyosei/child/baby-station.html",
+  "at": "2026-12-14",
+  "kind": "official"
+ },
+ {
+  "id": "metro589",
+  "key": "d",
+  "s": "yes",
+  "note": "福岡市地下鉄　姪浜駅 · 利用条件は現地で確認|이용 조건은 현장 확인|Check conditions on site",
+  "source": "https://www.city.fukuoka.lg.jp/kodomo-mirai/jigyo-tyosei/child/baby-station.html",
+  "at": "2026-12-14",
+  "kind": "official"
+ },
+ {
+  "key": "place",
+  "id": "metro366",
+  "type": "transport",
+  "names": [
+   "地下鉄桜坂駅",
+   "지하철 사쿠라자카역",
+   "Sakurazaka subway station"
+  ],
+  "address": "福岡市中央区桜坂３丁目",
+  "point": [
+   33.57729,
+   130.38682
+  ],
+  "geo": "https://www.rosenzu.net/%E4%B9%9D%E5%B7%9E%E3%83%BB%E6%B2%96%E7%B8%84/%E7%A6%8F%E5%B2%A1%E5%B8%82%E5%9C%B0%E4%B8%8B%E9%89%84%E4%B8%83%E9%9A%88%E7%B7%9A%EF%BC%88%E5%A4%A9%E7%A5%9E%E5%8D%97%E3%80%9C%E6%A9%8B%E6%9C%AC%EF%BC%89",
+  "source": "https://www.city.fukuoka.lg.jp/kodomo-mirai/jigyo-tyosei/child/baby-station.html",
+  "at": "2026-12-14",
+  "kind": "official"
+ },
+ {
+  "id": "metro366",
+  "key": "d",
+  "s": "yes",
+  "note": "福岡市地下鉄　桜坂駅 · 利用条件は現地で確認|이용 조건은 현장 확인|Check conditions on site",
+  "source": "https://www.city.fukuoka.lg.jp/kodomo-mirai/jigyo-tyosei/child/baby-station.html",
+  "at": "2026-12-14",
+  "kind": "official"
+ },
+ {
+  "key": "place",
+  "id": "metro368",
+  "type": "transport",
+  "names": [
+   "地下鉄天神南駅",
+   "지하철 텐진미나미역",
+   "Tenjin-Minami subway station"
+  ],
+  "address": "福岡市中央区渡辺通５丁目",
+  "point": [
+   33.5882,
+   130.40173
+  ],
+  "geo": "https://www.rosenzu.net/%E4%B9%9D%E5%B7%9E%E3%83%BB%E6%B2%96%E7%B8%84/%E7%A6%8F%E5%B2%A1%E5%B8%82%E5%9C%B0%E4%B8%8B%E9%89%84%E4%B8%83%E9%9A%88%E7%B7%9A%EF%BC%88%E5%A4%A9%E7%A5%9E%E5%8D%97%E3%80%9C%E6%A9%8B%E6%9C%AC%EF%BC%89",
+  "source": "https://www.city.fukuoka.lg.jp/kodomo-mirai/jigyo-tyosei/child/baby-station.html",
+  "at": "2026-12-14",
+  "kind": "official"
+ },
+ {
+  "id": "metro368",
+  "key": "d",
+  "s": "yes",
+  "note": "福岡市地下鉄　天神南駅 · 利用条件は現地で確認|이용 조건은 현장 확인|Check conditions on site",
+  "source": "https://www.city.fukuoka.lg.jp/kodomo-mirai/jigyo-tyosei/child/baby-station.html",
+  "at": "2026-12-14",
+  "kind": "official"
+ },
+ {
+  "key": "place",
+  "id": "metro370",
+  "type": "transport",
+  "names": [
+   "地下鉄薬院駅",
+   "지하철 야쿠인역",
+   "Yakuin subway station"
+  ],
+  "address": "福岡市中央区白金１丁目",
+  "point": [
+   33.58195,
+   130.40168
+  ],
+  "geo": "https://www.rosenzu.net/%E4%B9%9D%E5%B7%9E%E3%83%BB%E6%B2%96%E7%B8%84/%E7%A6%8F%E5%B2%A1%E5%B8%82%E5%9C%B0%E4%B8%8B%E9%89%84%E4%B8%83%E9%9A%88%E7%B7%9A%EF%BC%88%E5%A4%A9%E7%A5%9E%E5%8D%97%E3%80%9C%E6%A9%8B%E6%9C%AC%EF%BC%89",
+  "source": "https://www.city.fukuoka.lg.jp/kodomo-mirai/jigyo-tyosei/child/baby-station.html",
+  "at": "2026-12-14",
+  "kind": "official"
+ },
+ {
+  "id": "metro370",
+  "key": "d",
+  "s": "yes",
+  "note": "福岡市地下鉄　薬院駅 · 利用条件は現地で確認|이용 조건은 현장 확인|Check conditions on site",
+  "source": "https://www.city.fukuoka.lg.jp/kodomo-mirai/jigyo-tyosei/child/baby-station.html",
+  "at": "2026-12-14",
+  "kind": "official"
+ },
+ {
+  "key": "place",
+  "id": "metro371",
+  "type": "transport",
+  "names": [
+   "地下鉄薬院大通駅",
+   "지하철 야쿠인오도리역",
+   "Yakuin-Odori subway station"
+  ],
+  "address": "福岡市中央区薬院４丁目",
+  "point": [
+   33.58041,
+   130.39616
+  ],
+  "geo": "https://www.rosenzu.net/%E4%B9%9D%E5%B7%9E%E3%83%BB%E6%B2%96%E7%B8%84/%E7%A6%8F%E5%B2%A1%E5%B8%82%E5%9C%B0%E4%B8%8B%E9%89%84%E4%B8%83%E9%9A%88%E7%B7%9A%EF%BC%88%E5%A4%A9%E7%A5%9E%E5%8D%97%E3%80%9C%E6%A9%8B%E6%9C%AC%EF%BC%89",
+  "source": "https://www.city.fukuoka.lg.jp/kodomo-mirai/jigyo-tyosei/child/baby-station.html",
+  "at": "2026-12-14",
+  "kind": "official"
+ },
+ {
+  "id": "metro371",
+  "key": "d",
+  "s": "yes",
+  "note": "福岡市地下鉄　薬院大通駅 · 利用条件は現地で確認|이용 조건은 현장 확인|Check conditions on site",
+  "source": "https://www.city.fukuoka.lg.jp/kodomo-mirai/jigyo-tyosei/child/baby-station.html",
+  "at": "2026-12-14",
+  "kind": "official"
+ },
+ {
+  "key": "place",
+  "id": "metro372",
+  "type": "transport",
+  "names": [
+   "地下鉄六本松駅",
+   "지하철 롯폰마쓰역",
+   "Ropponmatsu subway station"
+  ],
+  "address": "福岡市中央区六本松４丁目",
+  "point": [
+   33.57768,
+   130.37729
+  ],
+  "geo": "https://www.rosenzu.net/%E4%B9%9D%E5%B7%9E%E3%83%BB%E6%B2%96%E7%B8%84/%E7%A6%8F%E5%B2%A1%E5%B8%82%E5%9C%B0%E4%B8%8B%E9%89%84%E4%B8%83%E9%9A%88%E7%B7%9A%EF%BC%88%E5%A4%A9%E7%A5%9E%E5%8D%97%E3%80%9C%E6%A9%8B%E6%9C%AC%EF%BC%89",
+  "source": "https://www.city.fukuoka.lg.jp/kodomo-mirai/jigyo-tyosei/child/baby-station.html",
+  "at": "2026-12-14",
+  "kind": "official"
+ },
+ {
+  "id": "metro372",
+  "key": "d",
+  "s": "yes",
+  "note": "福岡市地下鉄　六本松駅 · 利用条件は現地で確認|이용 조건은 현장 확인|Check conditions on site",
+  "source": "https://www.city.fukuoka.lg.jp/kodomo-mirai/jigyo-tyosei/child/baby-station.html",
+  "at": "2026-12-14",
+  "kind": "official"
+ },
+ {
+  "key": "place",
+  "id": "metro373",
+  "type": "transport",
+  "names": [
+   "地下鉄渡辺通駅",
+   "지하철 와타나베도리역",
+   "Watanabedori subway station"
+  ],
+  "address": "福岡市中央区渡辺通２丁目",
+  "point": [
+   33.58397,
+   130.40484
+  ],
+  "geo": "https://www.rosenzu.net/%E4%B9%9D%E5%B7%9E%E3%83%BB%E6%B2%96%E7%B8%84/%E7%A6%8F%E5%B2%A1%E5%B8%82%E5%9C%B0%E4%B8%8B%E9%89%84%E4%B8%83%E9%9A%88%E7%B7%9A%EF%BC%88%E5%A4%A9%E7%A5%9E%E5%8D%97%E3%80%9C%E6%A9%8B%E6%9C%AC%EF%BC%89",
+  "source": "https://www.city.fukuoka.lg.jp/kodomo-mirai/jigyo-tyosei/child/baby-station.html",
+  "at": "2026-12-14",
+  "kind": "official"
+ },
+ {
+  "id": "metro373",
+  "key": "d",
+  "s": "yes",
+  "note": "福岡市地下鉄　渡辺通駅 · 利用条件は現地で確認|이용 조건은 현장 확인|Check conditions on site",
+  "source": "https://www.city.fukuoka.lg.jp/kodomo-mirai/jigyo-tyosei/child/baby-station.html",
+  "at": "2026-12-14",
+  "kind": "official"
+ },
+ {
+  "key": "place",
+  "id": "metro281",
+  "type": "transport",
+  "names": [
+   "地下鉄呉服町駅",
+   "지하철 고후쿠마치역",
+   "Gofukumachi subway station"
+  ],
+  "address": "福岡市博多区綱場町",
+  "point": [
+   33.59829,
+   130.40989
+  ],
+  "geo": "https://www.rosenzu.net/%E4%B9%9D%E5%B7%9E%E3%83%BB%E6%B2%96%E7%B8%84/%E7%A6%8F%E5%B2%A1%E5%B8%82%E5%9C%B0%E4%B8%8B%E9%89%84%E7%AE%B1%E5%B4%8E%E7%B7%9A%EF%BC%88%E4%B8%AD%E6%B4%B2%E5%B7%9D%E7%AB%AF%E3%80%9C%E8%B2%9D%E5%A1%9A%EF%BC%89",
+  "source": "https://www.city.fukuoka.lg.jp/kodomo-mirai/jigyo-tyosei/child/baby-station.html",
+  "at": "2026-12-14",
+  "kind": "official"
+ },
+ {
+  "id": "metro281",
+  "key": "d",
+  "s": "yes",
+  "note": "福岡市地下鉄　呉服町駅 · 利用条件は現地で確認|이용 조건은 현장 확인|Check conditions on site",
+  "source": "https://www.city.fukuoka.lg.jp/kodomo-mirai/jigyo-tyosei/child/baby-station.html",
+  "at": "2026-12-14",
+  "kind": "official"
+ },
+ {
+  "key": "place",
+  "id": "metro282",
+  "type": "transport",
+  "names": [
+   "地下鉄千代県庁口駅",
+   "지하철 지요켄초구치역",
+   "Chiyo-Kenchoguchi subway station"
+  ],
+  "address": "福岡市博多区千代４丁目",
+  "point": [
+   33.60253,
+   130.41431
+  ],
+  "geo": "https://www.rosenzu.net/%E4%B9%9D%E5%B7%9E%E3%83%BB%E6%B2%96%E7%B8%84/%E7%A6%8F%E5%B2%A1%E5%B8%82%E5%9C%B0%E4%B8%8B%E9%89%84%E7%AE%B1%E5%B4%8E%E7%B7%9A%EF%BC%88%E4%B8%AD%E6%B4%B2%E5%B7%9D%E7%AB%AF%E3%80%9C%E8%B2%9D%E5%A1%9A%EF%BC%89",
+  "source": "https://www.city.fukuoka.lg.jp/kodomo-mirai/jigyo-tyosei/child/baby-station.html",
+  "at": "2026-12-14",
+  "kind": "official"
+ },
+ {
+  "id": "metro282",
+  "key": "d",
+  "s": "yes",
+  "note": "福岡市地下鉄　千代県庁口駅 · 利用条件は現地で確認|이용 조건은 현장 확인|Check conditions on site",
+  "source": "https://www.city.fukuoka.lg.jp/kodomo-mirai/jigyo-tyosei/child/baby-station.html",
+  "at": "2026-12-14",
+  "kind": "official"
+ },
+ {
+  "key": "place",
+  "id": "metro211",
+  "type": "transport",
+  "names": [
+   "地下鉄箱崎宮前駅",
+   "지하철 하코자키미야마에역",
+   "Hakozaki-Miyamae subway station"
+  ],
+  "address": "福岡市東区馬出４丁目14",
+  "point": [
+   33.61579,
+   130.41961
+  ],
+  "geo": "https://www.rosenzu.net/%E4%B9%9D%E5%B7%9E%E3%83%BB%E6%B2%96%E7%B8%84/%E7%A6%8F%E5%B2%A1%E5%B8%82%E5%9C%B0%E4%B8%8B%E9%89%84%E7%AE%B1%E5%B4%8E%E7%B7%9A%EF%BC%88%E4%B8%AD%E6%B4%B2%E5%B7%9D%E7%AB%AF%E3%80%9C%E8%B2%9D%E5%A1%9A%EF%BC%89",
+  "source": "https://www.city.fukuoka.lg.jp/kodomo-mirai/jigyo-tyosei/child/baby-station.html",
+  "at": "2026-12-14",
+  "kind": "official"
+ },
+ {
+  "id": "metro211",
+  "key": "d",
+  "s": "yes",
+  "note": "福岡市地下鉄　箱崎宮前 · 利用条件は現地で確認|이용 조건은 현장 확인|Check conditions on site",
+  "source": "https://www.city.fukuoka.lg.jp/kodomo-mirai/jigyo-tyosei/child/baby-station.html",
+  "at": "2026-12-14",
+  "kind": "official"
+ },
+ {
+  "key": "place",
+  "id": "metro209",
+  "type": "transport",
+  "names": [
+   "地下鉄貝塚駅",
+   "지하철 가이즈카역",
+   "Kaizuka subway station"
+  ],
+  "address": "福岡市東区箱崎７丁目１－２",
+  "point": [
+   33.63261,
+   130.4256
+  ],
+  "geo": "https://www.rosenzu.net/%E4%B9%9D%E5%B7%9E%E3%83%BB%E6%B2%96%E7%B8%84/%E7%A6%8F%E5%B2%A1%E5%B8%82%E5%9C%B0%E4%B8%8B%E9%89%84%E7%AE%B1%E5%B4%8E%E7%B7%9A%EF%BC%88%E4%B8%AD%E6%B4%B2%E5%B7%9D%E7%AB%AF%E3%80%9C%E8%B2%9D%E5%A1%9A%EF%BC%89",
+  "source": "https://www.city.fukuoka.lg.jp/kodomo-mirai/jigyo-tyosei/child/baby-station.html",
+  "at": "2026-12-14",
+  "kind": "official"
+ },
+ {
+  "id": "metro209",
+  "key": "d",
+  "s": "yes",
+  "note": "福岡市地下鉄　貝塚駅 · 利用条件は現地で確認|이용 조건은 현장 확인|Check conditions on site",
+  "source": "https://www.city.fukuoka.lg.jp/kodomo-mirai/jigyo-tyosei/child/baby-station.html",
+  "at": "2026-12-14",
+  "kind": "official"
+ },
+ {
+  "id": "solaria",
+  "key": "n",
+  "s": "yes",
+  "note": "ソラリアプラザ · 利用条件は現地で確認|이용 조건은 현장 확인|Check conditions on site",
+  "source": "https://www.city.fukuoka.lg.jp/kodomo-mirai/jigyo-tyosei/child/baby-station.html",
+  "at": "2026-12-14",
+  "kind": "official"
+ },
+ {
+  "id": "solaria",
+  "key": "d",
+  "s": "yes",
+  "note": "ソラリアプラザ · 利用条件は現地で確認|이용 조건은 현장 확인|Check conditions on site",
+  "source": "https://www.city.fukuoka.lg.jp/kodomo-mirai/jigyo-tyosei/child/baby-station.html",
+  "at": "2026-12-14",
+  "kind": "official"
+ },
+ {
+  "id": "solaria",
+  "key": "water",
+  "s": "yes",
+  "note": "ソラリアプラザ · 調乳用のお湯|분유용 온수|Hot water for formula",
+  "source": "https://www.city.fukuoka.lg.jp/kodomo-mirai/jigyo-tyosei/child/baby-station.html",
+  "at": "2026-12-14",
+  "kind": "official"
+ },
+ {
+  "id": "airport",
+  "key": "d",
+  "s": "yes",
+  "note": "福岡空港（国内線ターミナルビル） · 利用条件は現地で確認|이용 조건은 현장 확인|Check conditions on site",
+  "source": "https://www.city.fukuoka.lg.jp/kodomo-mirai/jigyo-tyosei/child/baby-station.html",
+  "at": "2026-12-14",
+  "kind": "official"
+ },
+ {
+  "id": "art",
+  "key": "water",
+  "s": "yes",
+  "note": "福岡市美術館 · 調乳用のお湯|분유용 온수|Hot water for formula",
+  "source": "https://www.city.fukuoka.lg.jp/kodomo-mirai/jigyo-tyosei/child/baby-station.html",
+  "at": "2026-12-14",
+  "kind": "official"
+ },
+ {
+  "id": "faam",
+  "key": "water",
+  "s": "yes",
+  "note": "福岡アジア美術館 · 調乳用のお湯|분유용 온수|Hot water for formula",
+  "source": "https://www.city.fukuoka.lg.jp/kodomo-mirai/jigyo-tyosei/child/baby-station.html",
+  "at": "2026-12-14",
+  "kind": "official"
+ },
+ {
+  "id": "museum",
+  "key": "water",
+  "s": "yes",
+  "note": "福岡市博物館 · 調乳用のお湯|분유용 온수|Hot water for formula",
+  "source": "https://www.city.fukuoka.lg.jp/kodomo-mirai/jigyo-tyosei/child/baby-station.html",
+  "at": "2026-12-14",
+  "kind": "official"
+ },
+ {
+  "id": "zoo",
+  "key": "n",
+  "s": "yes",
+  "note": "福岡市動植物園 · 利用条件は現地で確認|이용 조건은 현장 확인|Check conditions on site",
+  "source": "https://www.city.fukuoka.lg.jp/kodomo-mirai/jigyo-tyosei/child/baby-station.html",
+  "at": "2026-12-14",
+  "kind": "official"
+ },
+ {
+  "id": "zoo",
+  "key": "d",
+  "s": "yes",
+  "note": "福岡市動植物園 · 利用条件は現地で確認|이용 조건은 현장 확인|Check conditions on site",
+  "source": "https://www.city.fukuoka.lg.jp/kodomo-mirai/jigyo-tyosei/child/baby-station.html",
+  "at": "2026-12-14",
+  "kind": "official"
+ },
+ {
+  "id": "tower",
+  "key": "d",
+  "s": "yes",
+  "note": "福岡タワー · 利用条件は現地で確認|이용 조건은 현장 확인|Check conditions on site",
+  "source": "https://www.city.fukuoka.lg.jp/kodomo-mirai/jigyo-tyosei/child/baby-station.html",
+  "at": "2026-12-14",
+  "kind": "official"
+ },
+ {
+  "id": "ohori",
+  "key": "d",
+  "s": "yes",
+  "note": "大濠公園（１号トイレ） · 利用条件は現地で確認|이용 조건은 현장 확인|Check conditions on site",
+  "source": "https://www.city.fukuoka.lg.jp/kodomo-mirai/jigyo-tyosei/child/baby-station.html",
+  "at": "2026-12-14",
+  "kind": "official"
+ },
+ {
+  "id": "momochi",
+  "key": "d",
+  "s": "yes",
+  "note": "シーサイドももち海浜公園（中央プラザ） · 利用条件は現地で確認|이용 조건은 현장 확인|Check conditions on site",
+  "source": "https://www.city.fukuoka.lg.jp/kodomo-mirai/jigyo-tyosei/child/baby-station.html",
+  "at": "2026-12-14",
+  "kind": "official"
+ },
+ {
+  "id": "abura",
+  "key": "n",
+  "s": "yes",
+  "note": "ABURAYAMA　FUKUOKA（油山牧場） · 利用条件は現地で確認|이용 조건은 현장 확인|Check conditions on site",
+  "source": "https://www.city.fukuoka.lg.jp/kodomo-mirai/jigyo-tyosei/child/baby-station.html",
+  "at": "2026-12-14",
+  "kind": "official"
+ },
+ {
+  "id": "abura",
+  "key": "d",
+  "s": "yes",
+  "note": "ABURAYAMA　FUKUOKA（油山牧場） · 利用条件は現地で確認|이용 조건은 현장 확인|Check conditions on site",
+  "source": "https://www.city.fukuoka.lg.jp/kodomo-mirai/jigyo-tyosei/child/baby-station.html",
+  "at": "2026-12-14",
+  "kind": "official"
+ },
+ {
+  "id": "abura",
+  "key": "water",
+  "s": "yes",
+  "note": "ABURAYAMA　FUKUOKA（油山牧場） · 調乳用のお湯|분유용 온수|Hot water for formula",
+  "source": "https://www.city.fukuoka.lg.jp/kodomo-mirai/jigyo-tyosei/child/baby-station.html",
+  "at": "2026-12-14",
+  "kind": "official"
+ },
+ {
+  "id": "hibaru",
+  "key": "n",
+  "s": "yes",
+  "note": "桧原運動公園 · 利用条件は現地で確認|이용 조건은 현장 확인|Check conditions on site",
+  "source": "https://www.city.fukuoka.lg.jp/kodomo-mirai/jigyo-tyosei/child/baby-station.html",
+  "at": "2026-12-14",
+  "kind": "official"
+ },
+ {
+  "id": "hibaru",
+  "key": "d",
+  "s": "yes",
+  "note": "桧原運動公園 · 利用条件は現地で確認|이용 조건은 현장 확인|Check conditions on site",
+  "source": "https://www.city.fukuoka.lg.jp/kodomo-mirai/jigyo-tyosei/child/baby-station.html",
+  "at": "2026-12-14",
+  "kind": "official"
+ },
+ {
+  "id": "hibaru",
+  "key": "water",
+  "s": "yes",
+  "note": "桧原運動公園 · 調乳用のお湯|분유용 온수|Hot water for formula",
+  "source": "https://www.city.fukuoka.lg.jp/kodomo-mirai/jigyo-tyosei/child/baby-station.html",
+  "at": "2026-12-14",
+  "kind": "official"
+ },
+ {
+  "id": "odo",
+  "key": "n",
+  "s": "yes",
+  "note": "小戸公園 · 利用条件は現地で確認|이용 조건은 현장 확인|Check conditions on site",
+  "source": "https://www.city.fukuoka.lg.jp/kodomo-mirai/jigyo-tyosei/child/baby-station.html",
+  "at": "2026-12-14",
+  "kind": "official"
+ },
+ {
+  "id": "odo",
+  "key": "d",
+  "s": "yes",
+  "note": "小戸公園 · 利用条件は現地で確認|이용 조건은 현장 확인|Check conditions on site",
+  "source": "https://www.city.fukuoka.lg.jp/kodomo-mirai/jigyo-tyosei/child/baby-station.html",
+  "at": "2026-12-14",
+  "kind": "official"
+ },
+ {
+  "id": "odo",
+  "key": "water",
+  "s": "yes",
+  "note": "小戸公園 · 調乳用のお湯|분유용 온수|Hot water for formula",
+  "source": "https://www.city.fukuoka.lg.jp/kodomo-mirai/jigyo-tyosei/child/baby-station.html",
+  "at": "2026-12-14",
+  "kind": "official"
+ },
+ {
+  "id": "seinan",
+  "key": "n",
+  "s": "cond",
+  "note": "西南杜の湖畔公園管理事務所 · 利用条件は現地で確認|이용 조건은 현장 확인|Check conditions on site",
+  "source": "https://www.city.fukuoka.lg.jp/kodomo-mirai/jigyo-tyosei/child/baby-station.html",
+  "at": "2026-12-14",
+  "kind": "official"
+ },
+ {
+  "id": "seinan",
+  "key": "d",
+  "s": "cond",
+  "note": "西南杜の湖畔公園管理事務所 · 利用条件は現地で確認|이용 조건은 현장 확인|Check conditions on site",
+  "source": "https://www.city.fukuoka.lg.jp/kodomo-mirai/jigyo-tyosei/child/baby-station.html",
+  "at": "2026-12-14",
+  "kind": "official"
+ },
+ {
+  "id": "seinan",
+  "key": "water",
+  "s": "cond",
+  "note": "西南杜の湖畔公園管理事務所 · 調乳用のお湯|분유용 온수|Hot water for formula",
+  "source": "https://www.city.fukuoka.lg.jp/kodomo-mirai/jigyo-tyosei/child/baby-station.html",
+  "at": "2026-12-14",
+  "kind": "official"
+ },
+ {
+  "id": "hakata",
+  "key": "water",
+  "s": "yes",
+  "note": "アミュプラザ博多 · 調乳用のお湯|분유용 온수|Hot water for formula",
+  "source": "https://www.city.fukuoka.lg.jp/kodomo-mirai/jigyo-tyosei/child/baby-station.html",
+  "at": "2026-12-14",
+  "kind": "official"
+ },
+ {
+  "key": "place",
+  "id": "newotani",
+  "type": "hotel",
+  "names": [
+   "ホテルニューオータニ博多",
+   "뉴오타니 하카타",
+   "New Otani Hakata"
+  ],
+  "address": "福岡市中央区渡辺通1-1-2",
+  "point": [
+   33.58313,
+   130.40634
+  ],
+  "geo": "https://mapfan.com/spots/SCYHY%2CJ%2CWNW",
+  "source": "https://www.kys-newotani.co.jp/hakata/access/",
+  "at": "2026-12-14",
+  "kind": "official"
+ },
+ {
+  "id": "newotani",
+  "key": "crib",
+  "s": "cond",
+  "note": "貸出は要確認|대여 조건 확인|Check rental terms",
+  "source": "https://www.kys-newotani.co.jp/hakata/facility/mama-papa-map/",
+  "at": "2026-12-14",
+  "kind": "official"
+ },
+ {
+  "key": "place",
+  "id": "hilton",
+  "type": "hotel",
+  "names": [
+   "ヒルトン福岡シーホーク",
+   "힐튼 후쿠오카 시호크",
+   "Hilton Fukuoka Sea Hawk"
+  ],
+  "address": "福岡市中央区地行浜2-2-3",
+  "point": [
+   33.59457,
+   130.36051
+  ],
+  "geo": "https://www.navitime.co.jp/poi?spot=01140-RK1137",
+  "source": "https://fukuokaseahawk.hiltonjapan.co.jp/access",
+  "at": "2026-12-14",
+  "kind": "official"
+ },
+ {
+  "id": "hilton",
+  "key": "age",
+  "s": "cond",
+  "note": "5歳以下添い寝無料、6歳以上大人料金|5세 이하 침대 공유 무료, 6세부터 성인 요금|Sharing bed free through age 5. Adult rate from 6",
+  "source": "https://fukuokaseahawk.hiltonjapan.co.jp/faq/rooms",
+  "at": "2026-12-14",
+  "kind": "official"
+ },
+ {
+  "key": "place",
+  "id": "monterey",
+  "type": "hotel",
+  "names": [
+   "ホテルモントレ福岡",
+   "호텔 몬토레 후쿠오카",
+   "Hotel Monterey Fukuoka"
+  ],
+  "address": "福岡市中央区渡辺通3-4-13",
+  "point": [
+   33.58454,
+   130.40462
+  ],
+  "geo": "https://msearch.gsi.go.jp/address-search/AddressSearch?q=%E7%A6%8F%E5%B2%A1%E5%B8%82%E4%B8%AD%E5%A4%AE%E5%8C%BA%E6%B8%A1%E8%BE%BA%E9%80%9A3%E4%B8%81%E7%9B%AE4%E7%95%AA13%E5%8F%B7",
+  "source": "https://www.hotelmonterey.co.jp/fukuoka/access/",
+  "at": "2026-12-14",
+  "kind": "official"
+ },
+ {
+  "id": "monterey",
+  "key": "age",
+  "s": "cond",
+  "note": "スーペリアはベッド1台に添い寝1名まで|슈페리어룸 침대당 동반 취침 1명까지|Superior room: one child sharing per bed",
+  "source": "https://www.hotelmonterey.co.jp/fukuoka/stay/room/355edf3612adbc5.html",
+  "at": "2026-12-14",
+  "kind": "official"
+ },
+ {
+  "key": "place",
+  "id": "grand",
+  "type": "hotel",
+  "names": [
+   "西鉄グランドホテル",
+   "니시테츠 그랜드 호텔",
+   "Nishitetsu Grand Hotel"
+  ],
+  "address": "福岡市中央区大名2-6-60",
+  "point": [
+   33.59014,
+   130.39575
+  ],
+  "geo": "https://msearch.gsi.go.jp/address-search/AddressSearch?q=%E7%A6%8F%E5%B2%A1%E5%B8%82%E4%B8%AD%E5%A4%AE%E5%8C%BA%E5%A4%A7%E5%90%8D2%E4%B8%81%E7%9B%AE6%E7%95%AA60%E5%8F%B7",
+  "source": "https://grandhotel.nnr-h.com/access",
+  "at": "2026-12-14",
+  "kind": "official"
+ },
+ {
+  "id": "grand",
+  "key": "crib",
+  "s": "cond",
+  "note": "18か月未満|18개월 미만|Under 18 months",
+  "source": "https://grandhotel.nnr-h.com/stay",
+  "at": "2026-12-14",
+  "kind": "official"
+ },
+ {
+  "key": "place",
+  "id": "solariahotel",
+  "type": "hotel",
+  "names": [
+   "ソラリア西鉄ホテル福岡",
+   "솔라리아 니시테츠 호텔 후쿠오카",
+   "Solaria Nishitetsu Hotel Fukuoka"
+  ],
+  "address": "福岡市中央区天神2-2-43",
+  "point": [
+   33.58934,
+   130.39873
+  ],
+  "geo": "https://msearch.gsi.go.jp/address-search/AddressSearch?q=%E7%A6%8F%E5%B2%A1%E5%B8%82%E4%B8%AD%E5%A4%AE%E5%8C%BA%E5%A4%A9%E7%A5%9E2%E4%B8%81%E7%9B%AE2%E7%95%AA43%E5%8F%B7",
+  "source": "https://solaria-h.jp/access/index.html",
+  "at": "2026-12-14",
+  "kind": "official"
+ },
+ {
+  "id": "solariahotel",
+  "key": "age",
+  "s": "cond",
+  "note": "未就学児添い寝無料、補助ベッド対象外|미취학 아동 침대 공유 무료, 보조 침대 제외|Preschoolers share free, extra beds excluded",
+  "source": "https://solaria-fukuoka.nnr-h.com/",
+  "at": "2026-12-14",
+  "kind": "official"
+ },
+ {
+  "key": "place",
+  "id": "miyako",
+  "type": "hotel",
+  "names": [
+   "都ホテル博多",
+   "미야코 호텔 하카타",
+   "Miyako Hotel Hakata"
+  ],
+  "address": "福岡市博多区博多駅東2-1-1",
+  "point": [
+   33.58991,
+   130.42264
+  ],
+  "geo": "https://msearch.gsi.go.jp/address-search/AddressSearch?q=%E7%A6%8F%E5%B2%A1%E5%B8%82%E5%8D%9A%E5%A4%9A%E5%8C%BA%E5%8D%9A%E5%A4%9A%E9%A7%85%E6%9D%B12%E4%B8%81%E7%9B%AE1%E7%95%AA1%E5%8F%B7",
+  "source": "https://www.miyakohotels.ne.jp/hakata/",
+  "at": "2026-12-14",
+  "kind": "official"
+ },
+ {
+  "id": "miyako",
+  "key": "crib",
+  "s": "cond",
+  "note": "標準24か月以内、要事前連絡|통상 생후 24개월 이내, 사전 요청|Normally up to 24 months, request ahead",
+  "source": "https://www.miyakohotels.ne.jp/hakata/withbaby/",
+  "at": "2026-12-14",
+  "kind": "official"
+ },
+ {
+  "key": "place",
+  "id": "luigans",
+  "type": "hotel",
+  "names": [
+   "THE LUIGANS 福岡",
+   "더 루이간스",
+   "The Luigans"
+  ],
+  "address": "福岡市東区大字西戸崎18-25",
+  "point": [
+   33.66391,
+   130.36463
+  ],
+  "geo": "https://mapfan.com/spots/SCAQQ%2CF66J%2C8BD",
+  "source": "https://www.luigans.com/en/faq/",
+  "at": "2026-12-14",
+  "kind": "official"
+ },
+ {
+  "id": "luigans",
+  "key": "crib",
+  "s": "cond",
+  "note": "貸出あり、条件要確認|대여 가능, 조건 확인|Rental offered, check terms",
+  "source": "https://www.luigans.com/en/faq/",
+  "at": "2026-12-14",
+  "kind": "official"
+ },
+ {
+  "key": "place",
+  "id": "oriental",
+  "type": "hotel",
+  "names": [
+   "オリエンタルホテル福岡博多ステーション",
+   "오리엔탈 호텔 후쿠오카 하카타 스테이션",
+   "Oriental Hotel Fukuoka Hakata Station"
+  ],
+  "address": "福岡市博多区博多駅中央街4-23",
+  "point": [
+   33.59056,
+   130.42195
+  ],
+  "geo": "https://msearch.gsi.go.jp/address-search/AddressSearch?q=%E7%A6%8F%E5%B2%A1%E5%B8%82%E5%8D%9A%E5%A4%9A%E5%8C%BA%E5%8D%9A%E5%A4%9A%E9%A7%85%E4%B8%AD%E5%A4%AE%E8%A1%974-23",
+  "source": "https://fukuoka-orientalhotel.com/access/",
+  "at": "2026-12-14",
+  "kind": "official"
+ },
+ {
+  "id": "oriental",
+  "key": "crib",
+  "s": "cond",
+  "note": "無料、予約時に申込。客室制限あり|무료, 예약 시 요청. 객실 제한 있음|Free on advance request, room restrictions",
+  "source": "https://fukuoka-orientalhotel.com/faq/",
+  "at": "2026-12-14",
+  "kind": "official"
+ },
+ {
+  "key": "place",
+  "id": "forza",
+  "type": "hotel",
+  "names": [
+   "ホテルフォルツァ博多駅筑紫口Ⅰ",
+   "호텔 포르자 하카타역 치쿠시구치 I",
+   "Hotel Forza Hakata Chikushi I"
+  ],
+  "address": "福岡市博多区博多駅中央街4-16",
+  "point": [
+   33.59087,
+   130.42232
+  ],
+  "geo": "https://msearch.gsi.go.jp/address-search/AddressSearch?q=%E7%A6%8F%E5%B2%A1%E5%B8%82%E5%8D%9A%E5%A4%9A%E5%8C%BA%E5%8D%9A%E5%A4%9A%E9%A7%85%E4%B8%AD%E5%A4%AE%E8%A1%974-16",
+  "source": "https://www.hotelforza.jp/hakata/",
+  "at": "2026-12-14",
+  "kind": "official"
+ },
+ {
+  "id": "forza",
+  "key": "age",
+  "s": "cond",
+  "note": "小学生以下添い寝無料|초등학생 이하 침대 공유 무료|Free bed sharing through elementary school",
+  "source": "https://www.hotelforza.jp/hakata/",
+  "at": "2026-12-14",
+  "kind": "official"
+ },
+ {
+  "key": "place",
+  "id": "richmond",
+  "type": "hotel",
+  "names": [
+   "リッチモンドホテル福岡天神",
+   "리치몬드 호텔 후쿠오카 텐진",
+   "Richmond Hotel Fukuoka Tenjin"
+  ],
+  "address": "福岡市中央区渡辺通4-8-25",
+  "point": [
+   33.58679,
+   130.40195
+  ],
+  "geo": "https://msearch.gsi.go.jp/address-search/AddressSearch?q=%E7%A6%8F%E5%B2%A1%E5%B8%82%E4%B8%AD%E5%A4%AE%E5%8C%BA%E6%B8%A1%E8%BE%BA%E9%80%9A4%E4%B8%81%E7%9B%AE8%E7%95%AA25%E5%8F%B7",
+  "source": "https://richmondhotel.jp/fukuoka-tenjin/access/",
+  "at": "2026-12-14",
+  "kind": "official"
+ },
+ {
+  "id": "richmond",
+  "key": "amenities",
+  "s": "cond",
+  "note": "小学生以下フロントでアメニティ|초등학생 이하 프런트에서 아동용품 제공|Kids amenities at reception through elementary school",
+  "source": "https://richmondhotel.jp/fukuoka-tenjin/rooms/",
+  "at": "2026-12-14",
+  "kind": "official"
+ },
+ {
+  "key": "place",
+  "id": "express",
+  "type": "hotel",
+  "names": [
+   "ホテルオリエンタルエクスプレス福岡天神",
+   "호텔 오리엔탈 익스프레스 후쿠오카 텐진",
+   "Hotel Oriental Express Fukuoka Tenjin"
+  ],
+  "address": "福岡市中央区天神3-3-14",
+  "point": [
+   33.59216,
+   130.39668
+  ],
+  "geo": "https://msearch.gsi.go.jp/address-search/AddressSearch?q=%E7%A6%8F%E5%B2%A1%E5%B8%82%E4%B8%AD%E5%A4%AE%E5%8C%BA%E5%A4%A9%E7%A5%9E3%E4%B8%81%E7%9B%AE3%E7%95%AA14%E5%8F%B7",
+  "source": "https://tenjin.hotelorientalexpress.com/access/",
+  "at": "2026-12-14",
+  "kind": "official"
+ },
+ {
+  "id": "express",
+  "key": "age",
+  "s": "cond",
+  "note": "ベッド1台に小学生以下1名添い寝無料|침대당 초등학생 이하 1명 동반 취침 무료|One child through elementary school shares free per bed",
+  "source": "https://tenjin.hotelorientalexpress.com/faq/",
+  "at": "2026-12-14",
+  "kind": "official"
+ },
+ {
+  "key": "place",
+  "id": "jal",
+  "type": "hotel",
+  "names": [
+   "ホテル JALシティ福岡 天神",
+   "호텔 JAL시티 후쿠오카 텐진",
+   "Hotel JAL City Fukuoka Tenjin"
+  ],
+  "address": "福岡市中央区大名2-12-5",
+  "point": [
+   33.58937,
+   130.39139
+  ],
+  "geo": "https://msearch.gsi.go.jp/address-search/AddressSearch?q=%E7%A6%8F%E5%B2%A1%E5%B8%82%E4%B8%AD%E5%A4%AE%E5%8C%BA%E5%A4%A7%E5%90%8D2%E4%B8%81%E7%9B%AE12%E7%95%AA5%E5%8F%B7",
+  "source": "https://www.fukuoka-tenjin.hoteljalcity.com/access/",
+  "at": "2026-12-14",
+  "kind": "official"
+ },
+ {
+  "id": "jal",
+  "key": "age",
+  "s": "cond",
+  "note": "大人1名につき添い寝1名、年齢確認|성인 1명당 침대 공유 아동 1명, 연령 확인|One child sharing per adult, check age",
+  "source": "https://www.fukuoka-tenjin.hoteljalcity.com/rooms/",
+  "at": "2026-12-14",
+  "kind": "official"
+ },
+ {
+  "key": "place",
+  "id": "lasoeur",
+  "type": "hotel",
+  "names": [
+   "ホテルモントレ ラ・スール福岡",
+   "호텔 몬토레 라스루 후쿠오카",
+   "Hotel Monterey La Soeur Fukuoka"
+  ],
+  "address": "福岡市中央区大名2-8-27",
+  "point": [
+   33.59114,
+   130.3954
+  ],
+  "geo": "https://msearch.gsi.go.jp/address-search/AddressSearch?q=%E7%A6%8F%E5%B2%A1%E5%B8%82%E4%B8%AD%E5%A4%AE%E5%8C%BA%E5%A4%A7%E5%90%8D2%E4%B8%81%E7%9B%AE8%E7%95%AA27%E5%8F%B7",
+  "source": "https://www.hotelmonterey.co.jp/lasoeur_fukuoka/access/",
+  "at": "2026-12-14",
+  "kind": "official"
+ },
+ {
+  "id": "lasoeur",
+  "key": "age",
+  "s": "cond",
+  "note": "コーナーツインは未就学児1名まで添い寝無料（各ベッド）|코너 트윈 침대당 미취학 1명 동반 취침 무료|Corner twin: one preschooler per bed shares free",
+  "source": "https://www.hotelmonterey.co.jp/lasoeur_fukuoka/stay/room/12.html",
+  "at": "2026-12-14",
+  "kind": "official"
+ },
+ {
+  "key": "place",
+  "id": "excel",
+  "type": "hotel",
+  "names": [
+   "博多エクセルホテル東急",
+   "하카타 엑셀 호텔 도큐",
+   "Hakata Excel Hotel Tokyu"
+  ],
+  "address": "福岡市博多区中洲4-6-7",
+  "point": [
+   33.59266,
+   130.4052
+  ],
+  "geo": "https://msearch.gsi.go.jp/address-search/AddressSearch?q=%E7%A6%8F%E5%B2%A1%E5%B8%82%E5%8D%9A%E5%A4%9A%E5%8C%BA%E4%B8%AD%E6%B4%B24%E4%B8%81%E7%9B%AE6%E7%95%AA7%E5%8F%B7",
+  "source": "https://www.tokyuhotels.co.jp/hakata-e/access/index.html",
+  "at": "2026-12-14",
+  "kind": "official"
+ },
+ {
+  "id": "excel",
+  "key": "age",
+  "s": "cond",
+  "note": "未就学児添い寝、条件確認|미취학 아동 침대 공유 조건 확인|Check preschool bed sharing terms",
+  "source": "https://origin.tokyuhotels.co.jp/hakata-e/guide/child_support/index.html",
+  "at": "2026-12-14",
+  "kind": "official"
+ },
+ {
+  "id": "grand",
+  "key": "rail",
+  "s": "cond",
+  "note": "18か月以上5歳未満|18개월 이상 5세 미만|18 months to under 5",
+  "source": "https://grandhotel.nnr-h.com/stay",
+  "at": "2026-12-14",
+  "kind": "official"
+ },
+ {
+  "id": "miyako",
+  "key": "n",
+  "s": "cond",
+  "note": "3階、宿泊・レストラン利用者向け|3층, 숙박·레스토랑 이용객 대상|3F for hotel and restaurant guests",
+  "source": "https://www.miyakohotels.ne.jp/hakata/withbaby/",
+  "at": "2026-12-14",
+  "kind": "official"
+ },
+ {
+  "id": "miyako",
+  "key": "d",
+  "s": "cond",
+  "note": "3階、宿泊・レストラン利用者向け|3층, 숙박·레스토랑 이용객 대상|3F for hotel and restaurant guests",
+  "source": "https://www.miyakohotels.ne.jp/hakata/withbaby/",
+  "at": "2026-12-14",
+  "kind": "official"
+ },
+ {
+  "id": "miyako",
+  "key": "rail",
+  "s": "cond",
+  "note": "18〜60か月、事前申込|18~60개월 사전 신청|18–60 months, request ahead",
+  "source": "https://www.miyakohotels.ne.jp/hakata/withbaby/",
+  "at": "2026-12-14",
+  "kind": "official"
+ },
+ {
+  "id": "miyako",
+  "key": "bath",
+  "s": "cond",
+  "note": "数量限定、事前申込|수량 한정, 사전 요청|Limited supply, request ahead",
+  "source": "https://www.miyakohotels.ne.jp/hakata/withbaby/",
+  "at": "2026-12-14",
+  "kind": "official"
+ },
+ {
+  "id": "hilton",
+  "key": "crowd",
+  "s": "cond",
+  "note": "ドームイベント日は15–17時の混雑に注意|돔 행사일 15~17시 체크인 혼잡 주의|Check-in queues possible 15:00–17:00 on dome event days",
+  "source": "https://fukuokaseahawk.hiltonjapan.co.jp/faq/rooms",
+  "at": "2026-12-14",
+  "kind": "official"
+ },
+ {
+  "key": "place",
+  "id": "gannosu",
+  "type": "park",
+  "names": [
+   "雁の巣レクリエーションセンター",
+   "간노스 레크리에이션센터",
+   "Gannosu Recreation Center"
+  ],
+  "address": "福岡市東区大字奈多1302-53",
+  "point": [
+   33.67866,
+   130.39545
+  ],
+  "geo": "https://mapfan.com/spots/S54HI%2CJ%2CTNPQ80",
+  "source": "https://www.city.fukuoka.lg.jp/kodomo-mirai/jigyo-tyosei/child/baby-station.html",
+  "at": "2026-12-14",
+  "kind": "official"
+ },
+ {
+  "id": "gannosu",
+  "key": "n",
+  "s": "yes",
+  "note": "雁の巣レクリエーションセンター · 利用条件は現地で確認|이용 조건은 현장 확인|Check conditions on site",
+  "source": "https://www.city.fukuoka.lg.jp/kodomo-mirai/jigyo-tyosei/child/baby-station.html",
+  "at": "2026-12-14",
+  "kind": "official"
+ },
+ {
+  "id": "gannosu",
+  "key": "d",
+  "s": "yes",
+  "note": "雁の巣レクリエーションセンター · 利用条件は現地で確認|이용 조건은 현장 확인|Check conditions on site",
+  "source": "https://www.city.fukuoka.lg.jp/kodomo-mirai/jigyo-tyosei/child/baby-station.html",
+  "at": "2026-12-14",
+  "kind": "official"
+ },
+ {
+  "id": "gannosu",
+  "key": "water",
+  "s": "yes",
+  "note": "雁の巣レクリエーションセンター · 調乳用のお湯|분유용 온수|Hot water for formula",
+  "source": "https://www.city.fukuoka.lg.jp/kodomo-mirai/jigyo-tyosei/child/baby-station.html",
+  "at": "2026-12-14",
+  "kind": "official"
+ },
+ {
+  "key": "place",
+  "id": "rakusui",
+  "type": "park",
+  "names": [
+   "楽水園",
+   "라쿠스이엔",
+   "Rakusuien"
+  ],
+  "address": "福岡市博多区住吉２丁目１０番７号",
+  "point": [
+   33.58679,
+   130.41385
+  ],
+  "geo": "https://msearch.gsi.go.jp/address-search/AddressSearch?q=%E7%A6%8F%E5%B2%A1%E5%B8%82%E5%8D%9A%E5%A4%9A%E5%8C%BA%E4%BD%8F%E5%90%892%E4%B8%81%E7%9B%AE10%E7%95%AA7%E5%8F%B7",
+  "source": "https://www.city.fukuoka.lg.jp/kodomo-mirai/jigyo-tyosei/child/baby-station.html",
+  "at": "2026-12-14",
+  "kind": "official"
+ },
+ {
+  "id": "rakusui",
+  "key": "n",
+  "s": "yes",
+  "note": "楽水園 · 利用条件は現地で確認|이용 조건은 현장 확인|Check conditions on site",
+  "source": "https://www.city.fukuoka.lg.jp/kodomo-mirai/jigyo-tyosei/child/baby-station.html",
+  "at": "2026-12-14",
+  "kind": "official"
+ },
+ {
+  "id": "rakusui",
+  "key": "d",
+  "s": "yes",
+  "note": "楽水園 · 利用条件は現地で確認|이용 조건은 현장 확인|Check conditions on site",
+  "source": "https://www.city.fukuoka.lg.jp/kodomo-mirai/jigyo-tyosei/child/baby-station.html",
+  "at": "2026-12-14",
+  "kind": "official"
+ },
+ {
+  "id": "rakusui",
+  "key": "water",
+  "s": "yes",
+  "note": "楽水園 · 調乳用のお湯|분유용 온수|Hot water for formula",
+  "source": "https://www.city.fukuoka.lg.jp/kodomo-mirai/jigyo-tyosei/child/baby-station.html",
+  "at": "2026-12-14",
+  "kind": "official"
+ },
+ {
+  "key": "place",
+  "id": "international",
+  "type": "transport",
+  "names": [
+   "福岡空港 国際線",
+   "후쿠오카공항 국제선",
+   "Fukuoka Airport International"
+  ],
+  "address": "福岡市博多区大字青木739",
+  "point": [
+   33.58513,
+   130.44417
+  ],
+  "geo": "https://www.navitime.co.jp/poi?spot=00004-40167500004",
+  "source": "https://www.city.fukuoka.lg.jp/kodomo-mirai/jigyo-tyosei/child/baby-station.html",
+  "at": "2026-12-14",
+  "kind": "official"
+ },
+ {
+  "id": "international",
+  "key": "n",
+  "s": "yes",
+  "note": "福岡空港（国際線ターミナルビル) · 利用条件は現地で確認|이용 조건은 현장 확인|Check conditions on site",
+  "source": "https://www.city.fukuoka.lg.jp/kodomo-mirai/jigyo-tyosei/child/baby-station.html",
+  "at": "2026-12-14",
+  "kind": "official"
+ },
+ {
+  "id": "international",
+  "key": "d",
+  "s": "yes",
+  "note": "福岡空港（国際線ターミナルビル) · 利用条件は現地で確認|이용 조건은 현장 확인|Check conditions on site",
+  "source": "https://www.city.fukuoka.lg.jp/kodomo-mirai/jigyo-tyosei/child/baby-station.html",
+  "at": "2026-12-14",
+  "kind": "official"
+ },
+ {
+  "id": "international",
+  "key": "water",
+  "s": "yes",
+  "note": "福岡空港（国際線ターミナルビル) · 調乳用のお湯|분유용 온수|Hot water for formula",
+  "source": "https://www.city.fukuoka.lg.jp/kodomo-mirai/jigyo-tyosei/child/baby-station.html",
+  "at": "2026-12-14",
+  "kind": "official"
+ },
+ {
+  "key": "place",
+  "id": "bus",
+  "type": "transport",
+  "names": [
+   "博多バスターミナル",
+   "하카타 버스터미널",
+   "Hakata Bus Terminal"
+  ],
+  "address": "福岡市博多区博多駅中央街2-1",
+  "point": [
+   33.59127,
+   130.41908
+  ],
+  "geo": "https://msearch.gsi.go.jp/address-search/AddressSearch?q=%E7%A6%8F%E5%B2%A1%E5%B8%82%E5%8D%9A%E5%A4%9A%E5%8C%BA%E5%8D%9A%E5%A4%9A%E9%A7%85%E4%B8%AD%E5%A4%AE%E8%A1%972-1",
+  "source": "https://www.city.fukuoka.lg.jp/kodomo-mirai/jigyo-tyosei/child/baby-station.html",
+  "at": "2026-12-14",
+  "kind": "official"
+ },
+ {
+  "id": "bus",
+  "key": "n",
+  "s": "yes",
+  "note": "博多バスターミナル · 利用条件は現地で確認|이용 조건은 현장 확인|Check conditions on site",
+  "source": "https://www.city.fukuoka.lg.jp/kodomo-mirai/jigyo-tyosei/child/baby-station.html",
+  "at": "2026-12-14",
+  "kind": "official"
+ },
+ {
+  "id": "bus",
+  "key": "d",
+  "s": "yes",
+  "note": "博多バスターミナル · 利用条件は現地で確認|이용 조건은 현장 확인|Check conditions on site",
+  "source": "https://www.city.fukuoka.lg.jp/kodomo-mirai/jigyo-tyosei/child/baby-station.html",
+  "at": "2026-12-14",
+  "kind": "official"
+ },
+ {
+  "key": "place",
+  "id": "hassen",
+  "type": "restaurant",
+  "names": [
+   "八仙閣",
+   "핫센카쿠",
+   "Hassenkaku"
+  ],
+  "address": "福岡市博多区博多駅東2-7-27",
+  "point": [
+   33.58649,
+   130.42423
+  ],
+  "geo": "https://msearch.gsi.go.jp/address-search/AddressSearch?q=%E7%A6%8F%E5%B2%A1%E5%B8%82%E5%8D%9A%E5%A4%9A%E5%8C%BA%E5%8D%9A%E5%A4%9A%E9%A7%85%E6%9D%B12%E4%B8%81%E7%9B%AE7%E7%95%AA27%E5%8F%B7",
+  "source": "https://www.city.fukuoka.lg.jp/kodomo-mirai/jigyo-tyosei/child/baby-station.html",
+  "at": "2026-12-14",
+  "kind": "official"
+ },
+ {
+  "id": "hassen",
+  "key": "n",
+  "s": "yes",
+  "note": "八仙閣 · 利用条件は現地で確認|이용 조건은 현장 확인|Check conditions on site",
+  "source": "https://www.city.fukuoka.lg.jp/kodomo-mirai/jigyo-tyosei/child/baby-station.html",
+  "at": "2026-12-14",
+  "kind": "official"
+ },
+ {
+  "id": "hassen",
+  "key": "d",
+  "s": "yes",
+  "note": "八仙閣 · 利用条件は現地で確認|이용 조건은 현장 확인|Check conditions on site",
+  "source": "https://www.city.fukuoka.lg.jp/kodomo-mirai/jigyo-tyosei/child/baby-station.html",
+  "at": "2026-12-14",
+  "kind": "official"
+ },
+ {
+  "id": "hassen",
+  "key": "water",
+  "s": "yes",
+  "note": "八仙閣 · 調乳用のお湯|분유용 온수|Hot water for formula",
+  "source": "https://www.city.fukuoka.lg.jp/kodomo-mirai/jigyo-tyosei/child/baby-station.html",
+  "at": "2026-12-14",
+  "kind": "official"
+ },
+ {
+  "key": "place",
+  "id": "mamor",
+  "type": "spot",
+  "names": [
+   "まもるーむ福岡",
+   "마모룸 후쿠오카",
+   "Mamoroom Fukuoka"
+  ],
+  "address": "福岡市中央区地行浜２丁目1-34",
+  "point": [
+   33.59458,
+   130.36426
+  ],
+  "geo": "https://msearch.gsi.go.jp/address-search/AddressSearch?q=%E7%A6%8F%E5%B2%A1%E5%B8%82%E4%B8%AD%E5%A4%AE%E5%8C%BA%E5%9C%B0%E8%A1%8C%E6%B5%9C2%E4%B8%81%E7%9B%AE1%E7%95%AA34%E5%8F%B7",
+  "source": "https://www.city.fukuoka.lg.jp/kodomo-mirai/jigyo-tyosei/child/baby-station.html",
+  "at": "2026-12-14",
+  "kind": "official"
+ },
+ {
+  "id": "mamor",
+  "key": "n",
+  "s": "yes",
+  "note": "まもるーむ福岡 · 利用条件は現地で確認|이용 조건은 현장 확인|Check conditions on site",
+  "source": "https://www.city.fukuoka.lg.jp/kodomo-mirai/jigyo-tyosei/child/baby-station.html",
+  "at": "2026-12-14",
+  "kind": "official"
+ },
+ {
+  "id": "mamor",
+  "key": "d",
+  "s": "yes",
+  "note": "まもるーむ福岡 · 利用条件は現地で確認|이용 조건은 현장 확인|Check conditions on site",
+  "source": "https://www.city.fukuoka.lg.jp/kodomo-mirai/jigyo-tyosei/child/baby-station.html",
+  "at": "2026-12-14",
+  "kind": "official"
+ },
+ {
+  "key": "place",
+  "id": "stage",
+  "type": "spot",
+  "names": [
+   "ソラリアステージ",
+   "솔라리아 스테이지",
+   "Solaria Stage"
+  ],
+  "address": "福岡市中央区天神２丁目１１－３",
+  "point": [
+   33.58998,
+   130.39894
+  ],
+  "geo": "https://www.navitime.co.jp/poi?spot=20835-4",
+  "source": "https://www.city.fukuoka.lg.jp/kodomo-mirai/jigyo-tyosei/child/baby-station.html",
+  "at": "2026-12-14",
+  "kind": "official"
+ },
+ {
+  "id": "stage",
+  "key": "d",
+  "s": "yes",
+  "note": "ソラリアステージ · 利用条件は現地で確認|이용 조건은 현장 확인|Check conditions on site",
+  "source": "https://www.city.fukuoka.lg.jp/kodomo-mirai/jigyo-tyosei/child/baby-station.html",
+  "at": "2026-12-14",
+  "kind": "official"
+ },
+ {
+  "key": "place",
+  "id": "mitsukoshi",
+  "type": "spot",
+  "names": [
+   "福岡三越",
+   "후쿠오카 미쓰코시",
+   "Fukuoka Mitsukoshi"
+  ],
+  "address": "福岡市中央区天神2丁目1-1",
+  "point": [
+   33.58792,
+   130.40089
+  ],
+  "geo": "https://msearch.gsi.go.jp/address-search/AddressSearch?q=%E7%A6%8F%E5%B2%A1%E5%B8%82%E4%B8%AD%E5%A4%AE%E5%8C%BA%E5%A4%A9%E7%A5%9E2%E4%B8%81%E7%9B%AE1-1",
+  "source": "https://www.city.fukuoka.lg.jp/kodomo-mirai/jigyo-tyosei/child/baby-station.html",
+  "at": "2026-12-14",
+  "kind": "official"
+ },
+ {
+  "id": "mitsukoshi",
+  "key": "n",
+  "s": "yes",
+  "note": "福岡三越 · 利用条件は現地で確認|이용 조건은 현장 확인|Check conditions on site",
+  "source": "https://www.city.fukuoka.lg.jp/kodomo-mirai/jigyo-tyosei/child/baby-station.html",
+  "at": "2026-12-14",
+  "kind": "official"
+ },
+ {
+  "id": "mitsukoshi",
+  "key": "d",
+  "s": "yes",
+  "note": "福岡三越 · 利用条件は現地で確認|이용 조건은 현장 확인|Check conditions on site",
+  "source": "https://www.city.fukuoka.lg.jp/kodomo-mirai/jigyo-tyosei/child/baby-station.html",
+  "at": "2026-12-14",
+  "kind": "official"
+ },
+ {
+  "id": "mitsukoshi",
+  "key": "water",
+  "s": "yes",
+  "note": "福岡三越 · 調乳用のお湯|분유용 온수|Hot water for formula",
+  "source": "https://www.city.fukuoka.lg.jp/kodomo-mirai/jigyo-tyosei/child/baby-station.html",
+  "at": "2026-12-14",
+  "kind": "official"
+ },
+ {
+  "key": "place",
+  "id": "makoichi",
+  "type": "restaurant",
+  "names": [
+   "五島食堂 MAKOICHI",
+   "고토식당 마코이치",
+   "Goto Shokudo Makoichi"
+  ],
+  "address": "福岡市中央区清川1-2-23",
+  "point": [
+   33.5821,
+   130.4091
+  ],
+  "geo": "https://msearch.gsi.go.jp/address-search/AddressSearch?q=%E7%A6%8F%E5%B2%A1%E5%B8%82%E4%B8%AD%E5%A4%AE%E5%8C%BA%E6%B8%85%E5%B7%9D1%E4%B8%81%E7%9B%AE2%E7%95%AA23%E5%8F%B7",
+  "source": "https://www.city.fukuoka.lg.jp/kodomo-mirai/jigyo-tyosei/child/baby-station.html",
+  "at": "2026-12-14",
+  "kind": "official"
+ },
+ {
+  "id": "makoichi",
+  "key": "d",
+  "s": "yes",
+  "note": "五島食堂 MAKOICHI · 利用条件は現地で確認|이용 조건은 현장 확인|Check conditions on site",
+  "source": "https://www.city.fukuoka.lg.jp/kodomo-mirai/jigyo-tyosei/child/baby-station.html",
+  "at": "2026-12-14",
+  "kind": "official"
+ },
+ {
+  "id": "makoichi",
+  "key": "water",
+  "s": "yes",
+  "note": "五島食堂 MAKOICHI · 調乳用のお湯|분유용 온수|Hot water for formula",
+  "source": "https://www.city.fukuoka.lg.jp/kodomo-mirai/jigyo-tyosei/child/baby-station.html",
+  "at": "2026-12-14",
+  "kind": "official"
+ },
+ {
+  "key": "place",
+  "id": "nishi",
+  "type": "park",
+  "names": [
+   "西公園",
+   "니시공원",
+   "Nishi Park"
+  ],
+  "address": "福岡市中央区西公園地内",
+  "point": [
+   33.59814,
+   130.37518
+  ],
+  "geo": "https://www.navitime.co.jp/poi?spot=02301-14402729",
+  "source": "https://www.city.fukuoka.lg.jp/kodomo-mirai/jigyo-tyosei/child/baby-station.html",
+  "at": "2026-12-14",
+  "kind": "official"
+ },
+ {
+  "id": "nishi",
+  "key": "d",
+  "s": "cond",
+  "note": "西公園（２号トイレ） · 利用条件は現地で確認|이용 조건은 현장 확인|Check conditions on site",
+  "source": "https://www.city.fukuoka.lg.jp/kodomo-mirai/jigyo-tyosei/child/baby-station.html",
+  "at": "2026-12-14",
+  "kind": "official"
+ },
+ {
+  "key": "place",
+  "id": "yusen",
+  "type": "park",
+  "names": [
+   "友泉亭公園",
+   "유센테이 공원",
+   "Yusentei Park"
+  ],
+  "address": "福岡市城南区友泉亭1番46号",
+  "point": [
+   33.56331,
+   130.37599
+  ],
+  "geo": "https://msearch.gsi.go.jp/address-search/AddressSearch?q=%E7%A6%8F%E5%B2%A1%E5%B8%82%E5%9F%8E%E5%8D%97%E5%8C%BA%E5%8F%8B%E6%B3%89%E4%BA%AD1%E7%95%AA46%E5%8F%B7",
+  "source": "https://www.city.fukuoka.lg.jp/kodomo-mirai/jigyo-tyosei/child/baby-station.html",
+  "at": "2026-12-14",
+  "kind": "official"
+ },
+ {
+  "id": "yusen",
+  "key": "n",
+  "s": "yes",
+  "note": "友泉亭公園 · 利用条件は現地で確認|이용 조건은 현장 확인|Check conditions on site",
+  "source": "https://www.city.fukuoka.lg.jp/kodomo-mirai/jigyo-tyosei/child/baby-station.html",
+  "at": "2026-12-14",
+  "kind": "official"
+ },
+ {
+  "id": "yusen",
+  "key": "d",
+  "s": "yes",
+  "note": "友泉亭公園 · 利用条件は現地で確認|이용 조건은 현장 확인|Check conditions on site",
+  "source": "https://www.city.fukuoka.lg.jp/kodomo-mirai/jigyo-tyosei/child/baby-station.html",
+  "at": "2026-12-14",
+  "kind": "official"
+ },
+ {
+  "id": "yusen",
+  "key": "water",
+  "s": "yes",
+  "note": "友泉亭公園 · 調乳用のお湯|분유용 온수|Hot water for formula",
+  "source": "https://www.city.fukuoka.lg.jp/kodomo-mirai/jigyo-tyosei/child/baby-station.html",
+  "at": "2026-12-14",
+  "kind": "official"
+ },
+ {
+  "key": "place",
+  "id": "library",
+  "type": "spot",
+  "names": [
+   "福岡市総合図書館",
+   "후쿠오카시 종합도서관",
+   "Fukuoka City Public Library"
+  ],
+  "address": "福岡市早良区百道浜３丁目７番１号",
+  "point": [
+   33.58934,
+   130.35225
+  ],
+  "geo": "https://msearch.gsi.go.jp/address-search/AddressSearch?q=%E7%A6%8F%E5%B2%A1%E5%B8%82%E6%97%A9%E8%89%AF%E5%8C%BA%E7%99%BE%E9%81%93%E6%B5%9C%EF%BC%93%E4%B8%81%E7%9B%AE%EF%BC%97%E7%95%AA%EF%BC%91%E5%8F%B7",
+  "source": "https://www.city.fukuoka.lg.jp/kodomo-mirai/jigyo-tyosei/child/baby-station.html",
+  "at": "2026-12-14",
+  "kind": "official"
+ },
+ {
+  "id": "library",
+  "key": "n",
+  "s": "yes",
+  "note": "福岡市総合図書館 · 利用条件は現地で確認|이용 조건은 현장 확인|Check conditions on site",
+  "source": "https://www.city.fukuoka.lg.jp/kodomo-mirai/jigyo-tyosei/child/baby-station.html",
+  "at": "2026-12-14",
+  "kind": "official"
+ },
+ {
+  "id": "library",
+  "key": "d",
+  "s": "yes",
+  "note": "福岡市総合図書館 · 利用条件は現地で確認|이용 조건은 현장 확인|Check conditions on site",
+  "source": "https://www.city.fukuoka.lg.jp/kodomo-mirai/jigyo-tyosei/child/baby-station.html",
+  "at": "2026-12-14",
+  "kind": "official"
+ },
+ {
+  "key": "place",
+  "id": "disaster",
+  "type": "spot",
+  "names": [
+   "福岡市民防災センター",
+   "후쿠오카시 방재센터",
+   "Disaster Prevention Center"
+  ],
+  "address": "福岡市早良区百道浜１丁目３番３号",
+  "point": [
+   33.58918,
+   130.35558
+  ],
+  "geo": "https://msearch.gsi.go.jp/address-search/AddressSearch?q=%E7%A6%8F%E5%B2%A1%E5%B8%82%E6%97%A9%E8%89%AF%E5%8C%BA%E7%99%BE%E9%81%93%E6%B5%9C1%E4%B8%81%E7%9B%AE3%E7%95%AA3%E5%8F%B7",
+  "source": "https://www.city.fukuoka.lg.jp/kodomo-mirai/jigyo-tyosei/child/baby-station.html",
+  "at": "2026-12-14",
+  "kind": "official"
+ },
+ {
+  "id": "disaster",
+  "key": "n",
+  "s": "yes",
+  "note": "福岡市民防災センター · 利用条件は現地で確認|이용 조건은 현장 확인|Check conditions on site",
+  "source": "https://www.city.fukuoka.lg.jp/kodomo-mirai/jigyo-tyosei/child/baby-station.html",
+  "at": "2026-12-14",
+  "kind": "official"
+ },
+ {
+  "id": "disaster",
+  "key": "d",
+  "s": "yes",
+  "note": "福岡市民防災センター · 利用条件は現地で確認|이용 조건은 현장 확인|Check conditions on site",
+  "source": "https://www.city.fukuoka.lg.jp/kodomo-mirai/jigyo-tyosei/child/baby-station.html",
+  "at": "2026-12-14",
+  "kind": "official"
+ },
+ {
+  "key": "place",
+  "id": "ito",
+  "type": "restaurant",
+  "names": [
+   "珈琲　伊藤",
+   "커피 이토",
+   "Coffee Ito"
+  ],
+  "address": "福岡市早良区西新５丁目１－３５",
+  "point": [
+   33.58291,
+   130.35735
+  ],
+  "geo": "https://msearch.gsi.go.jp/address-search/AddressSearch?q=%E7%A6%8F%E5%B2%A1%E5%B8%82%E6%97%A9%E8%89%AF%E5%8C%BA%E8%A5%BF%E6%96%B05%E4%B8%81%E7%9B%AE1%E7%95%AA35%E5%8F%B7",
+  "source": "https://www.city.fukuoka.lg.jp/kodomo-mirai/jigyo-tyosei/child/baby-station.html",
+  "at": "2026-12-14",
+  "kind": "official"
+ },
+ {
+  "id": "ito",
+  "key": "d",
+  "s": "yes",
+  "note": "珈琲　伊藤 · 利用条件は現地で確認|이용 조건은 현장 확인|Check conditions on site",
+  "source": "https://www.city.fukuoka.lg.jp/kodomo-mirai/jigyo-tyosei/child/baby-station.html",
+  "at": "2026-12-14",
+  "kind": "official"
+ },
+ {
+  "key": "place",
+  "id": "pippi",
+  "type": "restaurant",
+  "names": [
+   "cafe Pippi",
+   "카페 피피",
+   "Cafe Pippi"
+  ],
+  "address": "福岡市早良区南庄6-2-30古開ビル",
+  "point": [
+   33.57879,
+   130.33554
+  ],
+  "geo": "https://msearch.gsi.go.jp/address-search/AddressSearch?q=%E7%A6%8F%E5%B2%A1%E5%B8%82%E6%97%A9%E8%89%AF%E5%8C%BA%E5%8D%97%E5%BA%846%E4%B8%81%E7%9B%AE2%E7%95%AA30%E5%8F%B7",
+  "source": "https://www.city.fukuoka.lg.jp/kodomo-mirai/jigyo-tyosei/child/baby-station.html",
+  "at": "2026-12-14",
+  "kind": "official"
+ },
+ {
+  "id": "pippi",
+  "key": "n",
+  "s": "yes",
+  "note": "cafe Pippi · 利用条件は現地で確認|이용 조건은 현장 확인|Check conditions on site",
+  "source": "https://www.city.fukuoka.lg.jp/kodomo-mirai/jigyo-tyosei/child/baby-station.html",
+  "at": "2026-12-14",
+  "kind": "official"
+ },
+ {
+  "id": "pippi",
+  "key": "d",
+  "s": "yes",
+  "note": "cafe Pippi · 利用条件は現地で確認|이용 조건은 현장 확인|Check conditions on site",
+  "source": "https://www.city.fukuoka.lg.jp/kodomo-mirai/jigyo-tyosei/child/baby-station.html",
+  "at": "2026-12-14",
+  "kind": "official"
+ },
+ {
+  "id": "pippi",
+  "key": "water",
+  "s": "yes",
+  "note": "cafe Pippi · 調乳用のお湯|분유용 온수|Hot water for formula",
+  "source": "https://www.city.fukuoka.lg.jp/kodomo-mirai/jigyo-tyosei/child/baby-station.html",
+  "at": "2026-12-14",
+  "kind": "official"
+ },
+ {
+  "key": "place",
+  "id": "praliva",
+  "type": "spot",
+  "names": [
+   "PRALIVA",
+   "프랄리바",
+   "Praliva"
+  ],
+  "address": "福岡市早良区西新4-1-1",
+  "point": [
+   33.58348,
+   130.3599
+  ],
+  "geo": "https://www.navitime.co.jp/poi?spot=02022-10046290",
+  "source": "https://www.city.fukuoka.lg.jp/kodomo-mirai/jigyo-tyosei/child/baby-station.html",
+  "at": "2026-12-14",
+  "kind": "official"
+ },
+ {
+  "id": "praliva",
+  "key": "n",
+  "s": "yes",
+  "note": "PRALIVA · 利用条件は現地で確認|이용 조건은 현장 확인|Check conditions on site",
+  "source": "https://www.city.fukuoka.lg.jp/kodomo-mirai/jigyo-tyosei/child/baby-station.html",
+  "at": "2026-12-14",
+  "kind": "official"
+ },
+ {
+  "id": "praliva",
+  "key": "d",
+  "s": "yes",
+  "note": "PRALIVA · 利用条件は現地で確認|이용 조건은 현장 확인|Check conditions on site",
+  "source": "https://www.city.fukuoka.lg.jp/kodomo-mirai/jigyo-tyosei/child/baby-station.html",
+  "at": "2026-12-14",
+  "kind": "official"
+ },
+ {
+  "id": "praliva",
+  "key": "water",
+  "s": "yes",
+  "note": "PRALIVA · 調乳用のお湯|분유용 온수|Hot water for formula",
+  "source": "https://www.city.fukuoka.lg.jp/kodomo-mirai/jigyo-tyosei/child/baby-station.html",
+  "at": "2026-12-14",
+  "kind": "official"
+ },
+ {
+  "key": "place",
+  "id": "baobab",
+  "type": "restaurant",
+  "names": [
+   "親子カフェ　bao・bab",
+   "부모와 아이 카페 바오밥",
+   "Bao Bab Family Cafe"
+  ],
+  "address": "福岡市早良区城西3-21-27",
+  "point": [
+   33.5818,
+   130.35947
+  ],
+  "geo": "https://msearch.gsi.go.jp/address-search/AddressSearch?q=%E7%A6%8F%E5%B2%A1%E5%B8%82%E6%97%A9%E8%89%AF%E5%8C%BA%E5%9F%8E%E8%A5%BF3%E4%B8%81%E7%9B%AE21%E7%95%AA27%E5%8F%B7",
+  "source": "https://www.city.fukuoka.lg.jp/kodomo-mirai/jigyo-tyosei/child/baby-station.html",
+  "at": "2026-12-14",
+  "kind": "official"
+ },
+ {
+  "id": "baobab",
+  "key": "n",
+  "s": "yes",
+  "note": "親子カフェ　bao・bab · 利用条件は現地で確認|이용 조건은 현장 확인|Check conditions on site",
+  "source": "https://www.city.fukuoka.lg.jp/kodomo-mirai/jigyo-tyosei/child/baby-station.html",
+  "at": "2026-12-14",
+  "kind": "official"
+ },
+ {
+  "id": "baobab",
+  "key": "d",
+  "s": "yes",
+  "note": "親子カフェ　bao・bab · 利用条件は現地で確認|이용 조건은 현장 확인|Check conditions on site",
+  "source": "https://www.city.fukuoka.lg.jp/kodomo-mirai/jigyo-tyosei/child/baby-station.html",
+  "at": "2026-12-14",
+  "kind": "official"
+ },
+ {
+  "id": "baobab",
+  "key": "water",
+  "s": "yes",
+  "note": "親子カフェ　bao・bab · 調乳用のお湯|분유용 온수|Hot water for formula",
+  "source": "https://www.city.fukuoka.lg.jp/kodomo-mirai/jigyo-tyosei/child/baby-station.html",
+  "at": "2026-12-14",
+  "kind": "official"
+ },
+ {
+  "key": "place",
+  "id": "seibu",
+  "type": "park",
+  "names": [
+   "西部運動公園",
+   "세이부 운동공원",
+   "Seibu Sports Park"
+  ],
+  "address": "福岡市西区大字飯盛３８５",
+  "point": [
+   33.54536,
+   130.32163
+  ],
+  "geo": "https://msearch.gsi.go.jp/address-search/AddressSearch?q=%E7%A6%8F%E5%B2%A1%E5%B8%82%E8%A5%BF%E5%8C%BA%E5%A4%A7%E5%AD%97%E9%A3%AF%E7%9B%9B385",
+  "source": "https://www.city.fukuoka.lg.jp/kodomo-mirai/jigyo-tyosei/child/baby-station.html",
+  "at": "2026-12-14",
+  "kind": "official"
+ },
+ {
+  "id": "seibu",
+  "key": "n",
+  "s": "yes",
+  "note": "西部運動公園 · 利用条件は現地で確認|이용 조건은 현장 확인|Check conditions on site",
+  "source": "https://www.city.fukuoka.lg.jp/kodomo-mirai/jigyo-tyosei/child/baby-station.html",
+  "at": "2026-12-14",
+  "kind": "official"
+ },
+ {
+  "id": "seibu",
+  "key": "d",
+  "s": "yes",
+  "note": "西部運動公園 · 利用条件は現地で確認|이용 조건은 현장 확인|Check conditions on site",
+  "source": "https://www.city.fukuoka.lg.jp/kodomo-mirai/jigyo-tyosei/child/baby-station.html",
+  "at": "2026-12-14",
+  "kind": "official"
+ },
+ {
+  "id": "seibu",
+  "key": "water",
+  "s": "yes",
+  "note": "西部運動公園 · 調乳用のお湯|분유용 온수|Hot water for formula",
+  "source": "https://www.city.fukuoka.lg.jp/kodomo-mirai/jigyo-tyosei/child/baby-station.html",
+  "at": "2026-12-14",
+  "kind": "official"
+ },
+ {
+  "key": "place",
+  "id": "kanatake",
+  "type": "park",
+  "names": [
+   "かなたけの里公園",
+   "가나타케노사토 공원",
+   "Kanatake no Sato Park"
+  ],
+  "address": "福岡市西区金武1367",
+  "point": [
+   33.52281,
+   130.31058
+  ],
+  "geo": "https://msearch.gsi.go.jp/address-search/AddressSearch?q=%E7%A6%8F%E5%B2%A1%E5%B8%82%E8%A5%BF%E5%8C%BA%E9%87%91%E6%AD%A61367",
+  "source": "https://www.city.fukuoka.lg.jp/kodomo-mirai/jigyo-tyosei/child/baby-station.html",
+  "at": "2026-12-14",
+  "kind": "official"
+ },
+ {
+  "id": "kanatake",
+  "key": "n",
+  "s": "yes",
+  "note": "かなたけの里公園 · 利用条件は現地で確認|이용 조건은 현장 확인|Check conditions on site",
+  "source": "https://www.city.fukuoka.lg.jp/kodomo-mirai/jigyo-tyosei/child/baby-station.html",
+  "at": "2026-12-14",
+  "kind": "official"
+ },
+ {
+  "id": "kanatake",
+  "key": "d",
+  "s": "yes",
+  "note": "かなたけの里公園 · 利用条件は現地で確認|이용 조건은 현장 확인|Check conditions on site",
+  "source": "https://www.city.fukuoka.lg.jp/kodomo-mirai/jigyo-tyosei/child/baby-station.html",
+  "at": "2026-12-14",
+  "kind": "official"
+ },
+ {
+  "id": "kanatake",
+  "key": "water",
+  "s": "yes",
+  "note": "かなたけの里公園 · 調乳用のお湯|분유용 온수|Hot water for formula",
+  "source": "https://www.city.fukuoka.lg.jp/kodomo-mirai/jigyo-tyosei/child/baby-station.html",
+  "at": "2026-12-14",
+  "kind": "official"
+ },
+ {
+  "key": "place",
+  "id": "itoaeon",
+  "type": "spot",
+  "names": [
+   "イオン九州株式会社　イオン福岡伊都店",
+   "이온몰 후쿠오카 이토",
+   "Aeon Fukuoka Ito"
+  ],
+  "address": "福岡市西区北原1-2-1",
+  "point": [
+   33.57796,
+   130.25935
+  ],
+  "geo": "https://msearch.gsi.go.jp/address-search/AddressSearch?q=%E7%A6%8F%E5%B2%A1%E5%B8%82%E8%A5%BF%E5%8C%BA%E5%8C%97%E5%8E%9F1%E4%B8%81%E7%9B%AE2%E7%95%AA1%E5%8F%B7",
+  "source": "https://www.city.fukuoka.lg.jp/kodomo-mirai/jigyo-tyosei/child/baby-station.html",
+  "at": "2026-12-14",
+  "kind": "official"
+ },
+ {
+  "id": "itoaeon",
+  "key": "n",
+  "s": "yes",
+  "note": "イオン九州株式会社　イオン福岡伊都店 · 利用条件は現地で確認|이용 조건은 현장 확인|Check conditions on site",
+  "source": "https://www.city.fukuoka.lg.jp/kodomo-mirai/jigyo-tyosei/child/baby-station.html",
+  "at": "2026-12-14",
+  "kind": "official"
+ },
+ {
+  "id": "itoaeon",
+  "key": "d",
+  "s": "yes",
+  "note": "イオン九州株式会社　イオン福岡伊都店 · 利用条件は現地で確認|이용 조건은 현장 확인|Check conditions on site",
+  "source": "https://www.city.fukuoka.lg.jp/kodomo-mirai/jigyo-tyosei/child/baby-station.html",
+  "at": "2026-12-14",
+  "kind": "official"
+ },
+ {
+  "id": "itoaeon",
+  "key": "water",
+  "s": "yes",
+  "note": "イオン九州株式会社　イオン福岡伊都店 · 調乳用のお湯|분유용 온수|Hot water for formula",
+  "source": "https://www.city.fukuoka.lg.jp/kodomo-mirai/jigyo-tyosei/child/baby-station.html",
+  "at": "2026-12-14",
+  "kind": "official"
+ },
+ {
+  "key": "place",
+  "id": "anpan",
+  "type": "spot",
+  "names": [
+   "福岡アンパンマンこどもミュージアムinモール",
+   "후쿠오카 호빵맨 어린이 뮤지엄",
+   "Fukuoka Anpanman Children’s Museum"
+  ],
+  "address": "福岡市博多区下川端町",
+  "point": [
+   33.59496,
+   130.40579
+  ],
+  "geo": "https://www.navitime.co.jp/poi?spot=02301-1600289",
+  "source": "https://www.fukuoka-anpanman.jp/company/",
+  "at": "2026-12-14",
+  "kind": "official"
+ },
+ {
+  "key": "place",
+  "id": "hakozaki",
+  "type": "spot",
+  "names": [
+   "筥崎宮",
+   "하코자키궁",
+   "Hakozaki Shrine"
+  ],
+  "address": "福岡市東区箱崎1-22-1",
+  "point": [
+   33.61376,
+   130.42429
+  ],
+  "geo": "https://msearch.gsi.go.jp/address-search/AddressSearch?q=%E7%A6%8F%E5%B2%A1%E5%B8%82%E6%9D%B1%E5%8C%BA%E7%AE%B1%E5%B4%8E1%E4%B8%81%E7%9B%AE22%E7%95%AA1%E5%8F%B7",
+  "source": "https://hakozakigu.or.jp/access/",
+  "at": "2026-12-14",
+  "kind": "official"
+ },
+ {
+  "key": "place",
+  "id": "daimyo",
+  "type": "spot",
+  "names": [
+   "福岡大名ガーデンシティ",
+   "후쿠오카 다이묘 가든시티",
+   "Fukuoka Daimyo Garden City"
+  ],
+  "address": "福岡市中央区大名2-6-50",
+  "point": [
+   33.58991,
+   130.39473
+  ],
+  "geo": "https://msearch.gsi.go.jp/address-search/AddressSearch?q=%E7%A6%8F%E5%B2%A1%E5%B8%82%E4%B8%AD%E5%A4%AE%E5%8C%BA%E5%A4%A7%E5%90%8D2%E4%B8%81%E7%9B%AE6%E7%95%AA50%E5%8F%B7",
+  "source": "https://fukuoka-dgc.jp/",
+  "at": "2026-12-14",
+  "kind": "official"
+ },
+ {
+  "key": "place",
+  "id": "brick",
+  "type": "spot",
+  "names": [
+   "福岡市赤煉瓦文化館",
+   "후쿠오카시 아카렌가 문화관",
+   "Red Brick Culture Center"
+  ],
+  "address": "福岡市中央区天神1-15-30",
+  "point": [
+   33.59314,
+   130.40199
+  ],
+  "geo": "https://msearch.gsi.go.jp/address-search/AddressSearch?q=%E7%A6%8F%E5%B2%A1%E5%B8%82%E4%B8%AD%E5%A4%AE%E5%8C%BA%E5%A4%A9%E7%A5%9E1%E4%B8%81%E7%9B%AE15%E7%95%AA30%E5%8F%B7",
+  "source": "https://gofukuoka.jp/zh-cn/spots/detail/26950",
+  "at": "2026-12-14",
+  "kind": "official"
+ },
+ {
+  "key": "place",
+  "id": "castle",
+  "type": "spot",
+  "names": [
+   "福岡城跡",
+   "후쿠오카성 터",
+   "Fukuoka Castle Ruins"
+  ],
+  "address": "福岡市中央区城内",
+  "point": [
+   33.58525,
+   130.38322
+  ],
+  "geo": "https://geoshape.ex.nii.ac.jp/nrct-poi/resource/41/410000143500.html",
+  "source": "https://www.gofukuoka.jp/spots/detail/26898",
+  "at": "2026-12-14",
+  "kind": "official"
+ },
+ {
+  "key": "place",
+  "id": "central",
+  "type": "park",
+  "names": [
+   "天神中央公園",
+   "텐진 중앙공원",
+   "Tenjin Central Park"
+  ],
+  "address": "福岡市中央区天神",
+  "point": [
+   33.59043,
+   130.40295
+  ],
+  "geo": "https://www.bosai-map.com/shelters/fukuoka/fukuoka-city/022d821acf",
+  "source": "https://tenjin-central-park.jp/",
+  "at": "2026-12-14",
+  "kind": "official"
+ },
+ {
+  "key": "place",
+  "id": "maizuru",
+  "type": "park",
+  "names": [
+   "舞鶴公園",
+   "마이즈루공원",
+   "Maizuru Park"
+  ],
+  "address": "福岡市中央区城内1-4",
+  "point": [
+   33.58604,
+   130.38318
+  ],
+  "geo": "https://www.navitime.co.jp/poi?spot=02301-1301413",
+  "source": "https://www.midorimachi.jp/sp/park/detail.php?code=302001",
+  "at": "2026-12-14",
+  "kind": "official"
+ },
+ {
+  "key": "place",
+  "id": "sumiyoshi",
+  "type": "spot",
+  "names": [
+   "住吉神社",
+   "스미요시 신사",
+   "Sumiyoshi Shrine"
+  ],
+  "address": "福岡市博多区住吉3-1-51",
+  "point": [
+   33.58569,
+   130.41197
+  ],
+  "geo": "https://msearch.gsi.go.jp/address-search/AddressSearch?q=%E7%A6%8F%E5%B2%A1%E5%B8%82%E5%8D%9A%E5%A4%9A%E5%8C%BA%E4%BD%8F%E5%90%893%E4%B8%81%E7%9B%AE1%E7%95%AA51%E5%8F%B7",
+  "source": "https://www.nihondaiichisumiyoshigu.jp/access/",
+  "at": "2026-12-14",
+  "kind": "official"
+ },
+ {
+  "key": "place",
+  "id": "east",
+  "type": "park",
+  "names": [
+   "東公園",
+   "히가시공원",
+   "Higashi Park"
+  ],
+  "address": "福岡市博多区東公園",
+  "point": [
+   33.6055,
+   130.42016
+  ],
+  "geo": "https://mapfan.com/spots/SC34A%2CJ%2CHF",
+  "source": "https://www.pref.fukuoka.lg.jp/contents/kenkoen3.html",
+  "at": "2026-12-14",
+  "kind": "official"
+ },
+ {
+  "key": "place",
+  "id": "hirao",
+  "type": "park",
+  "names": [
+   "東平尾公園 大谷広場",
+   "히가시히라오공원 오타니 광장",
+   "Higashi Hirao Park Otani Plaza"
+  ],
+  "address": "福岡市博多区東平尾公園2-1-2",
+  "point": [
+   33.58669,
+   130.46314
+  ],
+  "geo": "https://www.navitime.co.jp/poi?spot=02301-14402748",
+  "source": "https://www.midorimachi.jp/higashihirao/guides/",
+  "at": "2026-12-14",
+  "kind": "official"
+ },
+ {
+  "key": "place",
+  "id": "minami",
+  "type": "park",
+  "names": [
+   "南公園",
+   "미나미공원",
+   "Minami Park"
+  ],
+  "address": "福岡市中央区南公園",
+  "point": [
+   33.57291,
+   130.38857
+  ],
+  "geo": "https://www.navitime.co.jp/poi?spot=00004-40169600017",
+  "source": "https://www.midorimachi.jp/park/detail.php?code=302003",
+  "at": "2026-12-14",
+  "kind": "official"
+ },
+ {
+  "key": "place",
+  "id": "prefart",
+  "type": "spot",
+  "names": [
+   "福岡県立美術館",
+   "후쿠오카현립미술관",
+   "Fukuoka Prefectural Art Museum"
+  ],
+  "address": "福岡市中央区天神5-2-1",
+  "point": [
+   33.59682,
+   130.39787
+  ],
+  "geo": "https://msearch.gsi.go.jp/address-search/AddressSearch?q=%E7%A6%8F%E5%B2%A1%E5%B8%82%E4%B8%AD%E5%A4%AE%E5%8C%BA%E5%A4%A9%E7%A5%9E5%E4%B8%81%E7%9B%AE2%E7%95%AA1%E5%8F%B7",
+  "source": "https://gofukuoka.jp/spots/detail/26821",
+  "at": "2026-12-14",
+  "kind": "official"
+ },
+ {
+  "key": "place",
+  "id": "kihin",
+  "type": "spot",
+  "names": [
+   "旧福岡県公会堂貴賓館",
+   "구 후쿠오카현 공회당 귀빈관",
+   "Kihinkan Hall"
+  ],
+  "address": "福岡市中央区西中洲6-29",
+  "point": [
+   33.59224,
+   130.40381
+  ],
+  "geo": "https://msearch.gsi.go.jp/address-search/AddressSearch?q=%E7%A6%8F%E5%B2%A1%E5%B8%82%E4%B8%AD%E5%A4%AE%E5%8C%BA%E8%A5%BF%E4%B8%AD%E6%B4%B26-29",
+  "source": "https://www.gofukuoka.jp/zh-cn/spots/detail/26951",
+  "at": "2026-12-14",
+  "kind": "official"
+ },
+ {
+  "key": "place",
+  "id": "markis",
+  "type": "spot",
+  "names": [
+   "MARK IS 福岡ももち",
+   "마크이즈 후쿠오카 모모치",
+   "MARK IS Fukuoka Momochi"
+  ],
+  "address": "福岡市中央区地行浜2-2-1",
+  "point": [
+   33.59247,
+   130.36346
+  ],
+  "geo": "https://www.navitime.co.jp/poi?spot=02022-1282864",
+  "source": "https://www.mec-markis.jp/fukuoka-momochi/mamais/",
+  "at": "2026-12-14",
+  "kind": "official"
+ },
+ {
+  "id": "maizuru",
+  "key": "n",
+  "s": "cond",
+  "note": "舞鶴公園平和台陸上競技場内（１号トイレ） · 利用条件は現地で確認|이용 조건은 현장 확인|Check conditions on site",
+  "source": "https://www.city.fukuoka.lg.jp/kodomo-mirai/jigyo-tyosei/child/baby-station.html",
+  "at": "2026-12-14",
+  "kind": "official"
+ },
+ {
+  "id": "maizuru",
+  "key": "d",
+  "s": "cond",
+  "note": "舞鶴公園平和台陸上競技場内（１号トイレ） · 利用条件は現地で確認|이용 조건은 현장 확인|Check conditions on site",
+  "source": "https://www.city.fukuoka.lg.jp/kodomo-mirai/jigyo-tyosei/child/baby-station.html",
+  "at": "2026-12-14",
+  "kind": "official"
+ },
+ {
+  "id": "island",
+  "key": "n",
+  "s": "cond",
+  "note": "体験学習施設ぐりんぐりん · 利用条件は現地で確認|이용 조건은 현장 확인|Check conditions on site",
+  "source": "https://www.city.fukuoka.lg.jp/kodomo-mirai/jigyo-tyosei/child/baby-station.html",
+  "at": "2026-12-14",
+  "kind": "official"
+ },
+ {
+  "id": "island",
+  "key": "water",
+  "s": "cond",
+  "note": "体験学習施設ぐりんぐりん · 調乳用のお湯|분유용 온수|Hot water for formula",
+  "source": "https://www.city.fukuoka.lg.jp/kodomo-mirai/jigyo-tyosei/child/baby-station.html",
+  "at": "2026-12-14",
+  "kind": "official"
+ },
+ {
+  "id": "excel",
+  "key": "d",
+  "s": "cond",
+  "note": "2階女性用化粧室|2층 여성 화장실|2F women’s restroom",
+  "source": "https://origin.tokyuhotels.co.jp/hakata-e/guide/child_support/index.html",
+  "at": "2026-12-14",
+  "kind": "official"
+ },
+ {
+  "id": "markis",
+  "key": "chair",
+  "s": "yes",
+  "note": "子供椅子のある食事エリア|아동 의자 제공 식사 구역|Dining area with kids chairs",
+  "source": "https://www.mec-markis.jp/fukuoka-momochi/mamais/",
+  "at": "2026-12-14",
+  "kind": "official"
+ },
+ {
+  "id": "brick",
+  "key": "hours",
+  "s": "yes",
+  "note": "月曜原則休館|통상 월요일 휴관|Usually closed Mondays",
+  "source": "https://gofukuoka.jp/zh-cn/spots/detail/26950",
+  "at": "2026-12-14",
+  "kind": "official",
+  "value": "09:00-21:00"
+ },
+ {
+  "id": "kihin",
+  "key": "hours",
+  "s": "yes",
+  "note": "月曜原則休館|통상 월요일 휴관|Usually closed Mondays",
+  "source": "https://www.gofukuoka.jp/zh-cn/spots/detail/26951",
+  "at": "2026-12-14",
+  "kind": "official",
+  "value": "09:00-17:00"
+ },
+ {
+  "id": "prefart",
+  "key": "hours",
+  "s": "yes",
+  "note": "展示室、17:30まで入場|전시실 17:30 입장 마감|Gallery last entry 17:30",
+  "source": "https://gofukuoka.jp/spots/detail/26821",
+  "at": "2026-12-14",
+  "kind": "official",
+  "value": "10:00-18:00"
+ },
+ {
+  "id": "mamor",
+  "key": "hours",
+  "s": "yes",
+  "note": "通常月・火休館|통상 월·화 휴관|Usually closed Mon/Tue",
+  "source": "https://www.city.fukuoka.lg.jp/m-room/guide/001.html",
+  "at": "2026-12-14",
+  "kind": "official",
+  "value": "10:00-17:00"
+ },
+ {
+  "id": "disaster",
+  "key": "hours",
+  "s": "yes",
+  "note": "入館16:30まで、夏休み特例|입장 16:30까지, 여름방학 예외|Last entry 16:30, summer exceptions",
+  "source": "https://www.city.fukuoka.lg.jp/syobo/bousai_suishin/bousaicenter/centerinfo4.html",
+  "at": "2026-12-14",
+  "kind": "official",
+  "value": "09:30-17:00"
+ },
+ {
+  "id": "disaster",
+  "key": "fees",
+  "s": "yes",
+  "note": "入館無料|입장 무료|Free admission",
+  "source": "https://www.city.fukuoka.lg.jp/syobo/bousai_suishin/bousaicenter/centerinfo4.html",
+  "at": "2026-12-14",
+  "kind": "official"
+ },
+ {
+  "id": "mamor",
+  "key": "fees",
+  "s": "yes",
+  "note": "入館無料|입장 무료|Free admission",
+  "source": "https://www.city.fukuoka.lg.jp/m-room/guide/001.html",
+  "at": "2026-12-14",
+  "kind": "official"
+ },
+ {
+  "id": "mamor",
+  "key": "indoor",
+  "s": "yes",
+  "note": "館内。屋外移動は別|건물 내부. 이동 구간 별도|Inside building. Transfers excluded",
+  "source": "https://www.city.fukuoka.lg.jp/m-room/guide/001.html",
+  "at": "2026-12-14",
+  "kind": "official"
+ },
+ {
+  "id": "disaster",
+  "key": "indoor",
+  "s": "yes",
+  "note": "館内。屋外移動は別|건물 내부. 이동 구간 별도|Inside building. Transfers excluded",
+  "source": "https://www.city.fukuoka.lg.jp/syobo/bousai_suishin/bousaicenter/centerinfo4.html",
+  "at": "2026-12-14",
+  "kind": "official"
+ },
+ {
+  "id": "brick",
+  "key": "indoor",
+  "s": "yes",
+  "note": "館内。屋外移動は別|건물 내부. 이동 구간 별도|Inside building. Transfers excluded",
+  "source": "https://gofukuoka.jp/zh-cn/spots/detail/26950",
+  "at": "2026-12-14",
+  "kind": "official"
+ },
+ {
+  "id": "prefart",
+  "key": "indoor",
+  "s": "yes",
+  "note": "館内。屋外移動は別|건물 내부. 이동 구간 별도|Inside building. Transfers excluded",
+  "source": "https://gofukuoka.jp/spots/detail/26821",
+  "at": "2026-12-14",
+  "kind": "official"
+ },
+ {
+  "id": "kihin",
+  "key": "indoor",
+  "s": "yes",
+  "note": "館内。屋外移動は別|건물 내부. 이동 구간 별도|Inside building. Transfers excluded",
+  "source": "https://www.gofukuoka.jp/zh-cn/spots/detail/26951",
+  "at": "2026-12-14",
+  "kind": "official"
+ },
+ {
+  "id": "markis",
+  "key": "indoor",
+  "s": "yes",
+  "note": "館内。屋外移動は別|건물 내부. 이동 구간 별도|Inside building. Transfers excluded",
+  "source": "https://www.mec-markis.jp/fukuoka-momochi/mamais/",
+  "at": "2026-12-14",
+  "kind": "official"
+ },
+ {
+  "id": "library",
+  "key": "indoor",
+  "s": "yes",
+  "note": "館内。屋外移動は別|건물 내부. 이동 구간 별도|Inside building. Transfers excluded",
+  "source": "https://www.city.fukuoka.lg.jp/kodomo-mirai/jigyo-tyosei/child/baby-station.html",
+  "at": "2026-12-14",
+  "kind": "official"
+ },
+ {
+  "id": "mitsukoshi",
+  "key": "indoor",
+  "s": "yes",
+  "note": "館内。屋外移動は別|건물 내부. 이동 구간 별도|Inside building. Transfers excluded",
+  "source": "https://www.city.fukuoka.lg.jp/kodomo-mirai/jigyo-tyosei/child/baby-station.html",
+  "at": "2026-12-14",
+  "kind": "official"
+ },
+ {
+  "id": "praliva",
+  "key": "indoor",
+  "s": "yes",
+  "note": "館内。屋外移動は別|건물 내부. 이동 구간 별도|Inside building. Transfers excluded",
+  "source": "https://www.city.fukuoka.lg.jp/kodomo-mirai/jigyo-tyosei/child/baby-station.html",
+  "at": "2026-12-14",
+  "kind": "official"
+ },
+ {
+  "id": "international",
+  "key": "indoor",
+  "s": "yes",
+  "note": "館内。屋外移動は別|건물 내부. 이동 구간 별도|Inside building. Transfers excluded",
+  "source": "https://www.city.fukuoka.lg.jp/kodomo-mirai/jigyo-tyosei/child/baby-station.html",
+  "at": "2026-12-14",
+  "kind": "official"
+ },
+ {
+  "id": "anpan",
+  "key": "indoor",
+  "s": "yes",
+  "note": "館内。屋外移動は別|건물 내부. 이동 구간 별도|Inside building. Transfers excluded",
+  "source": "https://www.fukuoka-anpanman.jp/company/",
+  "at": "2026-12-14",
+  "kind": "official"
+ },
+ {
+  "id": "umi",
+  "key": "meal",
+  "s": "yes",
+  "note": "ワンダーシャトル|원더 셔틀|Wonder Shuttle",
+  "source": "https://uminaka-park.jp/facility/wonder-world/",
+  "at": "2026-12-14",
+  "kind": "official"
+ },
+ {
+  "id": "marine",
+  "key": "meal",
+  "s": "yes",
+  "note": "1階 Reilly|1층 레일리|1F Reilly",
+  "source": "https://marine-world.jp/facility-info/shop-and-restaurants/",
+  "at": "2026-12-14",
+  "kind": "official"
+ },
+ {
+  "id": "umi",
+  "key": "r",
+  "s": "yes",
+  "note": "ワンダーワールド内|원더월드 내부|In Wonder World",
+  "source": "https://uminaka-park.jp/facility/wonder-world/",
+  "at": "2026-12-14",
+  "kind": "official"
+ },
+ {
+  "key": "place",
+  "id": "urgent",
+  "type": "medical",
+  "names": [
+   "急患診療センター",
+   "응급진료센터",
+   "Emergency Medical Center"
+  ],
+  "address": "福岡市早良区百道浜1-6-9",
+  "point": [
+   33.59197,
+   130.35712
+  ],
+  "geo": "https://msearch.gsi.go.jp/address-search/AddressSearch?q=%E7%A6%8F%E5%B2%A1%E5%B8%82%E6%97%A9%E8%89%AF%E5%8C%BA%E7%99%BE%E9%81%93%E6%B5%9C1%E4%B8%81%E7%9B%AE6%E7%95%AA9%E5%8F%B7",
+  "source": "https://www.city.fukuoka.lg.jp/hofuku/chiikiiryo/kyukyuiryo-syobo/6820_2.html",
+  "at": "2026-12-14",
+  "kind": "official"
+ },
+ {
+  "id": "urgent",
+  "key": "care",
+  "s": "cond",
+  "note": "夜間等に小児科。受付時間を事前確認|야간 등 소아과 진료. 접수시간 사전 확인|Pediatrics including night service. Verify intake times",
+  "source": "https://www.city.fukuoka.lg.jp/hofuku/chiikiiryo/kyukyuiryo-syobo/6820_2.html",
+  "at": "2026-12-14",
+  "kind": "official"
+ },
+ {
+  "key": "place",
+  "id": "urgente",
+  "type": "medical",
+  "names": [
+   "東急患診療所",
+   "히가시 응급진료소",
+   "Higashi urgent care"
+  ],
+  "address": "福岡市東区箱崎2-54-27",
+  "point": [
+   33.61828,
+   130.41814
+  ],
+  "geo": "https://msearch.gsi.go.jp/address-search/AddressSearch?q=%E7%A6%8F%E5%B2%A1%E5%B8%82%E6%9D%B1%E5%8C%BA%E7%AE%B1%E5%B4%8E2%E4%B8%81%E7%9B%AE54%E7%95%AA27%E5%8F%B7",
+  "source": "https://www.city.fukuoka.lg.jp/hofuku/chiikiiryo/kyukyuiryo-syobo/6820_2.html",
+  "at": "2026-12-14",
+  "kind": "official"
+ },
+ {
+  "id": "urgente",
+  "key": "care",
+  "s": "cond",
+  "note": "日祝・年末年始の小児科。早期受付終了あり|일·공휴일 및 연말연시 소아과. 조기 마감 가능|Pediatrics on Sundays, holidays and year-end period. Intake may close early",
+  "source": "https://www.city.fukuoka.lg.jp/hofuku/chiikiiryo/kyukyuiryo-syobo/6820_2.html",
+  "at": "2026-12-14",
+  "kind": "official"
+ },
+ {
+  "key": "place",
+  "id": "urgents",
+  "type": "medical",
+  "names": [
+   "南急患診療所",
+   "미나미 응급진료소",
+   "Minami urgent care"
+  ],
+  "address": "福岡市南区塩原3-25-3",
+  "point": [
+   33.56191,
+   130.42674
+  ],
+  "geo": "https://msearch.gsi.go.jp/address-search/AddressSearch?q=%E7%A6%8F%E5%B2%A1%E5%B8%82%E5%8D%97%E5%8C%BA%E5%A1%A9%E5%8E%9F3%E4%B8%81%E7%9B%AE25%E7%95%AA3%E5%8F%B7",
+  "source": "https://www.city.fukuoka.lg.jp/hofuku/chiikiiryo/kyukyuiryo-syobo/6820_2.html",
+  "at": "2026-12-14",
+  "kind": "official"
+ },
+ {
+  "id": "urgents",
+  "key": "care",
+  "s": "cond",
+  "note": "日祝・年末年始の小児科。早期受付終了あり|일·공휴일 및 연말연시 소아과. 조기 마감 가능|Pediatrics on Sundays, holidays and year-end period. Intake may close early",
+  "source": "https://www.city.fukuoka.lg.jp/hofuku/chiikiiryo/kyukyuiryo-syobo/6820_2.html",
+  "at": "2026-12-14",
+  "kind": "official"
+ },
+ {
+  "key": "place",
+  "id": "urgenth",
+  "type": "medical",
+  "names": [
+   "博多急患診療所",
+   "하카타 응급진료소",
+   "Hakata urgent care"
+  ],
+  "address": "福岡市博多区博多駅前2-8-1",
+  "point": [
+   33.59103,
+   130.41472
+  ],
+  "geo": "https://msearch.gsi.go.jp/address-search/AddressSearch?q=%E7%A6%8F%E5%B2%A1%E5%B8%82%E5%8D%9A%E5%A4%9A%E5%8C%BA%E5%8D%9A%E5%A4%9A%E9%A7%85%E5%89%8D2%E4%B8%81%E7%9B%AE8%E7%95%AA1%E5%8F%B7",
+  "source": "https://www.city.fukuoka.lg.jp/hofuku/chiikiiryo/kyukyuiryo-syobo/6820_2.html",
+  "at": "2026-12-14",
+  "kind": "official"
+ },
+ {
+  "id": "urgenth",
+  "key": "care",
+  "s": "cond",
+  "note": "内科。中学生以下は原則小児科へ|내과. 중학생 이하는 원칙적으로 소아과 안내|Internal medicine. Children through junior high usually directed to pediatrics",
+  "source": "https://www.city.fukuoka.lg.jp/hofuku/chiikiiryo/kyukyuiryo-syobo/6820_2.html",
+  "at": "2026-12-14",
+  "kind": "official"
+ },
+ {
+  "key": "place",
+  "id": "urgentj",
+  "type": "medical",
+  "names": [
+   "城南急患診療所",
+   "조난 응급진료소",
+   "Jonan urgent care"
+  ],
+  "address": "福岡市城南区鳥飼5-2-25",
+  "point": [
+   33.57558,
+   130.37065
+  ],
+  "geo": "https://msearch.gsi.go.jp/address-search/AddressSearch?q=%E7%A6%8F%E5%B2%A1%E5%B8%82%E5%9F%8E%E5%8D%97%E5%8C%BA%E9%B3%A5%E9%A3%BC5%E4%B8%81%E7%9B%AE2%E7%95%AA25%E5%8F%B7",
+  "source": "https://www.city.fukuoka.lg.jp/hofuku/chiikiiryo/kyukyuiryo-syobo/6820_2.html",
+  "at": "2026-12-14",
+  "kind": "official"
+ },
+ {
+  "id": "urgentj",
+  "key": "care",
+  "s": "cond",
+  "note": "内科。中学生以下は原則小児科へ|내과. 중학생 이하는 원칙적으로 소아과 안내|Internal medicine. Children through junior high usually directed to pediatrics",
+  "source": "https://www.city.fukuoka.lg.jp/hofuku/chiikiiryo/kyukyuiryo-syobo/6820_2.html",
+  "at": "2026-12-14",
+  "kind": "official"
+ },
+ {
+  "key": "place",
+  "id": "urgentw",
+  "type": "medical",
+  "names": [
+   "西急患診療所",
+   "니시 응급진료소",
+   "Nishi urgent care"
+  ],
+  "address": "福岡市西区内浜1-4-7",
+  "point": [
+   33.58252,
+   130.32349
+  ],
+  "geo": "https://msearch.gsi.go.jp/address-search/AddressSearch?q=%E7%A6%8F%E5%B2%A1%E5%B8%82%E8%A5%BF%E5%8C%BA%E5%86%85%E6%B5%9C1%E4%B8%81%E7%9B%AE4%E7%95%AA7%E5%8F%B7",
+  "source": "https://www.city.fukuoka.lg.jp/hofuku/chiikiiryo/kyukyuiryo-syobo/6820_2.html",
+  "at": "2026-12-14",
+  "kind": "official"
+ },
+ {
+  "id": "urgentw",
+  "key": "care",
+  "s": "cond",
+  "note": "内科。中学生以下は原則小児科へ|내과. 중학생 이하는 원칙적으로 소아과 안내|Internal medicine. Children through junior high usually directed to pediatrics",
+  "source": "https://www.city.fukuoka.lg.jp/hofuku/chiikiiryo/kyukyuiryo-syobo/6820_2.html",
+  "at": "2026-12-14",
+  "kind": "official"
+ },
+ {
+  "key": "place",
+  "id": "dental",
+  "type": "medical",
+  "names": [
+   "歯科急患診療所",
+   "치과 응급진료소",
+   "Emergency dental clinic"
+  ],
+  "address": "福岡市中央区大名1-12-43",
+  "point": [
+   33.58814,
+   130.39465
+  ],
+  "geo": "https://msearch.gsi.go.jp/address-search/AddressSearch?q=%E7%A6%8F%E5%B2%A1%E5%B8%82%E4%B8%AD%E5%A4%AE%E5%8C%BA%E5%A4%A7%E5%90%8D1%E4%B8%81%E7%9B%AE12%E7%95%AA43%E5%8F%B7",
+  "source": "https://www.city.fukuoka.lg.jp/hofuku/chiikiiryo/kyukyuiryo-syobo/6820_2.html",
+  "at": "2026-12-14",
+  "kind": "official"
+ },
+ {
+  "id": "dental",
+  "key": "care",
+  "s": "cond",
+  "note": "歯科のみ|치과 전용|Dental only",
+  "source": "https://www.city.fukuoka.lg.jp/hofuku/chiikiiryo/kyukyuiryo-syobo/6820_2.html",
+  "at": "2026-12-14",
+  "kind": "official"
+ },
+ {
+  "key": "place",
+  "id": "port",
+  "type": "transport",
+  "names": [
+   "博多港国際ターミナル",
+   "하카타항 국제터미널",
+   "Hakata Port International Terminal"
+  ],
+  "address": "福岡市博多区沖浜町14-1",
+  "point": [
+   33.60749,
+   130.40022
+  ],
+  "geo": "https://msearch.gsi.go.jp/address-search/AddressSearch?q=%E7%A6%8F%E5%B2%A1%E5%B8%82%E5%8D%9A%E5%A4%9A%E5%8C%BA%E6%B2%96%E6%B5%9C%E7%94%BA14-1",
+  "source": "https://www.welcome-fukuoka.or.jp/travelinfo/travel_info/",
+  "at": "2026-12-14",
+  "kind": "official"
+ },
+ {
+  "id": "port",
+  "key": "guide",
+  "s": "yes",
+  "note": "総合案内、運航により変動|종합안내소, 운항에 따라 변동|Information counter, subject to sailing schedule",
+  "source": "https://www.welcome-fukuoka.or.jp/travelinfo/travel_info/",
+  "at": "2026-12-14",
+  "kind": "official"
+ },
+ {
+  "id": "international",
+  "key": "guide",
+  "s": "yes",
+  "note": "1階国際観光案内所|1층 국제관광안내소|1F international visitor information",
+  "source": "https://www.welcome-fukuoka.or.jp/travelinfo/travel_info/",
+  "at": "2026-12-14",
+  "kind": "official"
+ },
+ {
+  "id": "mitsukoshi",
+  "key": "guide",
+  "s": "yes",
+  "note": "ライオン広場 観光案内所|라이온 광장 관광안내소|Lion Square tourist information",
+  "source": "https://www.welcome-fukuoka.or.jp/travelinfo/travel_info/",
+  "at": "2026-12-14",
+  "kind": "official"
+ }
 ]

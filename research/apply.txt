@@ -7,7 +7,14 @@ for(const [path,f] of Object.entries(evidence.effective)){
  if(['n','d','s','f','r'].includes(key)){
   p.facilities={...p.facilities,[key]:{...f,by:f.kind==='official'?undefined:f.kind||'conflict',u:f.source?.startsWith('https:')?f.source:''}}
   p.tags=Object.keys(p.facilities).filter(k=>['yes','cond'].includes(p.facilities[k].s)).join('')
-  if(f.conflict)p.info='設備情報に相違あり|시설 정보 불일치|Conflicting facility information'
+  if(f.conflict||evidence.resolved.includes(path))p.info='設備情報に相違あり|시설 정보 불일치|Conflicting facility information'
  }else (p.extra??={})[key]=f
  if(key==='indoor'){if(f.s==='yes')indoor.add(id);else indoor.delete(id)}
 }
+
+for(const p of Object.values(db)){
+ p.food=evidence.restaurants.filter(f=>f.parent===p.id)
+ if(p.type==='transport')stay[p.id]=15
+ if(p.type==='restaurant')stay[p.id]=50
+}
+for(const h of lodgings)h.food=evidence.restaurants.filter(f=>f.parent===h.id)
