@@ -1,0 +1,282 @@
+[
+  {
+    "key": "place",
+    "id": "okura",
+    "type": "hotel",
+    "names": [
+      "ホテルオークラ福岡",
+      "호텔 오쿠라 후쿠오카",
+      "Hotel Okura Fukuoka"
+    ],
+    "address": "福岡市博多区下川端町3-2",
+    "point": [
+      33.5955,
+      130.4051
+    ],
+    "source": "https://www.fuk.hotelokura.co.jp/access/",
+    "geo": "https://mapfan.com/spots/S3W33%2CJ%2C5ZB4Y",
+    "kind": "official",
+    "at": "2026-12-14"
+  },
+  {
+    "key": "place",
+    "id": "nikko",
+    "type": "hotel",
+    "names": [
+      "ホテル日航福岡",
+      "호텔 닛코 후쿠오카",
+      "Hotel Nikko Fukuoka"
+    ],
+    "address": "福岡市博多区博多駅前2-18-25",
+    "point": [
+      33.59132,
+      130.41723
+    ],
+    "source": "https://hotelnikko-fukuoka.com/stay/faq.html",
+    "geo": "https://arch.hilo-ba.com/buildings/hotel-nikko-fukuoka",
+    "kind": "official",
+    "at": "2026-12-14"
+  },
+  {
+    "key": "place",
+    "id": "airport",
+    "type": "transport",
+    "names": [
+      "福岡空港 国内線",
+      "후쿠오카공항 국내선",
+      "Fukuoka Airport Domestic"
+    ],
+    "address": "福岡空港 国内線旅客ターミナル",
+    "point": [
+      33.59771,
+      130.44765
+    ],
+    "source": "https://www.fukuoka-airport.jp/service/m-nursing-room.html",
+    "geo": "https://arch.hilo-ba.com/buildings/fukuoka-airport-domestic-terminal",
+    "kind": "official",
+    "at": "2026-12-14"
+  },
+  {
+    "key": "place",
+    "id": "solaria",
+    "type": "spot",
+    "names": [
+      "ソラリアプラザ",
+      "솔라리아 플라자",
+      "Solaria Plaza"
+    ],
+    "address": "福岡市中央区天神2-2-43",
+    "point": [
+      33.589,
+      130.3988
+    ],
+    "source": "https://solariaplaza.com/info/index.html",
+    "geo": "https://www.navitime.co.jp/poi?spot=02301-t8273",
+    "kind": "official",
+    "at": "2026-12-14"
+  },
+  {
+    "id": "okura",
+    "key": "crib",
+    "kind": "official",
+    "at": "2026-12-14",
+    "source": "https://www.fuk.hotelokura.co.jp/stay/rental/",
+    "s": "cond",
+    "note": "18か月未満、無料。客室・在庫を事前確認|18개월 미만 무료. 객실 유형과 잔여 수량 사전 확인|Free under 18 months. Check room type and availability ahead"
+  },
+  {
+    "id": "okura",
+    "key": "rail",
+    "kind": "official",
+    "at": "2026-12-14",
+    "source": "https://www.fuk.hotelokura.co.jp/stay/rental/",
+    "s": "cond",
+    "note": "18か月〜5歳、数量限定|18개월~5세, 수량 한정|18 months to 5 years, limited stock"
+  },
+  {
+    "id": "okura",
+    "key": "bath",
+    "kind": "official",
+    "at": "2026-12-14",
+    "source": "https://www.fuk.hotelokura.co.jp/stay/rental/",
+    "s": "cond",
+    "note": "18か月未満、数量限定|18개월 미만, 수량 한정|Under 18 months, limited stock"
+  },
+  {
+    "id": "nikko",
+    "key": "crib",
+    "kind": "official",
+    "at": "2026-12-14",
+    "source": "https://hotelnikko-fukuoka.com/stay/faq.html",
+    "s": "cond",
+    "note": "1歳未満|만 1세 미만|Under one year"
+  },
+  {
+    "id": "nikko",
+    "key": "booking",
+    "kind": "official",
+    "at": "2026-12-14",
+    "source": "https://hotelnikko-fukuoka.com/stay/facilities.html",
+    "s": "yes",
+    "note": "ベビーベッドは要予約、数量限定|아기 침대 예약 필수, 수량 한정|Reserve a crib in advance. Limited stock"
+  },
+  {
+    "id": "airport",
+    "key": "n",
+    "kind": "official",
+    "at": "2026-12-14",
+    "source": "https://www.fukuoka-airport.jp/service/m-nursing-room.html",
+    "s": "yes",
+    "note": "国内線1〜4階。保安区域をフロアマップで確認|국내선 1~4층. 보안구역은 층별 지도 확인|Domestic 1F–4F. Check security boundaries on the floor map"
+  },
+  {
+    "id": "airport",
+    "key": "water",
+    "kind": "official",
+    "at": "2026-12-14",
+    "source": "https://www.fukuoka-airport.jp/service/m-nursing-room.html",
+    "s": "yes",
+    "note": "授乳室に給湯器|수유실 온수기|Hot water in nursing rooms"
+  },
+  {
+    "id": "airport",
+    "key": "indoor",
+    "kind": "official",
+    "at": "2026-12-14",
+    "source": "https://www.fukuoka-airport.jp/service/m-nursing-room.html",
+    "s": "yes",
+    "note": "国内線ターミナル内|국내선 터미널 내부|Inside the domestic terminal"
+  },
+  {
+    "id": "solaria",
+    "key": "indoor",
+    "kind": "official",
+    "at": "2026-12-14",
+    "source": "https://solariaplaza.com/info/index.html",
+    "s": "yes",
+    "note": "天神の商業ビル|텐진 쇼핑몰|Shopping complex in Tenjin"
+  },
+  {
+    "id": "solaria",
+    "key": "meal",
+    "kind": "official",
+    "at": "2026-12-14",
+    "source": "https://solariaplaza.com/info/index.html",
+    "s": "yes",
+    "note": "6・7階 11:00–22:00 店舗別に確認|6·7층 11:00~22:00 매장별 확인|6F–7F 11:00–22:00, check individual restaurants"
+  },
+  {
+    "id": "solaria",
+    "key": "hours",
+    "kind": "official",
+    "at": "2026-12-14",
+    "source": "https://solariaplaza.com/info/index.html",
+    "s": "yes",
+    "note": "物販の平日基準、土日祝10時から|쇼핑층 평일 기준, 주말·공휴일 10시부터|Retail weekdays, from 10 on weekends and holidays",
+    "value": "11:00-20:00"
+  },
+  {
+    "id": "art",
+    "key": "hours",
+    "kind": "official",
+    "at": "2026-12-14",
+    "source": "https://www.fukuoka-art-museum.jp/guide/",
+    "s": "yes",
+    "note": "入館17時まで、7–10月金土は延長|입장 17시까지, 7~10월 금·토 연장|Last entry 17:00, extended Fri/Sat Jul–Oct",
+    "value": "09:30-17:30"
+  },
+  {
+    "id": "museum",
+    "key": "hours",
+    "kind": "official",
+    "at": "2026-12-14",
+    "source": "https://museum.city.fukuoka.jp/sp/about/information.html",
+    "s": "yes",
+    "note": "入館17時まで、季節延長あり|입장 17시까지, 계절별 연장 확인|Last entry 17:00, seasonal extensions",
+    "value": "09:30-17:30"
+  },
+  {
+    "id": "tower",
+    "key": "hours",
+    "kind": "official",
+    "at": "2026-12-14",
+    "source": "https://www.fukuokatower.co.jp/faq/",
+    "s": "yes",
+    "note": "入館21:30まで|입장 21:30까지|Last entry 21:30",
+    "value": "09:30-22:00"
+  },
+  {
+    "id": "faam",
+    "key": "hours",
+    "kind": "official",
+    "at": "2026-12-14",
+    "source": "https://faam.city.fukuoka.lg.jp/guidance/guide/",
+    "s": "yes",
+    "note": "展示室は金土20時まで、入室は閉室30分前まで|전시실 금·토 20시까지, 마감 30분 전 입장 종료|Galleries until 20:00 Fri/Sat, last entry 30 min before close",
+    "value": "09:30-18:00"
+  },
+  {
+    "id": "zoo",
+    "key": "hours",
+    "kind": "official",
+    "at": "2026-12-14",
+    "source": "https://zoo.city.fukuoka.lg.jp/",
+    "s": "yes",
+    "note": "入園16:30まで|입장 16:30까지|Last entry 16:30",
+    "value": "09:00-17:00"
+  },
+  {
+    "id": "marine",
+    "key": "toilet",
+    "kind": "official",
+    "at": "2026-12-14",
+    "source": "https://marine-world.jp/facility-info/maps/",
+    "s": "yes",
+    "note": "みんなのトイレ5か所|가족도 이용 가능한 공용 화장실 5곳|Five accessible toilets open to families"
+  },
+  {
+    "id": "marine",
+    "key": "water",
+    "kind": "official",
+    "at": "2026-12-14",
+    "source": "https://marine-world.jp/facility-info/maps/",
+    "s": "yes",
+    "note": "授乳室に調乳用のお湯|수유실 분유용 온수|Hot water for formula in the nursing room"
+  },
+  {
+    "id": "art",
+    "key": "lift",
+    "kind": "official",
+    "at": "2026-12-14",
+    "source": "https://www.fukuoka-art-museum.jp/assets/pdf/social_guide_B5.pdf#page=15",
+    "s": "yes",
+    "note": "館内案内に記載。全経路の段差は未確認|관내 안내에 표시. 전 구간 단차 미확인|Shown in the building guide. Step-free route unverified"
+  },
+  {
+    "id": "canal",
+    "key": "water",
+    "kind": "official",
+    "at": "2026-12-14",
+    "source": "https://canalcity.co.jp/service",
+    "s": "cond",
+    "note": "一部の授乳コーナーに調乳機|일부 수유 코너에 분유용 온수 설비|Formula preparation units in some nursing areas"
+  },
+  {
+    "id": "canal",
+    "key": "meal",
+    "kind": "official",
+    "at": "2026-12-14",
+    "source": "https://canalcity.co.jp/shop/detail/10501202?tenant_id=10501202",
+    "s": "yes",
+    "note": "あぷろ食堂、子供用設備は店舗に確認|아프로 식당, 유아 시설은 매장 확인|Apuro restaurant, ask about child facilities"
+  },
+  {
+    "id": "canal",
+    "key": "s",
+    "kind": "official",
+    "at": "2026-12-14",
+    "source": "https://canalcity.co.jp/service",
+    "s": "cond",
+    "note": "1か月〜満3歳との表記、20kg以下。3歳は要確認、身分証か預り金1,000円|1개월~만 3세 표기, 20kg 이하. 만 3세 포함 여부 확인, 신분증 또는 보증금 1,000엔|Listed as 1 month to age 3, up to 20 kg. Confirm age 3 eligibility. ID or ¥1,000 deposit"
+  }
+]

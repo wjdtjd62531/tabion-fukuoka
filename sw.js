@@ -1,6 +1,6 @@
-const version='tabion-fukuoka-11';
+const version='tabion-fukuoka-12';
 // Core: without these the app can't open offline. If one fails, this version doesn't install and the previous one keeps serving.
-const core=['./','index.html','pc.html','pc.css','style.css','app.js','data.js','leaflet.css','leaflet.js','logo.png','TabionSans.woff2','TabionJP.woff2','manifest.webmanifest','manifest-pc.webmanifest'];
+const core=['./','index.html','pc.html','pc.css','style.css','app.js','data.js','evidence.js','leaflet.css','leaflet.js','logo.png','TabionSans.woff2','TabionJP.woff2','manifest.webmanifest','manifest-pc.webmanifest'];
 // Extras: maps, photos and icons. A failed one doesn't block the version; the previous copy is reused if there is one,
 // and the page asks again later ('check'), so it is reported as missing rather than ready.
 const extras=['fukuoka-city.webp','fukuoka-map.webp','bay.webp','place-hakata.webp','place-tower.webp','place-art.webp','place-momochi.webp','place-kushida.webp','place-umi.webp','place-noko.webp','place-bayside.webp','place-shika.webp','place-zoo.webp','place-odo.webp','place-island.webp','place-abura.webp','place-faam.webp','place-science.webp','place-marine.webp','place-canal.webp','place-ohori.webp','place-museum.webp','icon-192.png','icon-512.png','icon-maskable-512.png','apple-touch-icon.png','favicon-32.png'];
