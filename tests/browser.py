@@ -14,14 +14,55 @@ url=f'http://127.0.0.1:{server.server_port}/tabion-fukuoka/'
 with sync_playwright() as pw:
     b=pw.chromium.launch(executable_path=os.getenv('CHROME'))
     errors=[]
-    def page(width,pc=False):
+    def enter(p):
+        p.evaluate("()=>{writeLocal('guide.v2','1');writeLocal(newsKey,'2099-12-31');for(const k of ['map','saved','today','plan'])writeLocal('walkthrough.'+k,'1')}")
+        p.click('[data-enter]')
+        if not p.locator('dialog[open]').count():p.click('nav [data-tab="0"]')
+
+    def page(width,pc=False,first_visit=False):
         p=b.new_page(viewport=dict(width=width,height=845))
         p.set_default_timeout(4200)
         p.on('pageerror',lambda e:errors.append(str(e)))
         p.on('response',lambda r:errors.append(r.url) if r.status>=400 else None)
         p.goto(url+('pc.html' if pc else '')+'?lang=ko')
         assert p.evaluate('recommend().stops.length')>0,errors
+        if not first_visit:enter(p)
         return p
+
+    p=page(375,first_visit=True)
+    ev=p.evaluate
+    def click(selector):
+        try:p.locator(selector).first.click()
+        except Exception as ex:
+            print(selector, errors,p.locator('body').inner_text()[-220:],str(ex)[-260:]);raise SystemExit(1)
+    def guide():
+        p.wait_for_selector('dialog[open] .coach')
+        count=0
+        while p.locator('dialog[open] .coach').count():
+            if ev('tourKey')=='saved' and count==1:assert p.locator('.spotlight .venueImage').count()
+            click('.coach .primary')
+            count+=1
+            assert count<7
+        assert count>0
+    click('[data-enter]');guide()
+    if p.locator('[data-news="1"]').is_visible():
+        click('[data-news="1"]');click('[data-snooze="7"]')
+    click('[data-portal=hotel]');click('.venueCard [data-keep]');click('.venueCard [data-place]');click('[data-base]');guide()
+    assert ev('plan.base')=='okura'
+    click('[data-add-date]');date=p.input_value('#tripDate');click('[data-open-date]')
+    assert ev('plan.date')==date
+    click('[data-mode=today]');guide();click('[data-location]');click('.where [data-located]')
+    assert ev('dayProgress().here')
+    click('nav [data-tab="1"]');guide()
+    click('nav [data-tab="2"]');guide()
+    click('.venueCard [data-place]');click('dialog [data-keep]');click('[data-close]')
+    assert not ev('bookmarks.size')
+    click('nav [data-tab="3"]');click('[data-portal=food]');click('.venueCard [data-dish]');click('[data-meal]')
+    assert ev('plan.mealId')=='hakata-soupstocktokyo'
+    p.reload()
+    assert p.locator('[data-enter]').is_visible() and p.locator('[data-enter]+button').is_disabled()
+    p.close()
+    assert not errors
     p=page(375)
     ev=p.evaluate
     click=lambda s:p.locator(s).first.click()
@@ -47,7 +88,7 @@ with sync_playwright() as pw:
     click('.more summary')
     p.select_option('[name=sibling]','0')
     p.check('[name=buggy]')
-    p.check('[name=mustN]')
+    click('details.more:has(>label [name=mustN]) > summary');p.check('[name=mustN]')
     p.select_option('[name=base]','okura')
     assert ev("youngest()===0&&recommend().stops.length<=2&&!!schedule(recommend().stops).home")
     click('.stay summary')
@@ -59,14 +100,14 @@ with sync_playwright() as pw:
     click('[data-apply]')
     if p.locator('[data-apply]').is_visible():click('[data-apply]')
     assert ev('plan.manual.includes("airport")')
-    p.reload()
+    p.reload();enter(p)
     assert ev('plan.manual.includes("airport")&&plan.buggy')
     ev("Object.defineProperty(navigator,'clipboard',{value:undefined})")
     click('[data-share]')
     click('[data-sharego]')
     link=p.locator('.shareUrl').input_value()
     q=b.new_page()
-    q.goto(link)
+    q.goto(link);enter(q)
     q.click('[data-sharedapply]')
     assert q.evaluate('plan.manual')==ev('plan.manual')
     q.close()
@@ -98,7 +139,7 @@ with sync_playwright() as pw:
             assert ev('document.documentElement.scrollWidth<=innerWidth'),(l,t)
     p.wait_for_function("cache==='ready'")
     p.context.set_offline(True)
-    p.reload()
+    p.reload();enter(p)
     assert ev('plan.manual.includes("airport")&&!navigator.onLine')
     click('[data-mode=plan]')
     click('[data-auto]')
@@ -112,7 +153,7 @@ with sync_playwright() as pw:
     old['plan']['date']=ev('today')
     old['plan']['manual']=['hakata','art']
     ev("o=>localStorage.setItem('tabion.v1',JSON.stringify(o))",old)
-    p.reload()
+    p.reload();enter(p)
     assert ev("recommend().key==='hakata,art'&&plan.until===''")
     ev("plan.manual=null;plan.until='09:31';render()")
     assert not ev('recommend().stops.length')
@@ -130,7 +171,7 @@ with sync_playwright() as pw:
     ev('picker.panBy([35,45],{animate:false})')
     coords=p.inner_text('#coords')
     click('[data-setpoint]')
-    p.reload()
+    p.reload();enter(p)
     assert ev('plan.base')=='pin:'+coords and ev('!!schedule(recommend().stops).home')
     ev("Object.defineProperty(navigator,'clipboard',{value:undefined})")
     click('[data-share]')
@@ -156,7 +197,7 @@ with sync_playwright() as pw:
         click('details.box summary')
         click(f'input[name=age][value="{age}"]')
         if base:p.select_option('[name=base]',base)
-        if i==0:p.check('[name=mustN]')
+        if i==0:click('details.more:has(>label [name=mustN]) > summary');p.check('[name=mustN]')
         if i in (3,4,9):
             click('.more summary')
             if i==3:p.select_option('[name=sibling]','0')
@@ -169,7 +210,7 @@ with sync_playwright() as pw:
         if i==8:
             p.wait_for_function("cache==='ready'")
             p.context.set_offline(True)
-            p.reload()
+            p.reload();enter(p)
         assert ev('recommend().stops.length') and ev('plan.age')==age
         if i==0:assert ev("recommend().stops.every(p=>level(p,'n')===2)")
         if i==3:assert ev('youngest()===0')
@@ -180,13 +221,13 @@ with sync_playwright() as pw:
         check()
         click('[data-close]')
         if i==5:
-            click('[data-directory=hotel]')
+            click('details:has(>.quick)>summary');click('[data-directory=hotel]')
             p.fill('#findPlace','Okura')
             click('.list .open')
             click('[data-base=okura]')
             assert ev("plan.base==='okura'")
         if i==7:
-            click('[data-directory=food]')
+            click('details:has(>.quick)>summary');click('[data-directory=food]')
             p.fill('#findPlace','Soup Stock')
             click('.list .open')
             click('dialog .food summary')
@@ -207,7 +248,7 @@ with sync_playwright() as pw:
         assert ev('Object.values(plan.delays).includes(15)')
         for stop in ev('recommend().stops.map(p=>p.id)'):
             click('.todayList [data-done="'+stop+'"]')
-        p.reload()
+        p.reload();enter(p)
         assert ev('recommend().stops.every(p=>dayProgress().done.includes(p.id))')
         assert p.locator('.done').count()
         check()
@@ -219,7 +260,7 @@ with sync_playwright() as pw:
     p=b.new_page(viewport=dict(width=360,height=800),service_workers='block')
     p.on('pageerror',lambda e:errors.append(str(e)))
     p.route('**/evidence.js',lambda route:route.fulfill(body=fixture,content_type='text/javascript'))
-    p.goto(url+'?lang=ko')
+    p.goto(url+'?lang=ko');enter(p)
     ev=p.evaluate
     assert ev("closed(db.testspot,'2026-12-14')&&!closed(db.testspot,'2026-12-16')")
     assert ev("level(db.hakata,'n')===0&&level(db.testspot,'n')===2")
@@ -227,7 +268,7 @@ with sync_playwright() as pw:
     ev("show(db.testspot)")
     assert '입구' in p.inner_text('dialog') and 'TEST-01' in p.inner_text('dialog')
     click('[data-close]')
-    click('[data-directory=hotel]')
+    click('details:has(>.quick)>summary');click('[data-directory=hotel]')
     click('[data-page="1"]')
     assert ev("pageNo===1")
     click('.marker')
