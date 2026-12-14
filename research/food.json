@@ -1,0 +1,379 @@
+[
+ {
+  "id": "hakata-soupstocktokyo",
+  "parent": "hakata",
+  "names": [
+   "スープストックトーキョー",
+   "수프스톡도쿄",
+   "Soup Stock Tokyo"
+  ],
+  "floor": "AMU B1F",
+  "source": "https://www.jrhakatacity.com/kidsmenu/index.html",
+  "note": "子供メニュー掲載、提供条件は要確認|어린이 메뉴 안내, 제공 조건 확인|Kids menu listed. Check availability",
+  "at": "2026-12-14"
+ },
+ {
+  "id": "hakata-kurokatsutei",
+  "parent": "hakata",
+  "names": [
+   "鹿児島 黒かつ亭",
+   "구로카츠테이",
+   "Kuro Katsutei"
+  ],
+  "floor": "くうてん 9F",
+  "source": "https://www.jrhakatacity.com/kidsmenu/index.html",
+  "note": "子供メニュー掲載、提供条件は要確認|어린이 메뉴 안내, 제공 조건 확인|Kids menu listed. Check availability",
+  "at": "2026-12-14"
+ },
+ {
+  "id": "hakata-unagitoku",
+  "parent": "hakata",
+  "names": [
+   "うなぎ 徳",
+   "우나기 도쿠",
+   "Unagi Toku"
+  ],
+  "floor": "くうてん 9F",
+  "source": "https://www.jrhakatacity.com/kidsmenu/index.html",
+  "note": "子供メニュー掲載、提供条件は要確認|어린이 메뉴 안내, 제공 조건 확인|Kids menu listed. Check availability",
+  "at": "2026-12-14"
+ },
+ {
+  "id": "hakata-kagaya",
+  "parent": "hakata",
+  "names": [
+   "加賀屋",
+   "가가야",
+   "Kagaya"
+  ],
+  "floor": "くうてん 9F",
+  "source": "https://www.jrhakatacity.com/kidsmenu/index.html",
+  "note": "子供メニュー掲載、提供条件は要確認|어린이 메뉴 안내, 제공 조건 확인|Kids menu listed. Check availability",
+  "at": "2026-12-14"
+ },
+ {
+  "id": "hakata-shoboan",
+  "parent": "hakata",
+  "names": [
+   "めんたい料理　博多 椒房庵",
+   "쇼보안",
+   "Shoboan"
+  ],
+  "floor": "くうてん 9F",
+  "source": "https://www.jrhakatacity.com/kidsmenu/index.html",
+  "note": "子供メニュー掲載、提供条件は要確認|어린이 메뉴 안내, 제공 조건 확인|Kids menu listed. Check availability",
+  "at": "2026-12-14"
+ },
+ {
+  "id": "hakata-grillomiya",
+  "parent": "hakata",
+  "names": [
+   "ハンバーグ・ステーキ グリル大宮",
+   "그릴 오미야",
+   "Grill Omiya"
+  ],
+  "floor": "くうてん 9F",
+  "source": "https://www.jrhakatacity.com/kidsmenu/index.html",
+  "note": "子供メニュー掲載、提供条件は要確認|어린이 메뉴 안내, 제공 조건 확인|Kids menu listed. Check availability",
+  "at": "2026-12-14"
+ },
+ {
+  "id": "hakata-ginzatenichi",
+  "parent": "hakata",
+  "names": [
+   "銀座 天一",
+   "긴자 텐이치",
+   "Ginza Tenichi"
+  ],
+  "floor": "くうてん 9F",
+  "source": "https://www.jrhakatacity.com/kidsmenu/index.html",
+  "note": "子供メニュー掲載、提供条件は要確認|어린이 메뉴 안내, 제공 조건 확인|Kids menu listed. Check availability",
+  "at": "2026-12-14"
+ },
+ {
+  "id": "hakata-ningyochoimahan",
+  "parent": "hakata",
+  "names": [
+   "人形町今半",
+   "닌교초 이마한",
+   "Ningyocho Imahan"
+  ],
+  "floor": "くうてん 9F",
+  "source": "https://www.jrhakatacity.com/kidsmenu/index.html",
+  "note": "子供メニュー掲載、提供条件は要確認|어린이 메뉴 안내, 제공 조건 확인|Kids menu listed. Check availability",
+  "at": "2026-12-14"
+ },
+ {
+  "id": "hakata-campbellearly",
+  "parent": "hakata",
+  "names": [
+   "キャンベル・アーリー",
+   "캠벨 얼리",
+   "Campbell Early"
+  ],
+  "floor": "くうてん 9F",
+  "source": "https://www.jrhakatacity.com/kidsmenu/index.html",
+  "note": "子供メニュー掲載、提供条件は要確認|어린이 메뉴 안내, 제공 조건 확인|Kids menu listed. Check availability",
+  "at": "2026-12-14"
+ },
+ {
+  "id": "hakata-dintaifung",
+  "parent": "hakata",
+  "names": [
+   "鼎泰豊",
+   "딘타이펑",
+   "Din Tai Fung"
+  ],
+  "floor": "くうてん 9F",
+  "source": "https://www.jrhakatacity.com/kidsmenu/index.html",
+  "note": "子供メニュー掲載、提供条件は要確認|어린이 메뉴 안내, 제공 조건 확인|Kids menu listed. Check availability",
+  "at": "2026-12-14"
+ },
+ {
+  "id": "hakata-umaya",
+  "parent": "hakata",
+  "names": [
+   "うまや",
+   "우마야",
+   "Umaya"
+  ],
+  "floor": "くうてん 10F",
+  "source": "https://www.jrhakatacity.com/kidsmenu/index.html",
+  "note": "子供メニュー掲載、提供条件は要確認|어린이 메뉴 안내, 제공 조건 확인|Kids menu listed. Check availability",
+  "at": "2026-12-14"
+ },
+ {
+  "id": "hakata-bancho",
+  "parent": "hakata",
+  "names": [
+   "もも焼き 伴鳥",
+   "반초",
+   "Bancho"
+  ],
+  "floor": "くうてん 10F",
+  "source": "https://www.jrhakatacity.com/kidsmenu/index.html",
+  "note": "子供メニュー掲載、提供条件は要確認|어린이 메뉴 안내, 제공 조건 확인|Kids menu listed. Check availability",
+  "at": "2026-12-14"
+ },
+ {
+  "id": "hakata-shisenhanten",
+  "parent": "hakata",
+  "names": [
+   "四川飯店",
+   "시센한텐",
+   "Shisen Hanten"
+  ],
+  "floor": "くうてん 10F",
+  "source": "https://www.jrhakatacity.com/kidsmenu/index.html",
+  "note": "子供メニュー掲載、提供条件は要確認|어린이 메뉴 안내, 제공 조건 확인|Kids menu listed. Check availability",
+  "at": "2026-12-14"
+ },
+ {
+  "id": "hakata-kamanousagi",
+  "parent": "hakata",
+  "names": [
+   "銀しゃりとだし茶漬け 釜のうさぎ",
+   "가마노우사기",
+   "Kama no Usagi"
+  ],
+  "floor": "くうてん 10F",
+  "source": "https://www.jrhakatacity.com/kidsmenu/index.html",
+  "note": "子供メニュー掲載、提供条件は要確認|어린이 메뉴 안내, 제공 조건 확인|Kids menu listed. Check availability",
+  "at": "2026-12-14"
+ },
+ {
+  "id": "hakata-yakinikuchampion",
+  "parent": "hakata",
+  "names": [
+   "焼肉 チャンピオン",
+   "야키니쿠 챔피언",
+   "Yakiniku Champion"
+  ],
+  "floor": "くうてん 10F",
+  "source": "https://www.jrhakatacity.com/kidsmenu/index.html",
+  "note": "子供メニュー掲載、提供条件は要確認|어린이 메뉴 안내, 제공 조건 확인|Kids menu listed. Check availability",
+  "at": "2026-12-14"
+ },
+ {
+  "id": "hakata-budonoki",
+  "parent": "hakata",
+  "names": [
+   "ステーキ＆ワインスタイル ぶどうの樹",
+   "부도노키",
+   "Budo no Ki"
+  ],
+  "floor": "くうてん 10F",
+  "source": "https://www.jrhakatacity.com/kidsmenu/index.html",
+  "note": "子供メニュー掲載、提供条件は要確認|어린이 메뉴 안내, 제공 조건 확인|Kids menu listed. Check availability",
+  "at": "2026-12-14"
+ },
+ {
+  "id": "hakata-wappachi",
+  "parent": "hakata",
+  "names": [
+   "博多うどん酒場 和八 わっぱち",
+   "와파치",
+   "Wappachi"
+  ],
+  "floor": "くうてん 10F",
+  "source": "https://www.jrhakatacity.com/kidsmenu/index.html",
+  "note": "子供メニュー掲載、提供条件は要確認|어린이 메뉴 안내, 제공 조건 확인|Kids menu listed. Check availability",
+  "at": "2026-12-14"
+ },
+ {
+  "id": "hakata-lecaille",
+  "parent": "hakata",
+  "names": [
+   "レカイエ オイスターバー",
+   "레카이에",
+   "Le Caille"
+  ],
+  "floor": "くうてん 10F",
+  "source": "https://www.jrhakatacity.com/kidsmenu/index.html",
+  "note": "子供メニュー掲載、提供条件は要確認|어린이 메뉴 안내, 제공 조건 확인|Kids menu listed. Check availability",
+  "at": "2026-12-14"
+ },
+ {
+  "id": "hakata-tawaraya",
+  "parent": "hakata",
+  "names": [
+   "陶板焼き ハンバーグ俵屋",
+   "다와라야",
+   "Tawaraya"
+  ],
+  "floor": "DEITOS B1F",
+  "source": "https://www.jrhakatacity.com/kidsmenu/index.html",
+  "note": "子供メニュー掲載、提供条件は要確認|어린이 메뉴 안내, 제공 조건 확인|Kids menu listed. Check availability",
+  "at": "2026-12-14"
+ },
+ {
+  "id": "hakata-nagahamanumberone",
+  "parent": "hakata",
+  "names": [
+   "長浜ナンバーワン",
+   "나가하마 넘버원",
+   "Nagahama Number One"
+  ],
+  "floor": "DEITOS 2F",
+  "source": "https://www.jrhakatacity.com/kidsmenu/index.html",
+  "note": "子供メニュー掲載、提供条件は要確認|어린이 메뉴 안내, 제공 조건 확인|Kids menu listed. Check availability",
+  "at": "2026-12-14"
+ },
+ {
+  "id": "solaria-602cafeanddiner",
+  "parent": "solaria",
+  "names": [
+   "ロクマルニ カフェ＆ダイナー",
+   "로쿠마루니 카페",
+   "602 Cafe and Diner"
+  ],
+  "floor": "",
+  "source": "https://solariaplaza.com/floor/shop268.html",
+  "note": "子供メニュー掲載、提供条件は要確認|어린이 메뉴 안내, 제공 조건 확인|Kids menu listed. Check availability",
+  "at": "2026-12-14"
+ },
+ {
+  "id": "airport-yoshinoyahanamaruudon",
+  "parent": "airport",
+  "names": [
+   "吉野家×はなまるうどん",
+   "요시노야 × 하나마루 우동",
+   "Yoshinoya × Hanamaru Udon"
+  ],
+  "floor": "1F",
+  "source": "https://www.fukuoka-airport.jp/shops/yoshinoya-hanamaru.html",
+  "note": "子供メニュー掲載、提供条件は要確認|어린이 메뉴 안내, 제공 조건 확인|Kids menu listed. Check availability",
+  "at": "2026-12-14"
+ },
+ {
+  "id": "okura-sazanka",
+  "parent": "okura",
+  "names": [
+   "鉄板焼 さざんか",
+   "철판구이 사잔카",
+   "Sazanka"
+  ],
+  "floor": "",
+  "source": "https://www.fuk.hotelokura.co.jp/restaurant/sazanka/",
+  "note": "子供メニュー掲載、提供条件は要確認|어린이 메뉴 안내, 제공 조건 확인|Kids menu listed. Check availability",
+  "at": "2026-12-14"
+ },
+ {
+  "id": "okura-camellia",
+  "parent": "okura",
+  "names": [
+   "カメリア",
+   "카멜리아",
+   "Camellia"
+  ],
+  "floor": "",
+  "source": "https://www.fuk.hotelokura.co.jp/restaurant/camellia/",
+  "note": "子供料金の設定あり|아동 요금 안내|Child rate listed",
+  "at": "2026-12-14"
+ },
+ {
+  "id": "markis-100hourscurry",
+  "parent": "markis",
+  "names": [
+   "100時間カレー",
+   "100시간 카레",
+   "100 Hours Curry"
+  ],
+  "floor": "",
+  "source": "https://www.mec-markis.jp/fukuoka-momochi/search/detail.php?shop_id=10244",
+  "note": "子供メニュー掲載、提供条件は要確認|어린이 메뉴 안내, 제공 조건 확인|Kids menu listed. Check availability",
+  "at": "2026-12-14"
+ },
+ {
+  "id": "markis-denverpremium",
+  "parent": "markis",
+  "names": [
+   "デンバープレミアム",
+   "덴버 프리미엄",
+   "Denver Premium"
+  ],
+  "floor": "",
+  "source": "https://www.mec-markis.jp/fukuoka-momochi/search/detail.php?shop_id=6508",
+  "note": "子供メニュー掲載、提供条件は要確認|어린이 메뉴 안내, 제공 조건 확인|Kids menu listed. Check availability",
+  "at": "2026-12-14"
+ },
+ {
+  "id": "anpan-anpanmanandpekoskitchen",
+  "parent": "anpan",
+  "names": [
+   "アンパンマン＆ペコズキッチン",
+   "호빵맨 페코즈 키친",
+   "Anpanman and Peko’s Kitchen"
+  ],
+  "floor": "",
+  "source": "https://www.fukuoka-anpanman.jp/eat/shop/ray4hsms8l5aii2l.html",
+  "note": "子供メニュー。入館条件に注意|아동 메뉴. 입장 조건 확인|Kids menu. Verify museum admission rules",
+  "at": "2026-12-14"
+ },
+ {
+  "id": "newotani-greenhouse",
+  "parent": "newotani",
+  "names": [
+   "グリーンハウス",
+   "그린하우스",
+   "Green House"
+  ],
+  "floor": "",
+  "source": "https://www.kys-newotani.co.jp/hakata/restaurant/greenhouse/family-plan/",
+  "note": "平日夕食の家族プラン、除外日あり|평일 저녁 가족 플랜, 제외일 있음|Weekday family dinner plan, exclusions apply",
+  "at": "2026-12-14"
+ },
+ {
+  "id": "marine-reilly",
+  "parent": "marine",
+  "names": [
+   "レストラン レイリー",
+   "레스토랑 레일리",
+   "Restaurant Reilly"
+  ],
+  "floor": "1F",
+  "source": "https://marine-world.jp/cms/wp-content/themes/marine-world/assets/pdf/2612_Reilly_foodmenu.pdf",
+  "at": "2026-12-14",
+  "note": "館内。キッズメニューあり。通常フード10:30–16:15、12–2月は15:45まで|수족관 안. 어린이 메뉴. 통상 음식 주문 10:30~16:15, 12~2월은 15:45까지|Inside aquarium. Kids menu. Usual food orders 10:30–16:15, until 15:45 Dec–Feb"
+ }
+]
