@@ -38,7 +38,8 @@ export function compile(pub,field=[],food=[],reviews={}){
    }else{
     if(!Object.hasOwn(places,id)||(!fields.includes(key)&&!extra)||
        (extra&&!multi(r.title))||(r.photo!==undefined&&(!local||typeof r.photo!=='string'||!/^PH-[0-9A-Z-]{1,25}$/.test(r.photo)))||!['yes','no','cond','unknown','na'].includes(s)||!multi(note)||
-       (key==='closed'&&s==='yes'&&value!==undefined?!(calendar(value)||typeof value==='string'&&/^weekly:[0-6](,[0-6])*$/.test(value)):
+       (key==='age'&&s==='cond'&&value!==undefined?value!=='preschool':
+        key==='closed'&&s==='yes'&&value!==undefined?!(calendar(value)||typeof value==='string'&&/^weekly:[0-6](,[0-6])*$/.test(value)):
         key==='hours'&&s==='yes'?!validHours(value):route?!(kind==='observation'&&typeof r.to==='string'&&Object.hasOwn(places,r.to)&&r.to!==id&&Number.isInteger(value)&&value>0&&value<=240):value!==undefined)||
        (kind==='estimate'&&s!=='unknown')){fail();continue}
     const f={id,key,s,kind,source,at,survey,note,value,title:extra?r.title:undefined,to:route?r.to:undefined,photo:r.photo}

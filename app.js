@@ -114,6 +114,7 @@ districts.push(['solaria','mitsukoshi','central','brick','daimyo'].filter(id=>db
 const corridors=[...districts.slice(1),['hakata','canal','faam','ohori','art','science'],['science','art','ohori','museum','tower','momochi'],['hakata','canal','museum','tower'],['hakata','lalaport'],['faam','bayside'],['zoo','science','art']];
 const distance=(a,b)=>Math.hypot((a.point[0]-b.point[0])*111,(a.point[1]-b.point[1])*92.7);
 const rainReady=p=>indoor.has(p.id)&&!['no','na'].includes(p.extra?.rain?.s)&&!p.extra?.rain?.conflict
+const ageBlocked=p=>p.extra?.age?.value==='preschool'&&(plan.age===3||plan.sibling===3)
 const strollerBlocked=p=>plan.buggy&&['no','na'].includes(p.extra?.stroller?.s)
 const condition='条件付き|조건부|Conditional';
 const unmatched='未確認|미확인|Unknown';
@@ -137,6 +138,7 @@ function windowOf(p,date){
  if(p.extra.hours.kind==='official'&&weekend&&(p.id==='faam'||p.id==='art'&&d.getMonth()>=6&&d.getMonth()<=9))b='20:00'
  if(p.extra.hours.kind==='official'&&p.id==='umi'&&d.getMonth()>=2&&d.getMonth()<=9)b='17:30'
  if(p.extra.hours.kind==='official'&&p.id==='solaria'&&[0,6].includes(d.getDay()))a='10:00'
+ if(p.id==='machiya'&&p.extra.hours.kind==='official'&&d.getMonth()>=6&&d.getMonth()<=8){a='09:30';b='17:30'}
  return [mins(a),mins(b)]
 }
 function outside(r){
@@ -168,7 +170,7 @@ function evidencePanel(p){
  for(const [key,label] of Object.entries({...tags,...labels})){
   const list=evidence.history[p.id+'.'+key]
   if(!list||Object.hasOwn(tags,key)&&list.length===1)continue
-  html+=`<div class="ev"><b>${tr(label)}</b> ${evidence.conflicts.includes(p.id+'.'+key)?tr(originLabels.conflict):''}${list.map(f=>`<p>${tr(stateLabels[f.s]||unmatched)} · ${f.value||''} ${f.note?tr(f.note):''}</p><small>${cite(f)}</small>`).join('')}</div>`
+  html+=`<div class="ev"><b>${tr(label)}</b> ${evidence.conflicts.includes(p.id+'.'+key)?tr(originLabels.conflict):''}${list.map(f=>`<p>${tr(stateLabels[f.s]||unmatched)} · ${['age','closed'].includes(key)?'':f.value||''} ${f.note?tr(f.note):''}</p><small>${cite(f)}</small>`).join('')}</div>`
  }
  for(const [key,f] of Object.entries(p.extra||{})){
   if(!key.startsWith('x_')&&!key.startsWith('route:'))continue
@@ -217,6 +219,7 @@ function constraints(day){
    if(r.arrive>last||r.leave<675)issues.push(name(r.meal)+' · '+tr(r.meal.note))
   }
   if(outside(r)||closed(r.p,r.date))issues.push(name(r.p)+' · '+hoursLabel(r.p,r.date))
+  if(ageBlocked(r.p))issues.push(name(r.p)+' · '+tr(r.p.extra.age.note))
   if(strollerBlocked(r.p))issues.push(name(r.p)+' · '+tr('ベビーカー不可|유모차 이용 불가|No stroller access'))
   if(plan.mustN&&level(r.p,'n')!==2)issues.push(name(r.p)+' · '+tr('授乳室要確認|수유실 확인 필요|Check nursing room'))
  }
@@ -333,7 +336,7 @@ function fillGaps(ids,allow,excluded=[]){
   let best=null;
   for(const id of walkingIds){
    const p=db[id];
-   if(strollerBlocked(p)||plan.mustN&&level(p,'n')!==2||route.includes(id)||excluded.includes(id)||closed(p)||(plan.rain&&!rainReady(p)))continue;
+   if(ageBlocked(p)||strollerBlocked(p)||plan.mustN&&level(p,'n')!==2||route.includes(id)||excluded.includes(id)||closed(p)||(plan.rain&&!rainReady(p)))continue;
    const benefit=gaps.reduce((n,c)=>{
     const value=level(p,c.k);
     return n+(value>0&&value>c.best?(c.best<=0?5:1):0);
@@ -428,7 +431,7 @@ function recommend(){
  const {short,area,rain,needs}=plan,age=youngest();
  const limit=short?2:[2,3,4,4][age];
  const focus=Object.hasOwn(db,plan.focus)?db[plan.focus]:null;
- const eligible=p=>p.type!=='medical'&&(!plan.mustN||level(p,'n')===2)&&!strollerBlocked(p)&&!closed(p)&&(!rain||rainReady(p));
+ const eligible=p=>p.type!=='medical'&&(!plan.mustN||level(p,'n')===2)&&!ageBlocked(p)&&!strollerBlocked(p)&&!closed(p)&&(!rain||rainReady(p));
  const nearbyGroups=groupsByArea[area]
  const usingFocus=focus&&eligible(focus)&&(!area||nearbyGroups.some(g=>g.includes(focus.id))||districts[area].includes(focus.id));
  const groups=area?[districts[area],...nearbyGroups]:[...corridors,...nearbyGroups];
@@ -712,6 +715,16 @@ function catalogCard(p,i,base){
 }
 function eligibleDay(p,date){
  const dow=new Date(date+'T12:00:00').getDay(),md=date.slice(5)
+ const nth=Math.ceil(Number(date.slice(-2))/7),last=addDays(date,7).slice(5,7)!==md.slice(0,2)
+ if(p.id==='machiya'&&dow===1&&nth===4)return false
+ if(['higashiplay','sannoplay','meinoplay','seinanplay'].includes(p.id)){
+  if(md>='12-29'||md<='01-03')return false
+  if(p.id==='higashiplay')return dow!==5||nth!==3
+  if(p.id==='meinoplay')return dow!==2||!last
+  if(md==='12-28')return false
+  if(p.id==='sannoplay')return dow!==1||!last
+  return !(dow===1&&nth===1||md>='08-13'&&md<='08-15'||md==='12-25')
+ }
  if(['brick','mamor','disaster','kihin','prefart'].includes(p.id)){
   if(p.id==='disaster'&&md>='07-21'&&md<='08-31')return true
   if(dow===1||p.id==='mamor'&&dow===2||p.id==='disaster'&&dow===2&&addDays(date,7).slice(5,7)!==md.slice(0,2))return false
@@ -1082,7 +1095,7 @@ function hereSelect(stops,cur){
 }
 function sosView(){
  const {stops}=recommend(),day=schedule(stops),cur=currentStop(stops,day),here=cur.p,base=baseOf(),need=sosNeeds[sos.need],k=need?.[2];
- const go=p=>legInfo(here,p),open=p=>!strollerBlocked(p)&&!closed(p)&&!(plan.date===today&&outside({p,date:today,arrive:nowJST()+go(p).min,leave:nowJST()+go(p).min+10}))&&(!plan.rain||rainReady(p));
+ const go=p=>legInfo(here,p),open=p=>!ageBlocked(p)&&!strollerBlocked(p)&&!closed(p)&&!(plan.date===today&&outside({p,date:today,arrive:nowJST()+go(p).min,leave:nowJST()+go(p).min+10}))&&(!plan.rain||rainReady(p));
  const near=list=>list.sort((a,b)=>go(a).m-go(b).m);
  const groups=k?[['設備あり|시설 확인|Listed facilities',near(Object.values(db).filter(p=>level(p,k)===2&&open(p))).slice(0,3)],
   ['条件付き・利用条件を確認|조건부 · 이용 조건 확인|Conditional · check terms',near(Object.values(db).filter(p=>level(p,k)===1&&open(p))).slice(0,2)]]:
