@@ -362,5 +362,18 @@
   "source": "https://www.kys-newotani.co.jp/hakata/restaurant/greenhouse/family-plan/",
   "note": "平日夕食の家族プラン、除外日あり|평일 저녁 가족 플랜, 제외일 있음|Weekday family dinner plan, exclusions apply",
   "at": "2026-12-14"
+ },
+ {
+  "id": "marine-reilly",
+  "parent": "marine",
+  "names": [
+   "レストラン レイリー",
+   "레스토랑 레일리",
+   "Restaurant Reilly"
+  ],
+  "floor": "1F",
+  "source": "https://marine-world.jp/cms/wp-content/themes/marine-world/assets/pdf/2612_Reilly_foodmenu.pdf",
+  "at": "2026-12-14",
+  "note": "館内。キッズメニューあり。通常フード10:30–16:15、12–2月は15:45まで|수족관 안. 어린이 메뉴. 통상 음식 주문 10:30~16:15, 12~2월은 15:45까지|Inside aquarium. Kids menu. Usual food orders 10:30–16:15, until 15:45 Dec–Feb"
  }
 ]

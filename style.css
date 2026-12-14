@@ -502,3 +502,6 @@ html.offline a[target=_blank]{opacity:.6}
  fieldset .segments span{font-size:14px}
  .quick{display:grid;grid-template-columns:1fr 1fr}
 }
+#pickMap{height:clamp(200px,46dvh,390px);border-radius:12px;background:#eef6f6}
+#pickMap::after{content:'';position:absolute;left:50%;top:50%;width:14px;height:14px;border-radius:50%;background:var(--green);border:3px solid white;box-shadow:0 0 0 2px var(--ink);transform:translate(-50%,-50%);pointer-events:none;z-index:600}
+#coords{text-align:center;font-variant-numeric:tabular-nums}
