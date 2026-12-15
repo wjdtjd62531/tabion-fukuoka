@@ -33,7 +33,13 @@ Object.assign(icons,{
  sos:'<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="4"/><path d="m5.6 5.6 3.6 3.6m5.6 5.6 3.6 3.6m0-12.8-3.6 3.6m-5.6 5.6-3.6 3.6"/>',
  home:'<path d="M3 11 12 3l9 8M5 9.5V21h14V9.5"/>',
  train:'<rect x="5" y="3" width="14" height="14" rx="3"/><path d="M5 11h14M8 21l2-4m6 4-2-4"/>',
- clock:'<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>'
+ clock:'<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',
+ menu:'<path d="M4 7h16M4 12h16M4 17h16"/>',
+ planner:'<rect x="4" y="3" width="16" height="18" rx="3"/><path d="M8 8h8M8 12h8M8 16h5"/>',
+ edit:'<path d="M4 20h4L19 9l-4-4L4 16v4Z"/><path d="m13 7 4 4"/>',
+ trash:'<path d="M4 7h16M10 11v6m4-6v6M6 7l1 13h10l1-13M9 7V4h6v3"/>',
+ logout:'<path d="M15 4h3a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-3M10 16l-4-4 4-4M6 12h10"/>',
+ bag:'<path d="M5 8h14l-1 13H6L5 8Z"/><path d="M9 8V6a3 3 0 0 1 6 0v2"/>'
 });
 const $=s=>document.querySelector(s), langs=['ja','ko','en','zh'];
 const today=new Intl.DateTimeFormat('sv-SE',{timeZone:'Asia/Tokyo'}).format(new Date());
@@ -509,12 +515,19 @@ function photoCredit(id){
  const source=commons[id]
  return photos[id]?'写真提供：福岡市'+(id==='abura'?' · 撮影者：Fumio Hashimoto':id==='umi'?' · lehualehua':''):source[1]+' · CC BY-SA '+source[2]
 }
+function photoSource(id){
+ const city=photos[id], source=commons[id]
+ const url=city?'https://showcase.city.fukuoka.lg.jp/photo/img'+city+'.html':'https://commons.wikimedia.org/wiki/File:'+encodeURIComponent(source[0])
+ const link=(href,text)=>`<a href="${href}" target="_blank" rel="noopener">${text}</a>`
+ if(city)return link(url,photoCredit(id))
+ return `${link(url,source[1])} · ${link('https://creativecommons.org/licenses/by-sa/'+source[2]+'/','CC BY-SA '+source[2])}`
+}
 function picture(p,full=false){
  const id=p.id, city=photos[id], source=commons[id];
  if(!city&&!source)return '';
  const label=photoCredit(id);
- const url=city?'https://showcase.city.fukuoka.lg.jp/photo/img'+city+'.html':'https://commons.wikimedia.org/wiki/File:'+encodeURIComponent(source[0]);
- const credit=full?`<a href="${url}" target="_blank" rel="noopener">${label}</a>`+(city?'':` · <a target="_blank" rel="noopener" href="https://creativecommons.org/licenses/by-sa/${source[2]}/">License</a> · resized / cropped`):label;
+
+ const credit=full?photoSource(id):label;
  return `<span class="photo"><img src="place-${id}.webp" alt=""${full?'':' loading="lazy" decoding="async"'}><span>${credit}</span></span>`;
 }
 const onSite='現地確認|현장 확인|Checked on site';
@@ -859,11 +872,11 @@ function render(){
  document.body.classList.toggle('entry',!entered)
  $('header').innerHTML=`<div class="bar"><button class="logo" data-tab="3" ${entered?'':'disabled'}><img src="logo.png" alt="TABION"></button>
  ${entered?`<nav>${[3,0,1,2].map(i=>`<button data-tab="${i}" aria-pressed="${view===i}">${icon(['calendar','map','heart','home'][i])}${tr(['日程|일정|Trip','地図・施設|지도·시설|Map','保存|저장|Saved','ホーム|홈|Home'][i])}</button>`).join('')}</nav>`:''}
- <button id="net" class="net" hidden></button><label class="language">${icon('globe')}<select aria-label="Language" id="lang">${['日本語','한국어','English','简体中文'].map((l,i)=>`<option value="${i}" ${lang===i?'selected':''}>${l}</option>`).join('')}</select></label></div>${entered?guestBar():''}`;
+ <button id="net" class="net" hidden></button><label class="language">${icon('globe')}<select aria-label="Language" id="lang">${['日本語','한국어','English','简体中文'].map((l,i)=>`<option value="${i}" ${lang===i?'selected':''}>${l}</option>`).join('')}</select></label>${entered?`<button class="menubtn" data-menu aria-haspopup="dialog" aria-label="${tr('メニュー|전체 메뉴|Menu|菜单')}">${icon('menu')}</button>`:''}</div>${entered?guestBar():''}`;
  if(!entered){$('main').innerHTML=welcome();$('footer').innerHTML='<span id="network"></span>';network();return}
  const modes=`<div class="modes segments" role="group" aria-label="${tr('表示|보기|View')}">${[['plan','route','旅の計画|여행 계획|Plan'],['today','check','旅の当日|여행 당일|Trip day']].map(([k,ic,t])=>`<button data-mode="${k}" aria-pressed="${mode===k}">${icon(ic)}${tr(t)}</button>`).join('')}</div>`;
  const head=view===0?modes+dayBar():''
- $('main').innerHTML=view===3?homeScreen():view===0&&mode==='today'?`${head}<section class="box today" id="result">${todayView()}</section>`:view===0?`${head}
+ $('main').innerHTML=view===5?plannerView():view===3?homeScreen():view===0&&mode==='today'?`${head}<section class="box today" id="result">${todayView()}</section>`:view===0?`${head}
  <div class="layout">${settings()}<section class="box" id="result">${results()}</section></div>`:
  view===1?explore():collection()
  mountFeature()
@@ -873,7 +886,7 @@ function render(){
   rail.scrollLeft=selectedDay.offsetLeft-(rail.clientWidth-selectedDay.clientWidth)/2
  }
  if(view===1||view===0&&innerWidth>760)drawMap();
- $('footer').innerHTML=`<span>${storage?tr('日程とメモはこのブラウザにのみ保存されます。|일정과 메모는 이 브라우저에만 저장돼요|Trips and notes are saved only in this browser.'):tr('保存不可|저장 불가|Storage unavailable')} · ${tr('写真は撮影当時のものです|사진은 촬영 당시 모습입니다|Photos may show earlier conditions')}</span><span id="network"></span>`;
+ $('footer').innerHTML=`<span>${storage?tr('日程とメモはこのブラウザにのみ保存されます。|일정과 메모는 이 브라우저에만 저장돼요|Trips and notes are saved only in this browser.'):tr('保存不可|저장 불가|Storage unavailable')}</span><span id="network"></span>`;
  network();
 }
 const dialog=$('dialog');

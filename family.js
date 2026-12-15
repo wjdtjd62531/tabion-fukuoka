@@ -268,12 +268,13 @@ function homeScreen(){
  <div class="handy"><button data-local>${icon('calendar')}${tr('地域イベント|지역 행사|Local events')}</button><button data-guide>${icon('info')}${tr('使い方|사용법 다시 보기|Replay guide')}</button></div>
  </section></div></section>`
 }
-let entered=readLocal('entered')==='1',nickname=readLocal('guest.name').slice(0,12)
+// Per tab session: closing the window (incl. Instagram/KakaoTalk in-app browsers) shows the welcome again.
+let entered=(()=>{try{return sessionStorage.getItem('tabion.entered')==='1'}catch{return false}})(),nickname=readLocal('guest.name').slice(0,12)
 const missions={save:'場所を保存|장소 저장하기|Save a place',note:'旅メモを保存|여행 메모 기록하기|Write a travel note',visit:'訪問完了|방문 완료하기|Mark a visit'}
 const earned=new Set(Object.keys(missions).filter(k=>readLocal('reward.'+k)==='1'))
 function guestName(){return escapeText(nickname||tr('ゲスト|게스트|Guest'))}
 function welcome(){
- return `<div class="welcome"><div class="arrival">${mascot()}<small>${photoCredit('ohori')}</small></div>
+ return `<div class="welcome"><div class="arrivalPhoto"><div class="arrival">${mascot()}</div>${photoCredits('ohori')}</div>
  <section><img src="logo.png" alt="TABION"><h1>${tr('子どもと楽しむ福岡|아이와 함께 후쿠오카|Fukuoka with kids')}</h1>
  <p>${tr('行きたい場所を選んで、お昼寝に合わせて一日を計画しましょう。|아이와 가고 싶은 곳을 고르고 낮잠 시간에 맞춰 하루를 계획해 보세요.|Choose places to explore and plan the day around your child’s naps.')}</p>
  <label for="guestName">${tr('ニックネーム（任意）|닉네임 (선택)|Nickname (optional)')}</label>
@@ -300,7 +301,7 @@ function wallet(){
 }
 function beginGuest(){
  nickname=$('#guestName').value.trim()
- entered=true;writeLocal('guest.name',nickname);writeLocal('entered','1');persist()
+ entered=true;writeLocal('guest.name',nickname);try{sessionStorage.setItem('tabion.entered','1')}catch{};persist()
  view=3;render()
  if(incoming)sharedView()
 }
@@ -328,7 +329,7 @@ const tutorials={
 }
 let lesson=-1,tourKey='home',tourSteps=lessons,tourScroll
 
-function pageKey(){return view===3?'home':view===0?mode:view===1?'map':'saved'}
+function pageKey(){return view===5?'planner':view===3?'home':view===0?mode:view===1?'map':'saved'}
 function startPageGuide(){
  const key=pageKey()
  if(dialog.open||!entered)return
@@ -437,19 +438,26 @@ const specials=[
  ['harbor','家族で巡る<br>福岡の四季|우리 가족의<br>후쿠오카 여행|What’s on<br>in Fukuoka','旅の日のイベント|여행일 행사 보기|See events for your date','data-local']
 ]
 let feature=0,featureTimer,featurePaused=matchMedia('(prefers-reduced-motion: reduce)').matches
+function photoCredits(id){
+ const title=tr('写真出典|사진 출처|Photo credits|图片来源')
+ return photos[id]?`<div class="photoCredits">${title} · ${photoSource(id)}</div>`:
+  `<details class="photoCredits"><summary>${title}</summary>${photoSource(id)}</details>`
+}
+function bannerCredit(){return photoCredits(['marine','ohori','noko','bayside'][feature])}
 function cover(){
  const [art,title,cta,action]=specials[feature]
- return `<button class="cover ${art}" ${action}><small>${photoCredit(["marine","ohori","noko","bayside"][feature])}</small><strong>${tr(title)}</strong><span>${tr(cta)} ${icon('chevron')}</span></button>`
+ return `<button class="cover ${art}" ${action}><strong>${tr(title)}</strong><span>${tr(cta)} ${icon('chevron')}</span></button>`
 }
 function billboard(){
- return `<section class="billboard" aria-label="${tr('旅の特集|여행 특집|Featured places')}"><div id="feature">${cover()}</div>
+ return `<div class="bannerPhoto"><section class="billboard" aria-label="${tr('旅の特集|여행 특집|Featured places')}"><div id="feature">${cover()}</div>
  <div class="slidebuttons"><button data-slide="-1" aria-label="${tr('前へ|이전|Previous')}">‹</button><b>${feature+1} / ${specials.length}</b>
  <button data-slide="1" aria-label="${tr('次へ|다음|Next')}">›</button>
- <button data-pause-slide aria-label="${tr(featurePaused?'再生|자동 넘김 시작|Play':'停止|일시 정지|Pause')}">${featurePaused?'▶':'Ⅱ'}</button></div></section>`
+ <button data-pause-slide aria-label="${tr(featurePaused?'再生|자동 넘김 시작|Play':'停止|일시 정지|Pause')}">${featurePaused?'▶':'Ⅱ'}</button></div></section>${bannerCredit()}</div>`
 }
 function rotateFeature(step){
  feature=(feature+step+specials.length)%specials.length
  $('#feature').innerHTML=cover()
+ $('.bannerPhoto .photoCredits').outerHTML=bannerCredit()
  $('.slidebuttons b').textContent=(feature+1)+' / '+specials.length
 }
 function mountFeature(){
@@ -469,7 +477,7 @@ function mountFeature(){
  },{passive:false})
  el.addEventListener('touchcancel',()=>{start=null})
  featureTimer=setInterval(()=>{
-  if(!start&&!featurePaused&&!dialog.open&&!document.hidden&&!el.querySelector('.cover:focus-visible')&&el.getBoundingClientRect().bottom>100)rotateFeature(1)
+  if(!start&&!featurePaused&&!dialog.open&&!document.hidden&&!el.parentElement.querySelector('.cover:focus-visible,.photoCredits[open],.photoCredits:focus-within')&&el.getBoundingClientRect().bottom>100)rotateFeature(1)
  },6500)
 }
 const destinations=[

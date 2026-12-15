@@ -288,6 +288,25 @@ with sync_playwright() as pw:
         print(scenario,'OK')
         p.close()
 
+    # Right drawer opens every section; the planner keeps per-date plans and a packing list across reloads.
+    p=page(390)
+    click=lambda s:p.locator(s).first.click()
+    click('[data-menu]');assert p.locator('#menu[open] .drawerPlanner').is_visible()
+    click('#menu [data-planner]');assert p.evaluate('view')==5 and not p.locator('#menu[open]').count()
+    p.fill('#plTime','10:00');p.fill('#plTitle','B');click('[data-pl-add]')
+    p.fill('#plTime','08:30');p.fill('#plTitle','A');p.keyboard.press('Enter')
+    assert p.locator('.plBody b').all_inner_texts()==['A','B']
+    click('[data-pl-done]');click('[data-pl-del] >> nth=1');click('[data-pl-restore]')
+    if p.locator('[data-pl-import]').count():click('[data-pl-import]')
+    click('[data-pl-tab="pack"]');p.fill('#plItem','선크림');p.keyboard.press('Enter');p.locator('[data-pl-check]').first.check()
+    p.reload();click('[data-menu]');click('#menu [data-planner]')
+    assert p.locator('.plList li').count()>=2 and p.locator('.plList li.done').count()==1
+    click('[data-pl-tab="pack"]');assert '선크림' in p.inner_text('.plChecks') and p.locator('.plChecks li.done').count()==1
+    click('[data-menu]');click('#menu [data-tab="1"]');assert p.evaluate('view')==1
+    click('[data-menu]');click('#menu [data-logout]');assert p.locator('[data-enter]').is_visible()
+    assert not errors,errors
+    print('menu drawer, planner and packing list OK')
+    p.close()
     import subprocess
     fixture=subprocess.check_output(['node','tests/evidence.mjs','--fixture'])
     p=b.new_page(viewport=dict(width=360,height=800),service_workers='block')
@@ -305,7 +324,7 @@ with sync_playwright() as pw:
     click('[data-page="1"]')
     assert ev("pageNo===1")
     click('.marker')
-    assert p.locator('dialog').is_visible()
+    assert p.locator('dialog:not(#menu)').is_visible()
     click('[data-close]')
     ev("directory('medical')")
     assert p.locator('.list .open').count()==7

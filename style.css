@@ -1045,7 +1045,13 @@ html .poster .posterview small{display:block;margin-top:6px;line-height:1.5}
 html .billboard .cover strong{font-size:clamp(29px,3.25vw,46px);line-height:1.38;letter-spacing:.025em;word-spacing:.04em;font-weight:780;text-wrap:balance;padding:0}
 .billboard .cover span{line-height:1.55;letter-spacing:.02em;gap:7px}
 .cover span{font-weight:600}
-.cover small,.arrival>small{position:absolute;bottom:14px;left:6.5%;font:500 11px/1.3 system-ui;color:white;text-shadow:0 1px 3px #000;background:#08243e9e;border-radius:5px;padding:3px 6px;max-width:45%}
+.arrivalPhoto,.bannerPhoto{display:flex;flex-direction:column;min-width:0}
+.arrivalPhoto .arrival,.bannerPhoto .billboard{flex:1 0 auto}
+.arrivalPhoto .arrival{min-height:0;overflow:hidden}
+.photoCredits,.photoCredits summary{font-size:13px;line-height:1.5;text-align:center;color:#415c7d;letter-spacing:0}
+.photoCredits summary{display:list-item;list-style:revert;min-height:32px;padding:6px;cursor:pointer}
+div.photoCredits{padding:6px}
+.photoCredits a{text-decoration:underline}
 .arrival{position:relative}
 .spotlinks button{background:var(--sheet);min-height:122px}
 .spotlinks button:before{display:none}
@@ -1079,14 +1085,14 @@ html .billboard .cover strong{font-size:clamp(29px,3.25vw,46px);line-height:1.38
  html .billboard .cover strong{font-size:clamp(22px,6.1vw,36px);line-height:1.35}
  .cover{gap:12px;padding:0 5.5% 32px}
  .billboard{min-height:190px;width:100%;min-width:0}
- .cover small{bottom:10px;left:5.5%}
+
  .portal button{overflow-wrap:anywhere;line-height:1.3}
  .guestbar .guestactions{flex-shrink:0;gap:5px}
  .guestbar button{padding:4px 9px}
 }
 @media(max-width:420px){
  .tripbuttons svg,.tripwidget>button[data-days] svg:last-child{display:none}
- .cover small{font-size:10px;left:4%}
+
  .tripwidget>button[data-days] b{font-size:13px}
  html:lang(en) .portal{display:grid;grid-template-columns:repeat(3,1fr)}
  html:lang(en) .portal button{flex-direction:row}
@@ -1120,4 +1126,113 @@ button:focus-visible{box-shadow:0 0 0 2px white}
 @media(max-width:355px){
  .themes button{font-size:13px}
  .guest .guestbar .guestactions button{font-size:12px}
+}
+/* Menu drawer (right) and personal planner */
+.menubtn{width:44px;height:44px;min-height:44px;padding:0;border:1px solid #bfcdd5;border-radius:12px;color:var(--navy);flex:none}
+.menubtn svg{width:24px;height:24px}
+dialog.drawer{position:fixed;inset:0 0 0 auto;margin:0;width:min(360px,88vw);height:100dvh;max-height:none;max-width:none;padding:0;border:0;border-radius:22px 0 0 22px;overflow-y:auto;overscroll-behavior:contain}
+dialog.drawer[open]{animation:drawerIn .22s ease-out}
+@keyframes drawerIn{from{transform:translateX(100%)}to{transform:none}}
+@media(prefers-reduced-motion:reduce){dialog.drawer[open]{animation:none}}
+.drawerIn{padding:16px 18px calc(22px + env(safe-area-inset-bottom));min-height:100%;box-sizing:border-box;display:flex;flex-direction:column}
+.drawerIn h2{font-size:21px;margin:0}
+.drawerIn .top button{width:44px;height:44px;padding:0}
+.drawerIn h3{font-size:13px;color:#5b6f80;margin:20px 4px 6px;letter-spacing:.02em}
+.drawerUser{display:flex;align-items:center;gap:10px;background:var(--wash);border-radius:16px;padding:10px 12px;margin-top:12px}
+.drawerUser .tabi{width:46px;height:42px;flex:none}
+.drawerUser div{display:flex;flex-direction:column;min-width:0;flex:1}
+.drawerUser b{overflow-wrap:anywhere}
+.drawerUser small{margin:0;font-size:12px;line-height:1.4}
+.drawerUser button{background:#fff3cb;color:#734605;border-radius:20px;white-space:nowrap;min-height:36px;padding:4px 12px}
+.drawerPlanner{width:100%;justify-content:flex-start;text-align:left;gap:12px;margin-top:12px;padding:14px;border-radius:16px;background:var(--navy);color:white}
+.drawerPlanner>svg:first-child{width:30px;height:30px;flex:none}
+.drawerPlanner span{display:flex;flex-direction:column;flex:1;min-width:0}
+.drawerPlanner b{font-size:17px}
+.drawerPlanner small{margin:2px 0 0;color:#d5e3f0;font-size:13px;line-height:1.4;font-weight:500}
+.drawerList{display:flex;flex-direction:column;border:1px solid var(--line);border-radius:14px;overflow:hidden}
+.drawerList button{justify-content:flex-start;gap:12px;min-height:50px;padding:6px 14px;font-weight:600;text-align:left;border-radius:0}
+.drawerList button+button{border-top:1px solid #edf2f7}
+.drawerList button:hover,.drawerList button:focus-visible{background:#f2f7fd}
+.drawerList svg{width:21px;height:21px;color:var(--action);flex:none}
+.drawerOut{margin-top:auto;padding-top:22px;justify-content:flex-start;gap:10px;color:#5b6f80;font-weight:600}
+.drawerOut svg{width:20px;height:20px}
+.planner{max-width:760px;margin:0 auto 40px}
+.plHead{display:flex;align-items:flex-end;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:14px}
+.plHead small{margin:0;font-size:14px;font-weight:600}
+.plHead h2{margin:2px 0 0;font-size:26px}
+.plTabs button{gap:6px;padding:6px 16px;min-height:44px}
+.plTabs svg{width:19px;height:19px}
+.plDates{display:flex;gap:8px;overflow-x:auto;padding:2px 2px 8px;scrollbar-width:thin}
+.plDates>button,.plPick{flex:none;border:1px solid var(--line);background:white;border-radius:22px;min-height:44px;padding:6px 14px;font-weight:650;gap:6px;white-space:nowrap}
+.plDates>button[aria-pressed=true]{background:var(--navy);border-color:var(--navy);color:white}
+.plDates b{display:grid;place-items:center;min-width:22px;height:22px;border-radius:11px;background:#e3eefb;color:var(--action);font-size:12px}
+.plDates [aria-pressed=true] b{background:#fff3;color:white}
+.plPick{position:relative;color:var(--action);cursor:pointer}
+.plPick svg{width:18px;height:18px}
+.plPick input{position:absolute;inset:0;opacity:0;width:100%;height:100%;cursor:pointer}
+.plPick:focus-within{box-shadow:0 0 0 3px orange}
+.plSummary{display:flex;flex-direction:column;gap:10px;background:white;border:1px solid var(--line);border-radius:16px;padding:14px 16px;margin:8px 0 14px}
+.plSummary>div:first-child{display:flex;justify-content:space-between;align-items:baseline;gap:10px;flex-wrap:wrap}
+.plSummary strong{font-size:18px}
+.plSummary span{color:#45596b;font-size:14px;font-weight:600}
+.plBar{height:8px;border-radius:4px;background:#e8eef5;overflow:hidden}
+.plBar i{display:block;height:100%;background:#2f9a83;border-radius:4px;transition:width .2s}
+.plForm{background:white;border:1px solid var(--line);border-radius:16px;padding:16px}
+.plForm.editing{border-color:var(--action);box-shadow:0 0 0 2px #135bb422}
+.plForm h3{margin:0 0 12px;font-size:17px}
+.planner .field{flex-direction:column;align-items:stretch;gap:5px;font-size:14px;margin-bottom:10px}
+.planner .field input,.planner .field select,.planner .field textarea,.plAddRow input{width:100%;box-sizing:border-box;min-height:46px;border:1px solid #bfcdd5;border-radius:10px;padding:9px 11px;font:inherit;font-size:16px;font-weight:400;background:white;color:var(--ink)}
+.planner .field textarea{min-height:64px;resize:vertical}
+.plRow{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.plActions{display:flex;gap:8px}
+.plActions .primary{margin:0;flex:1}
+.plActions [data-pl-cancel]{border:1px solid var(--line);border-radius:11px;min-height:49px;padding:6px 18px}
+.plError{margin:0;color:#b3261e;font-size:14px}
+.plError:empty{display:none}
+.plError:not(:empty){margin-bottom:10px}
+.plImport{width:100%;justify-content:flex-start;text-align:left;gap:12px;margin-top:12px;padding:12px 14px;border-radius:16px;background:#e9f6f1;color:#155f4f}
+.plImport>svg:first-child{width:26px;height:26px;flex:none}
+.plImport span{display:flex;flex-direction:column;flex:1;min-width:0}
+.plImport small{margin:0;font-size:13px;line-height:1.4;color:#3d6f63;font-weight:500}
+.plList{list-style:none;margin:16px 0 0;padding:0;display:flex;flex-direction:column;gap:10px}
+.plList li{display:flex;align-items:flex-start;gap:10px;background:white;border:1px solid var(--line);border-radius:16px;padding:12px}
+.plCheck{width:44px;height:44px;min-height:44px;padding:0;border:2px solid #b7c8d0;border-radius:50%;color:transparent;flex:none}
+.plCheck svg{width:22px;height:22px}
+.plCheck[aria-pressed=true]{background:#2f9a83;border-color:#2f9a83;color:white}
+.plBody{flex:1;min-width:0;padding-top:2px}
+.plBody b{display:block;font-size:16px;overflow-wrap:anywhere}
+.plBody p{margin:4px 0 0;font-size:14px;line-height:1.5;white-space:pre-line}
+.plMeta{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:3px}
+.plClock{font-weight:800;color:var(--navy);font-variant-numeric:tabular-nums}
+.plCat{display:inline-flex;align-items:center;gap:4px;font-size:12px;font-weight:650;border-radius:7px;padding:2px 7px;background:var(--wash);color:var(--navy)}
+.plCat svg{width:14px;height:14px}
+.cat-meal{background:#fff1e1;color:#8a4a06}.cat-move{background:#eef0ff;color:#3b3f9a}.cat-care{background:#fdeef3;color:#8f2d55}.cat-stay{background:#e9f6f1;color:#155f4f}.cat-etc{background:#f1f3f5;color:#4a5866}
+.plList li.done .plBody b{text-decoration:line-through;color:#7b8a97}
+.plList li.done{background:#fafcfd}
+.plTools{display:flex;flex:none}
+.plTools button{width:42px;height:42px;padding:0;color:#5b6f80;border-radius:10px}
+.plTools button:hover{background:#f2f7fd}
+.plTools svg{width:20px;height:20px}
+.plEmpty{text-align:center;padding:26px 10px;color:#45596b}
+.plEmpty .tabi{width:92px;height:80px}
+.plEmpty p{margin:8px auto 0;max-width:320px}
+.plAddRow{display:flex;gap:8px}
+.plAddRow .primary{margin:0;width:auto;flex:none;padding:6px 16px}
+.plChecks{list-style:none;margin:14px 0 0;padding:0;background:white;border:1px solid var(--line);border-radius:16px;overflow:hidden}
+.plChecks li{display:flex;align-items:center;gap:6px;padding:4px 6px 4px 14px}
+.plChecks li+li{border-top:1px solid #edf2f7}
+.plChecks label{flex:1;min-height:48px;gap:12px;font-weight:600;cursor:pointer;min-width:0}
+.plChecks label span{overflow-wrap:anywhere}
+.plChecks input{width:22px;height:22px}
+.plChecks li.done span{text-decoration:line-through;color:#7b8a97}
+.plChecks button{width:42px;height:42px;padding:0;color:#7b8a97}
+.plChecks button svg{width:18px;height:18px}
+.plReset{margin:12px auto 0;color:var(--action);gap:6px}
+.plReset svg{width:18px;height:18px}
+@media(max-width:760px){
+ .menubtn{width:40px;height:40px;min-height:40px}
+ .plHead h2{font-size:22px}
+ .plHead .plTabs{width:100%}
+ .plList li{padding:10px}
+ .plTools button{width:38px}
 }
