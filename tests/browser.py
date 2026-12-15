@@ -15,8 +15,7 @@ with sync_playwright() as pw:
     b=pw.chromium.launch(executable_path=os.getenv('CHROME'))
     errors=[]
     def enter(p):
-        p.evaluate("()=>{writeLocal('guide.v2','1');writeLocal(newsKey,'2099-12-31');for(const k of ['map','saved','today','plan'])writeLocal('walkthrough.'+k,'1')}")
-        p.click('[data-enter]')
+        if p.locator('[data-enter]').is_visible():p.click('[data-enter]')
         if not p.locator('dialog[open]').count():p.click('nav [data-tab="0"]')
 
     def page(width,pc=False,first_visit=False):
@@ -44,25 +43,59 @@ with sync_playwright() as pw:
             count+=1
             assert count<7
         assert count>0
-    click('[data-enter]');guide()
-    if p.locator('[data-news="1"]').is_visible():
-        click('[data-news="1"]');click('[data-snooze="7"]')
-    click('[data-portal=hotel]');click('.venueCard [data-keep]');click('.venueCard [data-place]');click('[data-base]');guide()
+    click('[data-enter]');click('[data-guide]');guide()
+    click('[data-portal=hotel]');click('.venueCard [data-keep]');click('.venueCard [data-place]');click('[data-base]');click('[data-guide]');guide()
     assert ev('plan.base')=='okura'
     click('[data-add-date]');date=p.input_value('#tripDate');click('[data-open-date]')
     assert ev('plan.date')==date
-    click('[data-mode=today]');guide();click('[data-location]');click('.where [data-located]')
+    click('[data-mode=today]');click('[data-guide]');guide();click('[data-location]');click('.where [data-located]')
     assert ev('dayProgress().here')
-    click('nav [data-tab="1"]');guide()
-    click('nav [data-tab="2"]');guide()
+    click('nav [data-tab="1"]');click('[data-guide]');guide()
+    click('nav [data-tab="2"]');click('[data-guide]');guide()
     click('.venueCard [data-place]');click('dialog [data-keep]');click('[data-close]')
     assert not ev('bookmarks.size')
     click('nav [data-tab="3"]');click('[data-portal=food]');click('.venueCard [data-dish]');click('[data-meal]')
     assert ev('plan.mealId')=='hakata-soupstocktokyo'
     p.reload()
-    assert p.locator('[data-enter]').is_visible() and p.locator('[data-enter]+button').is_disabled()
+    assert p.locator('.continueDay').is_visible() and ev('plan.date')==date and ev('plan.mealId')=='hakata-soupstocktokyo'
     p.close()
     assert not errors
+    p=page(360,first_visit=True)
+    ev=p.evaluate
+    p.select_option('#lang','3')
+    click('[data-enter]')
+    assert ev('lang===3') and '福冈' in p.title()
+    click('[data-theme=art]');click('[data-preview]')
+    assert p.locator('.themePreview').is_visible()
+    click('[data-use-theme]')
+    assert ev("plan.interest==='art'&&recommend().stops.some(likes)")
+    click('[data-days]');click('[data-copyday]')
+    original=ev('plan.date')
+    p.fill('#copyDate',original);click('[data-duplicate]')
+    assert p.locator('#copyDate:invalid').count()
+    for i in range(1,8):
+        p.fill('#copyDate',ev(f'addDays(plan.date,{i})'))
+        click('[data-duplicate]')
+        if not p.locator('#copyDate').is_visible():break
+    assert ev('plan.date')!=original
+    click('.sequence [data-place]');click('[data-tips]')
+    p.fill('#memo','10:00 <b>集合</b>');click('[data-note]');click('[data-close]')
+    click('[data-mode=today]');click('.todayList [data-done]')
+    p.reload()
+    assert ev('lang===3&&dayProgress().done.length===1')
+    click('nav [data-tab="2"]')
+    assert '<b>集合</b>' in p.inner_text('.tripNote')
+    click('.tripNote');click('dialog [data-place]');click('[data-desk="11"]')
+    assert '何歳' in p.inner_text('.deskcard p')
+    click('[data-desk-return]');click('[data-close]')
+    click('nav [data-tab="3"]');click('[data-portal=food]')
+    click('[data-dish]');click('[data-desk="8"]')
+    assert '離乳食' in p.inner_text('.deskcard p')
+    click('[data-desk-return]')
+    assert p.locator('dialog [data-meal]').is_visible()
+    p.close()
+    assert not errors,errors
+    print("Chinese, theme preview, reuse by date, notes, staff cards and return navigation OK")
     p=page(375)
     ev=p.evaluate
     click=lambda s:p.locator(s).first.click()
@@ -131,7 +164,7 @@ with sync_playwright() as pw:
     click('article .open')
     assert '국내선' in p.inner_text('dialog')
     click('[data-close]')
-    for i,l in enumerate(['ja','ko','en']):
+    for i,l in enumerate(['ja','ko','en','zh']):
         p.select_option('#lang',str(i))
         assert ev('document.documentElement.lang')==l
         for t in [0,1,2]:
