@@ -20,7 +20,9 @@ with sync_playwright() as pw:
 
     def page(width,pc=False,first_visit=False):
         p=b.new_page(viewport=dict(width=width,height=845))
-        p.set_default_timeout(4200)
+        p.set_default_timeout(8500)
+        # Real calendar coverage is in recommendation.mjs. Keep the UI fixtures reproducible.
+        p.clock.set_fixed_time('2026-12-16T01:00:00Z')
         p.on('pageerror',lambda e:errors.append(str(e)))
         p.on('response',lambda r:errors.append(r.url) if r.status>=400 else None)
         p.goto(url+('pc.html' if pc else '')+'?lang=ko')
@@ -239,7 +241,12 @@ with sync_playwright() as pw:
         if i==6:p.select_option('[name=area]','4')
         check()
         click('form .primary')
-        if i==6:click('[data-weather="1"]')
+        if i==6:
+            click('[data-weather="1"]')
+            # The only indoor stop opens at 10 in winter. Require a valid, user-approved change.
+            assert ev("plan.start==='09:30'&&!recommend().stops.length")
+            click('[data-laterstart="10:00"]')
+            assert ev("plan.start==='10:00'&&plan.area===4&&recommend().key==='marine'")
         if i==8:
             p.wait_for_function("cache==='ready'")
             p.context.set_offline(True)

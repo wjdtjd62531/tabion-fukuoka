@@ -85,6 +85,7 @@ function plDayView(){
   <label class="field">${tr('メモ（任意）|메모 (선택)|Note (optional)|备注（可选）')}<textarea id="plMemo" maxlength="200" rows="2" placeholder="${tr('予約番号、集合場所など|예약 번호, 만날 장소 등|Booking number, meeting point…|预订号、集合地点等')}">${escapeText(edit?.memo||'')}</textarea></label>
   <p class="plError" id="plError" role="alert"></p>
   <div class="plActions">${edit?`<button type="button" data-pl-cancel>${tr('キャンセル|취소|Cancel|取消')}</button>`:''}<button type="button" class="primary" data-pl-add>${edit?icon('check')+tr('保存|저장|Save|保存'):icon('plus')+tr('追加|추가|Add|添加')}</button></div></div>
+ ${visitAlerts(fresh)}
  ${fresh.length?`<button class="plImport" data-pl-import>${icon('route')}<span><b>${tr('旅のプランから取り込む|여행 일정에서 불러오기|Add from my trip|从行程导入')}</b><small>${fresh.map(r=>name(r.p)).slice(0,3).join(' · ')}${fresh.length>3?' +'+(fresh.length-3):''}</small></span>${icon('chevron')}</button>`:''}
  ${list.length?`<ol class="plList">${list.map(i=>`<li class="${i.done?'done':''}">
   <button class="plCheck" data-pl-done="${i.id}" aria-pressed="${i.done}" aria-label="${tr('完了|완료|Done|完成')} · ${escapeText(i.title)}">${icon('check')}</button>
@@ -201,7 +202,8 @@ function menuView(){
  <h3>${tr('サポート|도움|Help|帮助')}</h3><div class="drawerList">
  ${item('data-task="note"','edit','旅のメモ|내 여행 메모|Travel notes|旅行笔记')}${item('data-desk','care','お願いカード|직원 요청 카드|Ask staff|求助卡')}
  ${item('data-directory="medical"','sos','医療案内|진료 안내|Medical help|医疗信息')}${item('data-guide','info','この画面の使い方|이 화면 사용법|How to use this screen|本页使用方法')}</div>
- <button class="drawerOut" data-logout>${icon('logout')}${tr('ログアウト|로그아웃|Log out|退出')}</button></div>`
+ <div class="drawerList">${item('data-tools','info','利用案内・データ管理|이용 안내 및 데이터 관리|Help & local data|使用说明与数据管理')}<button data-layout>${icon('map')}${tr(pcPage?'モバイル版|모바일 화면|Mobile view|手机版':'PC版|PC 화면|Desktop view|电脑版')}</button></div>
+ <button class="drawerOut" data-logout>${icon('logout')}${tr('開始画面へ（データ保持）|시작 화면으로 · 저장 유지|Start screen · keep data|返回首页并保留数据')}</button></div>`
 }
 function openMenu(){menu.innerHTML=menuView();menu.showModal();menu.querySelector('.drawerPlanner').focus()}
 menu.addEventListener('click',e=>{

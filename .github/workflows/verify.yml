@@ -1,0 +1,47 @@
+name: TABION
+on:
+  pull_request:
+  push:
+    branches: [main]
+  workflow_dispatch:
+  schedule:
+    - cron: '0 0 1 * *'
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: |
+          for file in *.js research/*.mjs tests/*.mjs; do node --check "$file"; done
+          node tests/build-consistency.mjs
+          node tests/evidence.mjs
+          node tests/recommendation.mjs
+          node research/report.mjs > /tmp/coverage
+          diff -u research/COVERAGE.md /tmp/coverage
+          node research/impact.mjs > /tmp/impact
+          diff -u research/FIELD-RESULTS.md /tmp/impact
+          node research/audit.mjs >> "$GITHUB_STEP_SUMMARY"
+          git diff --check
+          if [ "${{ github.event_name }}" = pull_request ]; then git diff --check "${{ github.event.pull_request.base.sha }}" HEAD; fi
+      - run: |
+          pip install playwright==1.55.0
+          python -m playwright install --with-deps chromium webkit firefox
+          npm install --prefix /tmp/tabion axe-core@4.10.3 --ignore-scripts
+      - run: python tests/browser.py
+      - run: python tests/update.py
+      - run: BASE_COMMIT=69ddcd2600597272767ac2c27a36ebaee634eab8 python tests/update.py
+      - run: AXE=/tmp/tabion/node_modules/axe-core/axe.min.js python tests/pilot.py
+      - run: ENGINE=webkit python tests/pilot.py
+      - run: ENGINE=firefox python tests/pilot.py

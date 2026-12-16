@@ -1,0 +1,146 @@
+// Plain local calendar dates, with minutes measured from midnight in Fukuoka.
+const calendarData=evidence.calendar||{policies:{},exceptions:[],holidays:{dates:[]}}
+const jpDays=new Set(calendarData.holidays.dates)
+const dayOf=d=>new Date(d+'T00:00:00Z').getUTCDay()
+const rulesByPlace=new Map()
+for(const rule of calendarData.exceptions){
+ if(!rulesByPlace.has(rule.id))rulesByPlace.set(rule.id,[])
+ rulesByPlace.get(rule.id).push(rule)
+}
+function ruleFor(p,d,scope='visit'){
+ if(scope==='visit'&&p.id==='hakata')return ruleFor(p,d,'amu')||ruleFor(p,d,'main')
+ return rulesByPlace.get(p.id)?.find(r=>(r.scope||'visit')===(scope==='main'?'visit':scope)&&r.from<=d&&d<=r.to)
+}
+function weeklyOff(p,date){
+ if(!p.closed)return false
+ const shift=calendarData.policies[p.id]?.shift
+ if(!shift)return dayOf(date)===p.closed
+ if(dayOf(date)===p.closed&&!jpDays.has(date))return true
+ if(shift==='weekday'&&jpDays.has(date))return false
+ for(let i=1;i<=7;i++){
+  const prev=addDays(date,-i)
+  if(!jpDays.has(prev))break
+  if(dayOf(prev)===p.closed)return true
+  if(shift==='tomorrow')break
+ }
+ return false
+}
+const reasons={
+ closed:'休館|휴관|Closed|休馆',
+ partial:'一部休業・主要売場休業|주요 매장 휴업 · 일부 구역만 운영|Main shops closed, limited access|主要商铺停业，部分开放',
+ early:'営業開始前|개점 전|Not open yet|尚未开放',
+ late:'営業時間外|영업시간 초과|Outside hours|超出营业时间',
+ last:'最終入場後|최종 입장 마감|Past last admission|已过最晚入场时间',
+ unknown:'時間未確認|운영시간 미확인|Hours unknown|时间未确认',
+ stale:'要再確認|재확인 필요|Recheck hours|请再次确认'
+}
+const scheduleCache=new WeakMap()
+function dayInfo(p,date,scope='visit'){
+ let cache=scheduleCache.get(p)
+ if(!cache){cache=new Map();scheduleCache.set(p,cache)}
+ const key=date+scope
+ if(cache.has(key))return cache.get(key)
+ const policy=calendarData.policies[p.id]||{},rule=ruleFor(p,date,scope)
+ const normal=usualWindow(p,date),parse=w=>w.split('-').map(mins)
+ const visit=scope==='visit'
+ const windows=rule?.windows?.map(parse)??(visit?(policy.winter&&[12,1,2].includes(+date.slice(5,7))?[parse(policy.winter)]:normal?[normal]:[]):policy[scope]?[parse(policy[scope])]:[])
+ const holidayGap=['solaria','stage','aeonk','itoaeon','markis','praliva','daimyo','bayside'].includes(p.id)&&['12-31','01-01','01-02'].includes(date.slice(5))
+ const stale=!rule&&(policy.through&&date>policy.through||holidayGap||policy.shift&&date>calendarData.holidays.to||p.extra?.hours?.at&&date>addDays(p.extra.hours.at,180))
+ const blocked=rule?.status==='partial'?'partial':rule?.status==='closed'||(!rule&&closed(p,date))?'closed':''
+ const status=blocked||(stale?'stale':windows.length?'scheduled':'unknown')
+ const info={status,blocked:!!blocked,windows,last:visit?policy.last:0,source:rule||(!visit?policy:p.extra?.hours)||policy}
+ if(cache.size>=128)cache.clear()
+ cache.set(key,info)
+ return info
+}
+function resolveAvailability(p,date,arrival,departure,scope='visit'){
+ const info=dayInfo(p,date,scope)
+ if(info.blocked||!info.windows.length)return info
+ const start=arrival%1440,end=departure-arrival+start
+ for(const [a,b] of info.windows){
+  if(start<a)return {...info,status:'early',blocked:true,next:a}
+  if(start>=b)continue
+  if(info.last&&start>b-info.last)return {...info,status:'last',blocked:true}
+  if(end<=b)return info
+ }
+ return {...info,status:'late',blocked:true}
+}
+function windowOf(p,date){return dayInfo(p,date).windows[0]||null}
+function outside(r){return resolveAvailability(r.p,r.date,r.arrive,r.leave).blocked}
+function hoursLabel(p,date=plan.date){
+ const info=dayInfo(p,date)
+ if(info.blocked)return tr(reasons[info.status])
+ const list=info.windows.map(([a,b])=>clock(a)+'–'+clock(b)+(info.last?' · '+tr('最終入場|최종 입장|Last entry|最晚入场')+' '+clock(b-info.last):''))
+ return [info.status==='scheduled'?tr('利用時間|이용시간|Hours|开放时间'):tr(reasons[info.status]),...list].join(' · ')
+}
+function hoursPanel(p){
+ const info=dayInfo(p,plan.date)
+ const source=info.source
+ const label=f=>f?.source?.startsWith('https:')?`<a target="_blank" rel="noopener" href="${f.source}">${tr('出典|출처|Source|来源')} · ${f.at}</a>`:''
+ return `<div class="dayHours"><strong>${plan.date} · ${hoursLabel(p)}</strong> ${label(source)}
+ ${['food','loan','kuten'].map(k=>{
+  const x=dayInfo(p,plan.date,k)
+  if(!x.windows.length&&!ruleFor(p,plan.date,k))return ''
+  return '<p>'+tr({food:'飲食店|식당|Dining|餐饮',loan:'ベビーカー貸出|유모차 대여|Stroller loan|婴儿车租借',kuten:'くうてん|쿠텐|Kuten|餐厅街'}[k])+' · '+(x.blocked?tr(reasons[x.status]):x.windows.map(w=>w.map(clock).join('–')).join(', '))+' '+label(x.source)+'</p>'
+ }).join('')}
+ ${p.id==='canal'?'<p>'+tr('3歳・20kgの境界、在庫、年末の貸出時間は要確認|만 3세·20kg 경계, 재고 및 연말 대여시간은 현장 확인|Confirm age 3, weight of 20 kg, stock and holiday loan hours|满3岁、20公斤、库存与节日租借时间请现场确认')+'</p>':''}
+ </div>`
+}
+function visitAlerts(rows){
+ return rows.map(r=>{
+  const x=resolveAvailability(r.p,r.date,r.arrive,r.leave)
+  if(x.status==='scheduled')return ''
+  return '<p class="warn">'+name(r.p)+' · '+tr(reasons[x.status])+(x.blocked?' · '+hoursLabel(r.p,r.date):'')+'</p>'
+ }).join('')
+}
+function nextChoices(){
+ const options=[]
+ const check=update=>withPlan({...plan,pick:'',...update},()=>{
+  const trip=recommend()
+  return trip.stops.length&&(!plan.focus||trip.usingFocus)?trip.stops[0]:null
+ })
+ const waitLimit=90
+ for(let delta=15;delta<=waitLimit&&mins(plan.start)+delta<1440;delta+=15){
+  const start=clock(mins(plan.start)+delta),p=check({start})
+  if(p){options.push(`<button data-laterstart="${start}">${start} ${tr('出発|출발|start|出发')} · ${name(p)}</button>`);break}
+ }
+ if(plan.area){
+  const p=check({area:0})
+  if(p)options.push(`<button data-widearea>${tr('全エリア|전체 권역|All areas|全部区域')} · ${name(p)}</button>`)
+ }
+ if(!options.length){
+  for(let i=1;i<=7;i++){
+   const date=addDays(plan.date,i)
+   if(days[date])continue
+   const start=clock(Math.min(mins(plan.start)+30,1439))
+   const p=check({date})||check({date,start})
+   const departure=p&&check({date})?plan.start:start
+   if(p){options.push(`<button data-nextdate="${date}" data-depart="${departure}">${date} ${departure} ${tr('新しい日程|새 일정|New day|新行程')} · ${name(p)}</button>`);break}
+  }
+ }
+ return '<p class="warn">'+[md(plan.date),plan.walkOnly?tr('徒歩のみ|도보만|Walking only|仅步行'):'' ,plan.start,tr(areas[plan.area]),plan.rain?tr('屋内|실내|Indoors|室内'):'',plan.mustN?tr(tags.n):'',plan.mustR?tr(tags.r):'',plan.until,plan.focus&&db[plan.focus]?hoursLabel(db[plan.focus]):'',tr('条件を満たすコースがありません|조건과 운영시간을 충족하는 코스가 없어요|No matching route at this time|当前条件下无可用路线')].filter(Boolean).join(' · ')+'</p>'+options.join(' ')
+}
+function autoVisit(p,date){
+ const x=dayInfo(p,date)
+ if(x.blocked||x.status==='stale'&&['science','umi'].includes(p.id))return false
+ if(['12-31','01-01','01-02'].includes(date.slice(5))&&x.status==='stale')return false
+ // Unknown exhibition or shop hours cannot justify a timed booking.
+ return x.windows.length>0||(!indoor.has(p.id)&&!['stage','noko','abura','rakusui','library','castle','tocho'].includes(p.id))||p.kind==='observation'
+}
+function nearAvailable(p,minutes,scope){
+ const at=(plan.date===today?nowJST():mins(plan.start))+minutes
+ const date=addDays(plan.date,Math.floor(at/1440))
+ if(resolveAvailability(p,date,at,at+10).blocked)return false
+ return scope==='visit'||!resolveAvailability(p,date,at,at+10,scope).blocked
+}
+function breakAvailable(p,leg){
+ const at=(leg.start??(plan.date===today?nowJST():mins(plan.start)))+Math.ceil(leg.min/2)
+ return !resolveAvailability(p,addDays(plan.date,Math.floor(at/1440)),at,at+10).blocked
+}
+function hotelBanner(welcome=false){
+ const h=pendingHotel||lodgings.find(x=>x.id===plan.base)
+ if(!h||welcome&&!requestedHotel)return ''
+ return `<div class="dayHours">${tr('出発地|출발 기준|Starting point|出发地')} · <b>${name(h)}</b>
+ ${pendingHotel?(welcome?tr('変更には確認が必要です|입장 후 변경 여부를 선택하세요|Confirm after entry|进入后确认'):`<button data-usehotel>${tr('変更する|출발지 변경|Change start|修改出发地')}</button> <button data-stayput>${tr('今のまま|기존 일정 유지|Keep mine|保留原行程')}</button>`):''}</div>`
+}
+function reportButton(p){return `<button data-report="${p.id}">${tr('情報の訂正|정보가 달라요|Report a correction|反馈有误信息')}</button>`}

@@ -1,3 +1,5 @@
+> 2026-12-14 당시의 개발 이력입니다. 현재 검증 결과는 [QA.md](QA.md), 실행 및 반영 방법은 [README.md](README.md)를 참조하세요.
+
 # TABION FUKUOKA 개발·검증 보고서
 
 2026-12-14 JST · 운영 기준 b5c75171c776902f2957bac7f9b037277a4a1dd3 · 개발 브랜치 feature/family-evidence-1214

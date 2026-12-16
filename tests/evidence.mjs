@@ -33,6 +33,7 @@ const extra=[hotel,{...hotel,type:'spot',id:'testspot',names:['仮2','가상2','
 extra.push({...field,id:'testspot',key:'closed',value:'weekly:1,2'})
 const complete=run(extra)
 if(process.argv.includes('--fixture')){
+ complete.calendar=JSON.parse(read('research/calendar.json'));
  (await import('node:fs')).writeFileSync(1,'const evidence='+JSON.stringify(complete)+';'+read('research/apply.txt','utf8'))
  process.exit(0)
 }

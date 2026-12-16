@@ -44,7 +44,7 @@ function walkBreak(a,b,leg){
  const mid={point:a.point.map((x,i)=>(x+b.point[i])/2)}
  const radius=Math.min(.3,distance(a,b)/2)
  const p=Object.values(db).filter(q=>q!==a&&q!==b&&q.type!=='medical'&&q.type!=='hotel'&&
-  level(q,'r')===2&&!closed(q)&&!ageBlocked(q)&&!strollerBlocked(q)&&distance(q,mid)<radius)
+  level(q,'r')===2&&breakAvailable(q,leg)&&!closed(q)&&!ageBlocked(q)&&!strollerBlocked(q)&&distance(q,mid)<radius)
   .sort((x,y)=>distance(x,mid)-distance(y,mid))[0]
  return `<details class="more reststop"><summary>${tr('途中で休む|가는 길에 쉬기|Rest along the way')}</summary>
  ${p?`<button data-place="${p.id}">${name(p)} ↗</button>
@@ -223,26 +223,28 @@ const nearbyLabels={
 function readLocal(key){try{return localStorage.getItem('tabion.'+key)||''}catch{return ''}}
 function writeLocal(key,value){try{localStorage.setItem('tabion.'+key,value);return true}catch{return false}}
 function travelTips(id){
- const p=db[id],key='note.'+id
+ const p=byId(id)||privatePoint(id),key='note.'+id
  familyDialog(tr('旅のメモ|내 여행 메모|My travel notes'),`<div class="notebook">
- <label>${icon('pin')}<select id="tipAt">${placeOptions(id)}</select></label>
+ <label>${icon('pin')}<select id="tipAt">${placeOptions(id,true)}</select></label>
   <details open><summary>${tr('旅のメモを書く|여행 메모 쓰기|Write a note')}</summary>
  <textarea maxlength="360" id="memo" aria-label="${tr('メモ|내 여행 메모|Note')}" placeholder="${tr('休めた場所や行き方|쉬기 좋았던 위치나 찾아가는 길|A place to rest or how to get there')}">${escapeText(readLocal(key))}</textarea>
  <small>${tr('このブラウザだけに保存|이 브라우저에만 저장돼요|Stored only in this browser')}</small>
  <button class="primary" data-note="${id}">${tr('保存|저장|Save')}</button><small role="status" id="noteState"></small></details>
-  <button class="wide" data-place="${id}">${name(p)} ${icon('chevron')}</button></div>`)
+  ${p.type==='pin'?'':`<button class="wide" data-place="${id}">${name(p)} ${icon('chevron')}</button>`}</div>`)
 }
-function placeOptions(id){
- return Object.values(db).sort((a,b)=>name(a).localeCompare(name(b),langs[lang])).map(p=>`<option value="${p.id}" ${p.id===id?'selected':''}>${name(p)}</option>`).join('')
+function placeOptions(id,includeBases=false){
+ const places=Object.values(db)
+ if(includeBases)places.push(...lodgings,...(privatePoint(id)?[privatePoint(id)]:[]))
+ return places.sort((a,b)=>name(a).localeCompare(name(b),langs[lang])).map(p=>`<option value="${p.id}" ${p.id===id?'selected':''}>${name(p)}</option>`).join('')
 }
-function homePoint(){return db[homeAt]||db[dayProgress().here]||db[plan.base]||db.hakata}
+function homePoint(){return byId(homeAt)||privatePoint(homeAt)||db[dayProgress().here]||baseOf()||db.hakata}
 function homeResults(){
  const at=homePoint(),food=homeNeed==='food'
- const found=Object.values(db).filter(p=>!closed(p)&&!ageBlocked(p)&&!strollerBlocked(p)&&(food?isFood(p):level(p,homeNeed)===2))
+ const found=Object.values(db).filter(p=>!closed(p)&&!ageBlocked(p)&&!strollerBlocked(p)&&nearAvailable(p,at.id===p.id?0:legInfo(at,p).min,food?'food':homeNeed==='s'?'loan':'visit')&&(food?isFood(p):level(p,homeNeed)===2))
  .sort((a,b)=>distance(a,at)-distance(b,at)).slice(0,3)
  const row=p=>{
   const note=food?p.food?.[0]&&name(p.food[0]):p.facilities[homeNeed]?.note&&tr(p.facilities[homeNeed].note)
-  return `<button class="spotrow" data-place="${p.id}">${picture(p)||icon(glyph[homeNeed]||'food')}<span><b>${name(p)}</b><small>${at===p?tr('この場所|선택한 장소|Selected place'):tr('直線 |직선 |Direct ')+km(distance(p,at)*1000)} · ${note||tr(nearbyLabels[homeNeed])}</small></span>${icon('chevron')}</button>`
+  return `<button class="spotrow" data-place="${p.id}">${picture(p)||icon(glyph[homeNeed]||'food')}<span><b>${name(p)}</b><small>${at===p?tr('この場所|선택한 장소|Selected place'):tr('直線 |직선 |Direct ')+km(distance(p,at)*1000)} · ${note||tr(nearbyLabels[homeNeed])} · ${hoursLabel(p)}</small></span>${icon('chevron')}</button>`
  }
  return `<div class="needs">${Object.entries(nearbyLabels).map(([k,v])=>`<button data-nearby="${k}" aria-pressed="${k===homeNeed}">${icon(glyph[k]||'food')}${tr(v)}</button>`).join('')}</div>
  <div class="spotlist">${found.length?row(found[0]):tr('該当なし|확인된 장소가 없어요|No matches')}
@@ -251,14 +253,14 @@ function homeResults(){
 function homeScreen(){
  const p=homePoint(),note=readLocal('note.'+p.id)
  return `<section class="launch">
- <div class="featuretop">${billboard()}${familyTrip()}</div>
+ ${hotelBanner()}<div class="featuretop">${billboard()}${familyTrip()}</div>
  ${shortcutsBar()}
  <section class="discovery">${discover()}</section>
  ${spotlightLinks()}
  <div class="homebottom">
  <section class="lookupbox">
  <h2>${icon('locate')}${tr('近くの設備|가까운 편의시설|Nearby facilities')}</h2>
- <div class="homeplace"><label class="pickspot">${icon('pin')}<select id="homeAt" aria-label="${tr('基準の場所|주변 검색 기준 장소|Search around')}">${placeOptions(p.id)}</select></label><button data-location aria-label="${tr('現在地を設定|현재 위치 설정|Set location')}">${icon('locate')}</button></div>
+ <div class="homeplace"><label class="pickspot">${icon('pin')}<select id="homeAt" aria-label="${tr('基準の場所|주변 검색 기준 장소|Search around')}">${placeOptions(p.id,true)}</select></label><button data-location aria-label="${tr('現在地を設定|현재 위치 설정|Set location')}">${icon('locate')}</button></div>
  <div id="nearList">${homeResults()}</div>
  <small>${md(plan.date)} · ${tr('選んだ場所から近い順。営業時間は詳細へ|선택한 곳에서 가까운 순 · 운영시간은 상세에서 확인|Nearest first · Open details for hours')}</small></section>
   <section class="homeside"><button class="tipcard" data-tips="${p.id}"><strong>${icon('heart')}${tr('旅のメモ|내 여행 메모|My travel notes')}${icon('chevron')}</strong>
@@ -279,7 +281,7 @@ function welcome(){
  <p>${tr('行きたい場所を選んで、お昼寝に合わせて一日を計画しましょう。|아이와 가고 싶은 곳을 고르고 낮잠 시간에 맞춰 하루를 계획해 보세요.|Choose places to explore and plan the day around your child’s naps.')}</p>
  <label for="guestName">${tr('ニックネーム（任意）|닉네임 (선택)|Nickname (optional)')}</label>
  <input id="guestName" value="${escapeText(nickname)}" maxlength="12" autocomplete="off" placeholder="${tr('ゲスト|게스트|Guest')}">
- <button class="primary" data-enter>${tr('旅を始める|여행 시작하기|Start planning')}${icon('chevron')}</button>
+ ${hotelBanner(true)}<button class="primary" data-enter>${tr('旅を始める|여행 시작하기|Start planning')}${icon('chevron')}</button>
  <small>${tr('このブラウザにのみ保存されます。|여행 기록은 이 브라우저에만 저장돼요.|Your trips stay in this browser.')}</small></section></div>`
 }
 function guestBar(){

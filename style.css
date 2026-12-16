@@ -1236,3 +1236,21 @@ dialog.drawer[open]{animation:drawerIn .22s ease-out}
  .plList li{padding:10px}
  .plTools button{width:38px}
 }
+/* Keep the entire frame and embedded credit visible at every breakpoint. */
+html body .cityPhoto img{object-fit:contain;aspect-ratio:auto;border-radius:0}
+html body .poster .posterview .cityPhoto img{object-fit:contain;aspect-ratio:auto}
+.cityPhoto{overflow-wrap:anywhere}
+.cover.garden,.cover.harbor{background:#133c56 var(--scene) no-repeat right center/48% auto;align-items:flex-start;padding-left:4%}
+html .billboard .cover:is(.garden,.harbor) :is(strong,span){max-width:49%;font-size:clamp(16px,2.2vw,30px)}
+html .billboard .cover:is(.garden,.harbor) span{font-size:14px}
+.dayHours,.dataTools{padding:14px;border:1px solid var(--line);border-radius:14px;background:#f2f8fa;color:#183149;line-height:1.6;margin:12px 0;overflow-wrap:anywhere}
+.dayHours a{text-decoration:underline}
+.dayHours strong,.dataTools label,.dataTools button{display:block;margin:6px 0}
+.dataTools input:not([type=checkbox]),.dataTools textarea,.dataTools select{box-sizing:border-box;width:100%;max-width:100%;font:inherit;padding:8px;border:1px solid #728799;border-radius:8px;background:white;color:#183149}
+.dataTools textarea{min-height:115px}
+.dataTools button{padding:10px;border:1px solid #526776}
+.dataTools .danger{color:#912828}
+.dataTools input[type=checkbox]{width:18px;height:18px}
+.facts .unknown,.facts .stale{opacity:1}
+.facts :is(.unknown,.stale) :is(b,small){color:#435d72}
+.dataTools [role=status]{white-space:pre-wrap}

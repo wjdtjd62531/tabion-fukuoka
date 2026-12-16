@@ -3782,5 +3782,163 @@
   "note": "日曜、最終月曜、12/28、年末年始|일·마지막 월요일, 12/28, 연말연시|Sun, last Mon, Dec 28, New Year",
   "s": "yes",
   "value": "weekly:0"
+ },
+ {
+  "id": "zoo",
+  "key": "r",
+  "s": "yes",
+  "kind": "official",
+  "source": "https://zoo.city.fukuoka.lg.jp/news/detail/1359",
+  "at": "2026-12-14",
+  "note": "ペンギンエリアからの坂にヤンゴン館|펭귄 구역 경사로 중간 양곤관 휴게소|Yangon House on the slope from the penguin area"
+ },
+ {
+  "id": "hakata",
+  "key": "hours",
+  "s": "yes",
+  "value": "10:00-20:00",
+  "source": "https://www.jrhakatacity.com/information/hours/index.html",
+  "at": "2026-12-16",
+  "note": "アミュプラザ主要店舗。駅・飲食は別|아뮤플라자 주요 매장. 역과 식당 별도|Amu Plaza shops, not trains or dining",
+  "kind": "official"
+ },
+ {
+  "id": "canal",
+  "key": "hours",
+  "s": "yes",
+  "value": "10:00-21:00",
+  "source": "https://canalcity.co.jp/service",
+  "at": "2026-12-16",
+  "note": "主なショップ。一部店舗を除く|주요 상점 기준, 일부 점포 제외|Main shops, individual hours vary",
+  "kind": "official"
+ },
+ {
+  "id": "lalaport",
+  "key": "hours",
+  "s": "yes",
+  "value": "10:00-21:00",
+  "source": "https://mitsui-shopping-park.com/lalaport/fukuoka/hour/",
+  "at": "2026-12-16",
+  "note": "主なショップ。一部店舗を除く|주요 상점 기준, 일부 점포 제외|Main shops, individual hours vary",
+  "kind": "official"
+ },
+ {
+  "id": "mitsukoshi",
+  "key": "hours",
+  "s": "yes",
+  "value": "10:00-20:00",
+  "source": "https://www.iwataya-mitsukoshi.mistore.jp/mitsukoshi.html",
+  "at": "2026-12-16",
+  "note": "主なショップ。一部店舗を除く|주요 상점 기준, 일부 점포 제외|Main shops, individual hours vary",
+  "kind": "official"
+ },
+ {
+  "id": "markis",
+  "key": "hours",
+  "s": "yes",
+  "value": "10:00-21:00",
+  "source": "https://www.mec-markis.jp/fukuoka-momochi/open/",
+  "at": "2026-12-16",
+  "note": "主なショップ。一部店舗を除く|주요 상점 기준, 일부 점포 제외|Main shops, individual hours vary",
+  "kind": "official"
+ },
+ {
+  "id": "praliva",
+  "key": "hours",
+  "s": "yes",
+  "value": "10:00-20:00",
+  "source": "https://praliva.jp/service/",
+  "at": "2026-12-16",
+  "note": "主なショップ。一部店舗を除く|주요 상점 기준, 일부 점포 제외|Main shops, individual hours vary",
+  "kind": "official"
+ },
+ {
+  "id": "anpan",
+  "key": "hours",
+  "s": "yes",
+  "value": "10:00-17:00",
+  "source": "https://www.fukuoka-anpanman.jp/qa/",
+  "at": "2026-12-16",
+  "note": "最終入場16時|최종 입장 16시|Last entry at 16:00",
+  "kind": "official"
+ },
+ {
+  "id": "aikuru",
+  "key": "hours",
+  "s": "yes",
+  "value": "09:00-18:00",
+  "source": "https://jidoukaikan-aikuru.or.jp/ch_index/",
+  "at": "2026-12-16",
+  "note": "子どもプラザの利用時間|어린이플라자 이용시간 기준|Children’s Plaza hours",
+  "kind": "official"
+ },
+ {
+  "id": "marine",
+  "key": "hours",
+  "s": "yes",
+  "value": "09:30-17:30",
+  "source": "https://marine-world.jp/general-guide/hours/",
+  "at": "2026-12-16",
+  "note": "冬季・特別営業を除く|겨울 및 특별 운영 제외|Except winter and special hours",
+  "kind": "official"
+ },
+ {
+  "id": "science",
+  "key": "hours",
+  "s": "yes",
+  "value": "09:30-18:00",
+  "source": "https://www.fukuokacity-kagakukan.jp/news/2026/11/Openinghours.html",
+  "at": "2026-12-16",
+  "note": "5階基本展示室。1月11日まで|5층 기본전시실. 1월 11일까지|5F main exhibition through Jan 11",
+  "kind": "official"
+ },
+ {
+  "id": "canal",
+  "key": "s",
+  "s": "cond",
+  "kind": "official",
+  "source": "https://canalcity.co.jp/foreign_visitors/",
+  "at": "2026-12-16",
+  "note": "1ヶ月〜3歳まで、20kg未満。3歳・20kgの境界は確認|1개월~3세까지, 20kg 미만 표기. 만 3세·20kg 경계는 문의|1 month to age 3, under 20 kg. Confirm at age 3 or 20 kg"
+ },
+ {
+  "id": "itoaeon",
+  "key": "hours",
+  "s": "yes",
+  "value": "10:00-21:00",
+  "source": "https://fukuokaito.aeon-kyushu.info/guide/hours",
+  "at": "2026-12-16",
+  "note": "主なショップ。一部店舗を除く|주요 상점 기준, 일부 점포 제외|Main shops, individual hours vary",
+  "kind": "official"
+ },
+ {
+  "id": "aeonk",
+  "key": "hours",
+  "s": "yes",
+  "value": "10:00-21:00",
+  "source": "https://kashiihama.aeon-kyushu.info/guide/hours",
+  "at": "2026-12-16",
+  "note": "主なショップ。一部店舗を除く|주요 상점 기준, 일부 점포 제외|Main shops, individual hours vary",
+  "kind": "official"
+ },
+ {
+  "id": "bayside",
+  "key": "hours",
+  "s": "yes",
+  "value": "10:00-20:00",
+  "source": "https://www.baysideplace.jp/area/",
+  "at": "2026-12-16",
+  "note": "主なショップ。一部店舗を除く|주요 상점 기준, 일부 점포 제외|Main shops, individual hours vary",
+  "kind": "official"
+ },
+ {
+  "id": "daimyo",
+  "key": "hours",
+  "s": "yes",
+  "value": "11:00-20:00",
+  "source": "https://fukuoka-dgc.jp/access/",
+  "at": "2026-12-16",
+  "note": "主なショップ。一部店舗を除く|주요 상점 기준, 일부 점포 제외|Main shops, individual hours vary",
+  "kind": "official"
  }
 ]
