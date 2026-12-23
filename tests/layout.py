@@ -69,6 +69,7 @@ def run(width):
         p.wait_for_function("cache==='failed'");ev("cache='ready';network()")  # offline is covered by the other suites
         for step in (1,2,3):
             everywhere(f'question{step}','render()')
+            if step==2:everywhere('question2-flight',"render();document.querySelector('.ask details').open=true");ev('render()')
             if step==1:p.click('.ask .segments label:nth-child(2)');taps+=1
             p.click('[data-next-question]');taps+=1
         p.wait_for_selector('.stop')
@@ -105,6 +106,11 @@ def run(width):
         # Before the trip starts.
         ev("()=>{for(const d in days)delete days[d];plan={...plan,date:addDays(today,9)};persist()}")
         everywhere('pretrip','view=3;render()')
+        # A travel day, and an arrival day with its flight note.
+        ev("()=>{plan={...plan,manual:null,kept:null,...flightDay('15:00','')};persist()}")
+        everywhere('travelday','view=0;render()')
+        ev("()=>{plan={...plan,base:'hilton',...flightDay('11:30','')};persist()}")
+        everywhere('arrival','view=0;render()')
         done.append(f'{taps} taps')
         b.close()
     return width,problems,done

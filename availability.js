@@ -45,7 +45,7 @@ function dayInfo(p,date,scope='visit'){
  const visit=scope==='visit'
  const windows=rule?.windows?.map(parse)??(visit?(policy.winter&&[12,1,2].includes(+date.slice(5,7))?[parse(policy.winter)]:normal?[normal]:[]):policy[scope]?[parse(policy[scope])]:[])
  const holidayGap=['solaria','stage','aeonk','itoaeon','markis','praliva','daimyo','bayside'].includes(p.id)&&['12-31','01-01','01-02'].includes(date.slice(5))
- const stale=!rule&&(policy.through&&date>policy.through||holidayGap||policy.shift&&date>calendarData.holidays.to||p.extra?.hours?.at&&date>addDays(p.extra.hours.at,180))
+ const stale=!rule&&(policy.through&&date>policy.through||holidayGap||policy.shift&&date>calendarData.holidays.to||p.extra?.hours?.at&&date>addDays(p.extra.hours.at,rules.fresh.official))
  const blocked=rule?.status==='partial'?'partial':rule?.status==='closed'||(!rule&&closed(p,date))?'closed':''
  const status=blocked||(stale?'stale':windows.length?'scheduled':'unknown')
  const info={status,blocked:!!blocked,windows,last:visit?policy.last:0,source:rule||(!visit?policy:p.extra?.hours)||policy}
@@ -94,6 +94,7 @@ function visitAlerts(rows){
  }).join('')
 }
 function nextChoices(){
+ if(moving())return `<p class="lead"><span class="badge cond">${tr(movingLabel)}</span></p><p>${tr('使える時間が2時間より短いため、行き先は入れていません。|쓸 수 있는 시간이 2시간보다 짧아 방문지를 넣지 않았어요.|Less than two hours are free, so no stops are planned.|可用时间不足2小时，因此没有安排地点。')}</p>`
  const options=[]
  const check=update=>withPlan({...plan,pick:'',...update},()=>{
   const trip=recommend()
@@ -120,8 +121,22 @@ function nextChoices(){
  }
  return '<p class="warn">'+[md(plan.date),plan.walkOnly?tr('徒歩のみ|도보만|Walking only|仅步行'):'' ,plan.start,tr(areas[plan.area]),plan.rain?tr('屋内|실내|Indoors|室内'):'',plan.mustN?tr(tags.n):'',plan.mustR?tr(tags.r):'',plan.until,plan.focus&&db[plan.focus]?hoursLabel(db[plan.focus]):'',tr('条件を満たすコースがありません|조건과 운영시간을 충족하는 코스가 없어요|No matching route at this time|当前条件下无可用路线')].filter(Boolean).join(' · ')+'</p>'+options.join(' ')
 }
+// Confidence in one fact on a visit date. A: seen on site, B: venue publication,
+// C: out of date or conditions unclear (shown as 확인 필요), D: no source or conflicting (never used automatically).
+function grade(p,key,date){
+ const facility=p.facilities?.[key],f=facility||p.extra?.[key]
+ if(!f)return 'D'
+ const source=facility?f.u||p.urls?.[0]:f.source
+ if(!source||!f.at||f.conflict||f.by==='conflict'||evidence.conflicts.includes(p.id+'.'+key))return 'D'
+ const field=['field','observation','interview'].includes(facility?f.by:f.kind)
+ if(date>addDays(f.at,rules.fresh[field?'field':'official'])||f.s==='unknown'||f.s==='cond'&&!f.note)return 'C'
+ return field?'A':'B'
+}
+const factKeys=['hours','n','d','meal']
+const doubtful=(p,date)=>factKeys.filter(k=>(p.facilities?.[k]||p.extra?.[k])&&['C','D'].includes(grade(p,k,date)))
 function autoVisit(p,date){
  const x=dayInfo(p,date)
+ if(p.extra?.hours&&grade(p,'hours',date)==='D')return false
  if(x.blocked||x.status==='stale'&&['science','umi'].includes(p.id))return false
  if(['12-31','01-01','01-02'].includes(date.slice(5))&&x.status==='stale')return false
  // Unknown exhibition or shop hours cannot justify a timed booking.

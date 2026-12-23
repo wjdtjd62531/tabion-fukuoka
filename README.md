@@ -15,6 +15,10 @@
 - 메뉴의 이용 안내 및 데이터 관리에서 JSON으로 내보내거나 가져올 수 있습니다. 기본 내보내기는 이름과 개인 출발 핀을 제외합니다. 메모 등은 평문이므로 공유에 주의하세요. 복원 전 현재 파일을 먼저 백업하세요. 로컬 실행과 운영 주소, 다른 기기와 내부 브라우저는 저장 공간이 다를 수 있습니다.
 - 네트워크 연결 상태에서 최초로 열고 오프라인 준비 상태를 확인합니다. 외부 길찾기와 공식 사이트에는 인터넷이 필요합니다.
 
+## 항공 시각
+
+질문 2의 "항공 시각을 알아요"는 선택 입력입니다. 도착 후 숙소까지 90분, 출발 180분 전 숙소 복귀, 쓸 수 있는 시간 2시간 미만이면 "이동하는 날"이라는 값은 모두 실측하지 않은 가정이며 data.js의 `rules.flight`에서만 바꿉니다. 귀가 마감이 없는 도착일은 18시까지를 쓸 수 있는 시간으로 봅니다.
+
 ## 재생성과 검사
 
 저장소 루트에서 Node.js 22 이상과 Python 3.12를 권장합니다. 아래 예시는 Bash 기준입니다. 첫 세 줄은 원본 변경 후에만 실행합니다.
@@ -29,6 +33,9 @@ node tests/assets.mjs
 node tests/build-consistency.mjs
 node tests/evidence.mjs
 node tests/recommendation.mjs
+node tests/breaks.mjs
+node tests/flight.mjs
+node tests/font.mjs
 node tests/style-audit.mjs
 node research/audit.mjs
 python -m pip install playwright==1.55.0
@@ -68,3 +75,7 @@ git diff --cached --stat
 Pages의 배포 원본, Actions 성공과 배포 SHA를 대조합니다. 모바일과 PC, 숙소 링크, 기존 기기 업데이트·재시작·비행기 모드, 백업과 복원을 운영 주소에서 재검사합니다. 장애 시 직전 정상 상태로 되돌리는 revert PR을 열어 같은 검사를 거칩니다. 사용자 저장소나 브라우저 데이터를 일괄 삭제하지 않습니다.
 
 [검증 결과 및 미해결 항목](QA.md) · [외부 자료](THIRD_PARTY.md) · [현장 비교](research/IMPACT.md)
+
+## 일본어 글꼴
+
+일본어 문구를 더해 tests/font.mjs가 실패하면 Noto Sans JP 가변 글꼴 원본을 받아 `python research/font.py 원본.ttf`를 실행하고(fonttools, brotli 필요), 출력된 sha256을 assets.json에 적은 뒤 `node research/build.mjs`를 실행합니다.

@@ -123,6 +123,7 @@ async function creditsView(){
  `<h3>${tr('地図と経路|지도와 길찾기|Maps and routing|地图与路线')}</h3>
  <article><b>${tr('地図データ|지도 데이터|Map data|地图数据')}</b><p>${link('https://openfreemap.org/','OpenFreeMap')} · ${link('https://openmaptiles.org/','© OpenMapTiles')} · ${osm}</p></article>
  <article><b>${tr('徒歩の距離と時間|도보 거리와 시간|Walking distance and time|步行距离与时间')}</b><p>${link('https://project-osrm.org/','OSRM')} · ${osm}</p></article>
+ <article><b>${tr('公園の遊び場・ベンチ|공원 놀이터·벤치|Playgrounds and benches|公园游乐场与长椅')}</b><p>${osm} · ${evidence.nearby.at}</p></article>
  <article><b>${tr('外部の経路案内|외부 길찾기|External directions|外部导航')}</b><p>${link('https://www.google.com/maps','Google Maps')}</p></article>
  <article><b>${tr('地図の表示|지도 표시 도구|Map viewer|地图显示工具')}</b><p>${link('https://leafletjs.com/','Leaflet 1.9.4')} · BSD 2-Clause</p></article>
  <h3>${tr('場所の情報|장소 정보|Place data|地点信息')}</h3>

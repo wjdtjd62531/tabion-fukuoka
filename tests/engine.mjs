@@ -1,5 +1,6 @@
 import fs from 'node:fs'
 import vm from 'node:vm'
+import {Worker} from 'node:worker_threads'
 import {join} from 'node:path'
 // Load the shipped scripts up to first paint without touching a user's storage.
 export function engine(root='.',data){
@@ -12,6 +13,11 @@ export function engine(root='.',data){
  }
  return expr=>vm.runInContext(expr,c)
 }
+// Run independent expressions side by side, each in its own engine. Every case still runs.
+export const parallel=list=>Promise.all(list.map(expr=>new Promise((done,fail)=>{
+ const code=`import(${JSON.stringify(new URL('./engine.mjs',import.meta.url).href)}).then(m=>require('node:worker_threads').parentPort.postMessage(m.engine()(require('node:worker_threads').workerData)))`
+ new Worker(code,{eval:true,workerData:expr}).once('message',done).once('error',fail)
+})))
 export function matrix(run){
  return run(`(()=>{
  const cases=[]

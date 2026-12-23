@@ -125,7 +125,7 @@ with sync_playwright() as pw:
       for(const date of ['2026-12-14','2026-12-15','2026-12-19'])
       withPlan({...defaults,date,age,rain,area,mustN,base,buggy:true},()=>{
        const s=recommend().stops,d=schedule(s)
-       if(!area&&!s.length||s.length>[2,3,4,4][age]||constraints(d).length||rain&&s.some(p=>!indoor.has(p.id))||mustN&&s.some(p=>level(p,'n')!==2))throw Error(JSON.stringify(plan))
+       if(!area&&!s.length||s.length>[2,3,4,4][age]+(age?2:1)||constraints(d).length||rain&&s.some(p=>!indoor.has(p.id))||mustN&&s.some(p=>level(p,'n')!==2))throw Error(JSON.stringify(plan))
        n++
       })
       return n
@@ -350,6 +350,18 @@ with sync_playwright() as pw:
     assert not errors,errors
     p.close()
     print('nearest conditional facilities, access labels and hotel card alignment OK')
+    # Meal and playground time: the button changes times only; map data is marked as not checked on site.
+    p=page(375);ev=p.evaluate
+    ev("entered=true;view=0;plan={...defaults,age:2,date:'2027-01-14',napMin:0,manual:['ohori','museum'],assist:false};render()")
+    row=p.locator('.event',has_text='놀이터에서 놀기')
+    assert not row.count()
+    p.locator('[data-breaks]').click()
+    assert row.count()==1 and '현장 미확인' in row.inner_text() and ev("plan.play&&plan.manual.join()==='ohori,museum'")
+    assert ev("sanitize(snapshot(plan)).play===true&&sanitize({...snapshot(plan),play:'yes'}).play!==true")
+    p.locator('[data-breaks]').click();assert not row.count()
+    ev("sos={need:'play',message:''};progress[plan.date]={done:[],here:'ohori'};sosView()")
+    assert p.locator('dialog[open] .sosRow').count()>=1 and '현장 미확인' in p.locator('dialog[open]').inner_text()
+    ev("plan.rain=true;sosView()");assert not p.locator('dialog[open] .sosRow').count()
 
     # City photos: nothing on top and no tint, on every screen that shows them. Places without a photo get an icon tile.
     for width,pc in [(390,False),(1280,False),(1280,True)]:
@@ -385,7 +397,7 @@ with sync_playwright() as pw:
         for l in range(4):
             ev('l=>{lang=l;render()}',l)
             p.click('[data-menu]');p.click('#menu [data-credits]');p.wait_for_selector('.assetCredits article')
-            assert p.locator('.assetCredits article').count()==len(json.load(open('assets.json',encoding='utf-8')))+7
+            assert p.locator('.assetCredits article').count()==len(json.load(open('assets.json',encoding='utf-8')))+8
             text=p.inner_text('.assetCredits');assert text.count('写真提供：福岡市')==14 and 'OSRM' in text and 'undefined' not in text and 'unknown' not in text,text
             assert ev('document.documentElement.scrollWidth<=innerWidth&&dialog.scrollWidth<=dialog.clientWidth'),l
             p.click('[data-close]')

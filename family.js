@@ -46,11 +46,13 @@ function walkBreak(a,b,leg){
  const p=Object.values(db).filter(q=>q!==a&&q!==b&&q.type!=='medical'&&q.type!=='hotel'&&
   level(q,'r')===2&&breakAvailable(q,leg)&&!closed(q)&&!ageBlocked(q)&&!strollerBlocked(q)&&distance(q,mid)<radius)
   .sort((x,y)=>distance(x,mid)-distance(y,mid))[0]
+ const seat=seatBetween(a,b)
  return `<details class="more reststop"><summary>${tr('途中で休む|가는 길에 쉬기|Rest along the way')}</summary>
  ${p?`<button data-place="${p.id}">${name(p)} ↗</button>
  <small>${tr('直線の中間点から約|두 지점의 직선 중간점에서 약 |From the straight-line midpoint, about ')}${Math.round(distance(p,mid)*1000)} m · ${tr('道順・空席・利用条件は要確認|실제 동선·빈자리·이용 조건 확인 필요|Check walking route, seating and access')}</small>
- ${p.facilities.r.note?`<p>${tr(p.facilities.r.note)}</p>`:''}`:
- `<small>${tr('途中の休憩所は未確認です。|중간에 쉴 수 있는 곳은 확인되지 않았어요.|No verified rest stop midway.')}</small>`}</details>`
+ ${p.facilities.r.note?`<p>${tr(p.facilities.r.note)}</p>`:''}`:''}
+ ${seat?`<p>${spotLink(a,seat,tr(seatLabel))} · ${tr('前の場所から直線 |앞 장소에서 직선 |Direct from the last stop |距上一处直线 ')}${km(distance(a,seat)*1000)}</p><small>${mapNote()} · © OpenStreetMap</small>`:''}
+ ${p||seat?'':`<small>${tr('途中の休憩所は未確認です。|중간에 쉴 수 있는 곳은 확인되지 않았어요.|No verified rest stop midway.')}</small>`}</details>`
 }
 function eventList(){
  const stops=recommend().stops,events=seasonList(plan.date)
@@ -232,7 +234,7 @@ function placeOptions(id,includeBases=false){
 function homePoint(){return db[dayProgress().here]||baseOf()||db.hakata}
 let entered=false,nickname=readLocal('guest.name').slice(0,12)
 // The first three questions. Nothing is stored and no route is worked out until they are answered.
-const ask={step:1,age:-1,second:false,end:'',nap:false,feed:null}
+const ask={step:1,age:-1,second:false,end:'',nap:false,feed:null,land:'',takeoff:''}
 const nursing=()=>ask.feed??youngest()===0
 const napDefaults=()=>({napAt:'13:00',napMin:youngest()<2?90:0})
 function questions(){
@@ -246,7 +248,11 @@ function questions(){
  ${check('buggy',buggyLabel)}`:step===2?`<div class="pair"><label class="field">${tr('開始日|시작일|First day|开始日期')}<input type="date" id="tripStart" required min="${today}" max="2099-12-31" value="${plan.date}"></label>
  <label class="field">${tr('終了日|종료일|Last day|结束日期')}<input type="date" id="tripEnd" required min="${plan.date}" max="${addDays(plan.date,maxTrip-1)}" value="${ask.end}"></label></div>
  <label class="field">${tr('宿|숙소|Stays')}<select id="askBase">${stayOptions('まだ未定|아직 미정|Not decided yet|尚未决定')}</select></label>
- <button data-pickbase>${icon('pin')}${tr('地図で指定|지도에서 지정|Pick on map|在地图上指定')}</button>`:
+ <button data-pickbase>${icon('pin')}${tr('地図で指定|지도에서 지정|Pick on map|在地图上指定')}</button>
+ <details class="more" ${ask.land||ask.takeoff?'open':''}><summary>${tr('飛行機の時刻がわかります|항공 시각을 알아요|I know my flight times|我知道航班时间')}</summary>
+ <div class="pair"><label class="field">${tr('福岡に到着する時刻|후쿠오카 도착 시각|Landing in Fukuoka|到达福冈时间')}<input type="time" id="askLand" value="${ask.land}"></label>
+ <label class="field">${tr('福岡を出発する時刻|후쿠오카 출발 시각|Take-off from Fukuoka|离开福冈时间')}<input type="time" id="askTakeoff" value="${ask.takeoff}"></label></div>
+ <p>${tr(airportNote)}</p></details>`:
  `<div class="pair"><label class="field">${tr('お昼寝の開始|낮잠 시작|Nap starts')}<input type="time" id="askNapAt" required value="${plan.napAt}" ${plan.napMin?'':'disabled'}></label>
  <label class="field">${tr('お昼寝の長さ|낮잠 길이|Nap length')}<select id="askNapMin">${napOptions()}</select></label></div>
  <fieldset><legend>${tr('授乳していますか？|수유하나요?|Are you nursing or bottle-feeding?|需要喂奶吗？')}</legend><div class="segments">${segment('nursing',1,tr('はい|네|Yes|是'),nursing())}${segment('nursing',0,tr('いいえ|아니요|No|否'),!nursing())}</div></fieldset>`
@@ -268,6 +274,9 @@ function answer(t){
  }
  if(t.id==='tripEnd'&&validDate(t.value))ask.end=t.value
  if(t.id==='askBase')plan.base=t.value
+ if(t.id==='askLand')ask.land=t.value
+ if(t.id==='askTakeoff')ask.takeoff=t.value
+ if(ask.step===2)checkFlight()
  if(t.id==='askNapAt'&&t.value||t.id==='askNapMin'){
   ask.nap=true
   if(t.id==='askNapAt')plan.napAt=t.value
@@ -275,32 +284,41 @@ function answer(t){
  }
  $('[data-next-question]').disabled=ask.age<0
 }
+// Marks the time that cannot work. The browser shows the reason on that field.
+function checkFlight(){
+ const error=flightError(ask.land,ask.takeoff,ask.end===plan.date)
+ for(const id of ['askLand','askTakeoff'])$('#'+id).setCustomValidity(error?.[0]===id?tr(error[1]):'')
+}
 function questionAction(d){
  if('addSibling'in d){ask.second=!ask.second;if(!ask.second)plan.sibling=-1;if(!ask.nap)Object.assign(plan,napDefaults());return render()}
  if('backQuestion'in d)ask.step--
  else if(ask.age<0)return
  else{
   if('skipQuestion'in d){
-   if(ask.step===2){ask.end=today;Object.assign(plan,{date:today,base:requestedHotel&&!location.hash?requestedHotel.id:''})}
+   if(ask.step===2){ask.end=today;ask.land=ask.takeoff='';Object.assign(plan,{date:today,base:requestedHotel&&!location.hash?requestedHotel.id:''})}
    else{ask.nap=false;ask.feed=null;Object.assign(plan,napDefaults())}
-  }else if(![...document.querySelectorAll('.ask input')].every(el=>el.reportValidity()))return
+  }else{
+   if(ask.step===2)checkFlight()
+   const wrong=[...document.querySelectorAll('.ask input')].find(el=>!el.checkValidity())
+   if(wrong){const box=wrong.closest('details');if(box)box.open=true;wrong.reportValidity();return}
+  }
   if(ask.step===3)return finishQuestions()
   ask.step++
  }
  render();window.scrollTo(0,0);$('.ask h1').focus()
  if(ask.step===2&&incoming)sharedView()
 }
-// One saved day per date. Later days take the suggested option that repeats the fewest earlier stops.
+// One saved day per date.
 function finishQuestions(){
- Object.assign(plan,{needs:nursing()?[...defaults.needs]:defaults.needs.filter(k=>k!=='n'),feed:nursing()||youngest()>1?180:0})
- const first=plan.date,used=new Set()
+ Object.assign(plan,{play:true,kept:null,again:null,needs:nursing()?[...defaults.needs]:defaults.needs.filter(k=>k!=='n'),feed:nursing()||youngest()>1?180:0})
+ const first=plan.date
+ // In date order: each day skips the places already stored for the days before it.
+ for(let d=first;d<=ask.end;d=addDays(d,1))delete days[d]
  for(let d=first;d<=ask.end;d=addDays(d,1)){
-  const day={...familyOf(plan),date:d}
+  const day={...familyOf(plan),date:d,...flightDay(d===first&&ask.land,d===ask.end&&ask.takeoff)}
   withPlan(day,()=>{
-   const repeats=o=>o.stops.filter(p=>used.has(p.id)).length,{options}=recommend()
-   const best=[...options].sort((a,b)=>repeats(a)-repeats(b))[0]
-   if(best&&best!==options[0])day.pick=best.key
-   best?.stops.forEach(p=>used.add(p.id))
+   const ids=recommend().stops.map(p=>p.id)
+   if(ids.length)day.kept=ids
   })
   days[d]=snapshot(day)
  }
@@ -386,7 +404,7 @@ function keepButton(item){
  return `<button class="heart" data-keep="${item.id}" aria-pressed="${on}" aria-label="${tr(on?'保存を解除|저장 해제|Unsave':'保存|저장|Save')} · ${name(item)}">${icon('heart')}</button>`
 }
 const juniorMenus={"hakata-soupstocktokyo": ["キッズセット", "750", 1], "hakata-kurokatsutei": ["お子さまランチ", "890", 0], "hakata-unagitoku": ["お子さまお櫃うなぎ茶漬〈ハーフ〉", "2,970", 1], "hakata-kagaya": ["お子さまご膳", "2,200", 1], "hakata-shoboan": ["お子さまプレート", "1,300", 1], "hakata-grillomiya": ["お子さまハンバーグセット", "1,210", 1], "hakata-ginzatenichi": ["お子さま天丼", "1,210", 1], "hakata-ningyochoimahan": ["お子様すき焼膳", "2,090", 1], "hakata-campbellearly": ["スマイルキッズプレート", "990", 1], "hakata-dintaifung": ["お子さま麺セット", "1,100", 1], "hakata-umaya": ["お子さまランチ", "770", 1], "hakata-bancho": ["お子さまプレート", "740", 0], "hakata-shisenhanten": ["お子さまプレート", "1,200", 1], "hakata-kamanousagi": ["おこさまランチ", "890", 1], "hakata-yakinikuchampion": ["キッズビビンバ", "630", 1], "hakata-budonoki": ["お子さまステーキ+ビュッフェ", "1,000", 1], "hakata-wappachi": ["お子様御膳", "680", 1], "hakata-lecaille": ["お子様セット", "770", 0], "hakata-tawaraya": ["キッズハンバーグ", "630", 1], "hakata-nagahamanumberone": ["お子さまラーメン", "700", 1]}
-const venueSites={"okura": "https://www.fuk.hotelokura.co.jp/", "nikko": "https://hotelnikko-fukuoka.com/", "newotani": "https://www.kys-newotani.co.jp/hakata/", "hilton": "https://fukuokaseahawk.hiltonjapan.co.jp/", "monterey": "https://www.hotelmonterey.co.jp/fukuoka/", "grand": "https://grandhotel.nnr-h.com/", "solariahotel": "https://solaria-fukuoka.nnr-h.com/", "miyako": "https://www.miyakohotels.ne.jp/hakata/", "luigans": "https://www.luigans.com/", "oriental": "https://fukuoka-orientalhotel.com/", "forza": "https://www.hotelforza.jp/hakata/", "richmond": "https://richmondhotel.jp/fukuoka-tenjin/", "express": "https://tenjin.hotelorientalexpress.com/", "jal": "https://okura.com/ja/japan/fukuoka/hotel-jal-city-fukuoka-tenjin/", "lasoeur": "https://www.hotelmonterey.co.jp/lasoeur_fukuoka/", "excel": "https://www.tokyuhotels.co.jp/hakata-e/", "marine-reilly": "https://marine-world.jp/facility-info/shop-and-restaurants/", "hakata-soupstocktokyo": "https://www.jrhakatacity.com/floor/detail/index_cd-000055.html", "hakata-kurokatsutei": "https://www.jrhakatacity.com/floor/detail/index_cd-000200.html", "hakata-unagitoku": "https://www.jrhakatacity.com/floor/detail/index_cd-000201.html", "hakata-kagaya": "https://www.jrhakatacity.com/floor/detail/index_cd-000204.html", "hakata-shoboan": "https://www.jrhakatacity.com/floor/detail/index_cd-000206.html", "hakata-grillomiya": "https://www.jrhakatacity.com/floor/detail/index_cd-000207.html", "hakata-ginzatenichi": "https://www.jrhakatacity.com/floor/detail/index_cd-000209.html", "hakata-ningyochoimahan": "https://www.jrhakatacity.com/floor/detail/index_cd-000210.html", "hakata-campbellearly": "https://www.jrhakatacity.com/floor/detail/index_cd-000212.html", "hakata-dintaifung": "https://www.jrhakatacity.com/floor/detail/index_cd-000217.html", "hakata-umaya": "https://www.jrhakatacity.com/floor/detail/index_cd-000222.html", "hakata-bancho": "https://www.jrhakatacity.com/floor/detail/index_cd-000223.html", "hakata-shisenhanten": "https://www.jrhakatacity.com/floor/detail/index_cd-000227.html", "hakata-kamanousagi": "https://www.jrhakatacity.com/floor/detail/index_cd-000487.html", "hakata-yakinikuchampion": "https://www.jrhakatacity.com/floor/detail/index_cd-000230.html", "hakata-budonoki": "https://www.jrhakatacity.com/floor/detail/index_cd-000233.html", "hakata-wappachi": "https://www.jrhakatacity.com/floor/detail/index_cd-000236.html", "hakata-lecaille": "https://www.jrhakatacity.com/floor/detail/index_cd-000237.html", "hakata-tawaraya": "https://www.jrhakatacity.com/floor/detail/index_cd-000311.html", "hakata-nagahamanumberone": "https://www.jrhakatacity.com/floor/detail/index_cd-000359.html"}
+const venueSites={"hakatagreen": "https://www.hakata-green.co.jp/hakata1/", "okura": "https://www.fuk.hotelokura.co.jp/", "nikko": "https://hotelnikko-fukuoka.com/", "newotani": "https://www.kys-newotani.co.jp/hakata/", "hilton": "https://fukuokaseahawk.hiltonjapan.co.jp/", "monterey": "https://www.hotelmonterey.co.jp/fukuoka/", "grand": "https://grandhotel.nnr-h.com/", "solariahotel": "https://solaria-fukuoka.nnr-h.com/", "miyako": "https://www.miyakohotels.ne.jp/hakata/", "luigans": "https://www.luigans.com/", "oriental": "https://fukuoka-orientalhotel.com/", "forza": "https://www.hotelforza.jp/hakata/", "richmond": "https://richmondhotel.jp/fukuoka-tenjin/", "express": "https://tenjin.hotelorientalexpress.com/", "jal": "https://okura.com/ja/japan/fukuoka/hotel-jal-city-fukuoka-tenjin/", "lasoeur": "https://www.hotelmonterey.co.jp/lasoeur_fukuoka/", "excel": "https://www.tokyuhotels.co.jp/hakata-e/", "marine-reilly": "https://marine-world.jp/facility-info/shop-and-restaurants/", "hakata-soupstocktokyo": "https://www.jrhakatacity.com/floor/detail/index_cd-000055.html", "hakata-kurokatsutei": "https://www.jrhakatacity.com/floor/detail/index_cd-000200.html", "hakata-unagitoku": "https://www.jrhakatacity.com/floor/detail/index_cd-000201.html", "hakata-kagaya": "https://www.jrhakatacity.com/floor/detail/index_cd-000204.html", "hakata-shoboan": "https://www.jrhakatacity.com/floor/detail/index_cd-000206.html", "hakata-grillomiya": "https://www.jrhakatacity.com/floor/detail/index_cd-000207.html", "hakata-ginzatenichi": "https://www.jrhakatacity.com/floor/detail/index_cd-000209.html", "hakata-ningyochoimahan": "https://www.jrhakatacity.com/floor/detail/index_cd-000210.html", "hakata-campbellearly": "https://www.jrhakatacity.com/floor/detail/index_cd-000212.html", "hakata-dintaifung": "https://www.jrhakatacity.com/floor/detail/index_cd-000217.html", "hakata-umaya": "https://www.jrhakatacity.com/floor/detail/index_cd-000222.html", "hakata-bancho": "https://www.jrhakatacity.com/floor/detail/index_cd-000223.html", "hakata-shisenhanten": "https://www.jrhakatacity.com/floor/detail/index_cd-000227.html", "hakata-kamanousagi": "https://www.jrhakatacity.com/floor/detail/index_cd-000487.html", "hakata-yakinikuchampion": "https://www.jrhakatacity.com/floor/detail/index_cd-000230.html", "hakata-budonoki": "https://www.jrhakatacity.com/floor/detail/index_cd-000233.html", "hakata-wappachi": "https://www.jrhakatacity.com/floor/detail/index_cd-000236.html", "hakata-lecaille": "https://www.jrhakatacity.com/floor/detail/index_cd-000237.html", "hakata-tawaraya": "https://www.jrhakatacity.com/floor/detail/index_cd-000311.html", "hakata-nagahamanumberone": "https://www.jrhakatacity.com/floor/detail/index_cd-000359.html"}
 // Stands in for a missing photo. Never swap it for a generic or generated picture.
 const tileIcons={hotel:'home',restaurant:'food',transport:'train',park:'bench',medical:'care'}
 const placeIcon=item=>icon(item.parent?'food':tileIcons[categoryOf(item)]||'pin')
@@ -468,7 +486,7 @@ function copyDay(date,input){
  input.setCustomValidity(days[input.value]?tr('予定のない日を選んでください。|이미 일정이 있어요. 다른 날짜를 선택하세요.|That date already has a trip. Choose another day.'):'')
  if(!input.reportValidity())return
  const ids=withPlan(source,()=>recommend().stops.map(p=>p.id))
- const copy={...source,date:input.value,delays:{},manual:ids,assist:false,omit:[],pick:'',focus:''}
+ const copy={...source,flight:'',date:input.value,delays:{},manual:ids,assist:false,omit:[],pick:'',focus:''}
  const issues=withPlan(copy,()=>constraints(schedule(ids.map(id=>db[id]))))
  if(ids.length>maxManual||withPlan(copy,()=>schedule(ids.map(id=>db[id])).end>=1440))issues.push(tr(emptyReason))
  if(issues.length){input.setCustomValidity(issues.join(' · '));input.reportValidity();return}
@@ -588,6 +606,7 @@ const zhNames={
  "miyako": "博多都酒店",
  "luigans": "福冈卢刚斯度假酒店",
  "oriental": "福冈博多站东方酒店",
+ "hakatagreen": "博多绿色酒店1号馆",
  "forza": "博多站筑紫口福尔萨酒店Ⅰ",
  "richmond": "福冈天神里士满酒店",
  "express": "福冈天神东方快捷酒店",
@@ -1447,6 +1466,8 @@ const zh={
  "西南杜の湖畔公園管理事務所 · 調乳用のお湯": "西南杜湖畔公园管理处 · 冲奶热水",
  "アミュプラザ博多 · 調乳用のお湯": "博多AMU广场 · 冲奶热水",
  "貸出は要確認": "租借需确认",
+ "未就学児は添い寝無料、小学生から大人料金": "学龄前儿童同床免费，小学生起按成人收费",
+ "全客室に電気ケトル": "所有客房配电热水壶",
  "5歳以下添い寝無料、6歳以上大人料金": "5岁及以下同床免费，6岁起按成人收费",
  "スーペリアはベッド1台に添い寝1名まで": "高级房每张床限1名儿童同床",
  "18か月未満": "未满18个月",

@@ -575,9 +575,9 @@
   "license": "SIL OFL 1.1",
   "license_url": "https://openfontlicense.org/",
   "credit": "Noto Sans JP · Google Inc.",
-  "changes": "앱에 쓰는 글자만 남김",
+  "changes": "Noto Sans JP 2.004에서 앱에 쓰는 글자만 남김 (research/font.py, 2026-12-23)",
   "retrieved_at": "2026-12-12 이전 (git 4450fc7)",
-  "sha256": "30221bd83e272b3388ef7485e147d53b97ea9128c07e1fcabdb36c55df776f14",
+  "sha256": "5f812e74797882162b561dcca28082a3ec0e6f1328ba5bfbabdfde9bda24daf4",
   "restrictions": [],
   "ai_generated": false,
   "commercial": "ok"

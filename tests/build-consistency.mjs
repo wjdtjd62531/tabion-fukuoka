@@ -16,7 +16,9 @@ try{
   ['field',c=>c.push({approved:false})],
   ['public',c=>c.push(c.at(-1))],
   ['reviews',c=>c['canal.s']={index:1,digest:'outdated'}],
-  ['food',c=>c[0].parent='nonexistent']
+  ['food',c=>c[0].parent='nonexistent'],
+  ['nearby',c=>c.play[0][0]=35.6],
+  ['nearby',c=>c.seats.push(c.seats[0])]
  ]){
   const file='research/'+name+'.json',temp=path.join(root,file),value=JSON.parse(fs.readFileSync(file))
   change(value);fs.writeFileSync(temp,JSON.stringify(value));assert.notEqual(build().status,0,name);check();fs.copyFileSync(file,temp)

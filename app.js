@@ -28,6 +28,7 @@ function icon(name) {
 icons.calendar='<rect x="3" y="5" width="18" height="16" rx="3"/><path d="M7 3v4m10-4v4M3 11h18"/>';
 icons.globe='<circle cx="12" cy="12" r="10"/><ellipse cx="12" cy="12" rx="4" ry="10"/><path d="M2 12h20"/>';
 Object.assign(icons,{
+ play:'<circle cx="12" cy="12" r="9"/><path d="M5.5 5.8c4 3.4 4 9 0 12.4m13-12.4c-4 3.4-4 9 0 12.4"/>',
  moon:'<path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5Z"/>',
  share:'<circle cx="18" cy="5" r="2.5"/><circle cx="6" cy="12" r="2.5"/><circle cx="18" cy="19" r="2.5"/><path d="m8.2 10.8 7.6-4.4m-7.6 6.8 7.6 4.4"/>',
  sos:'<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="4"/><path d="m5.6 5.6 3.6 3.6m5.6 5.6 3.6 3.6m0-12.8-3.6 3.6m-5.6 5.6-3.6 3.6"/>',
@@ -37,6 +38,7 @@ Object.assign(icons,{
  search:'<circle cx="11" cy="11" r="7"/><path d="m16.5 16.5 4.5 4.5"/>',
  menu:'<path d="M4 7h16M4 12h16M4 17h16"/>',
  planner:'<rect x="4" y="3" width="16" height="18" rx="3"/><path d="M8 8h8M8 12h8M8 16h5"/>',
+ copy:'<rect x="8" y="8" width="13" height="13" rx="3"/><path d="M16 8V6a3 3 0 0 0-3-3H6a3 3 0 0 0-3 3v7a3 3 0 0 0 3 3h2"/>',
  edit:'<path d="M4 20h4L19 9l-4-4L4 16v4Z"/><path d="m13 7 4 4"/>',
  trash:'<path d="M4 7h16M10 11v6m4-6v6M6 7l1 13h10l1-13M9 7V4h6v3"/>',
  logout:'<path d="M15 4h3a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-3M10 16l-4-4 4-4M6 12h10"/>',
@@ -56,7 +58,8 @@ function refreshDay(){
 }
 document.addEventListener('visibilitychange',refreshDay)
 window.addEventListener('pageshow',refreshDay)
-const defaults={interest:'any',mustR:false,mealId:'',until:'',mustN:false,buggy:false,walkOnly:false,pause:false,sibling:-1,delays:{},age:2,needs:['n','s','r'],area:0,date:today,rain:false,short:false,start:'09:30',napAt:'13:00',napMin:90,feed:180,base:''};
+// Shared links leave out values equal to these, so changing one also changes links already sent.
+const defaults={flight:'',interest:'any',mustR:false,mealId:'',until:'',mustN:false,buggy:false,walkOnly:false,pause:false,play:false,sibling:-1,delays:{},age:2,needs:['n','s','r'],area:0,date:today,rain:false,short:false,start:'09:30',napAt:'13:00',napMin:90,feed:180,base:''};
 let storage=true, state={}, view=4, filter='all', findMap=false, map, current, timer;
 try{state=JSON.parse(localStorage.getItem('tabion.v1'))||{}}catch{storage=false}
 if(!state||typeof state!=='object')state={};
@@ -70,9 +73,34 @@ const name=p=>lang===3?(p.type==='pin'?'我的起点':zhNames[p.id]||p.names[2]|
 const clone=o=>JSON.parse(JSON.stringify(o));
 // Real calendar dates only (rejects 2026-02-31), within the date input's range.
 const validDate=d=>typeof d==='string'&&/^\d{4}-\d\d-\d\d$/.test(d)&&d<='2099-12-31'&&!isNaN(Date.parse(d+'T00:00:00Z'))&&new Date(d+'T00:00:00Z').toISOString().slice(0,10)===d;
-const addDays=(d,n)=>new Date(Date.parse(d+'T00:00:00Z')+n*864e5).toISOString().slice(0,10);
+// Cached: route search asks for the same few dates many thousand times.
+const dayCache=new Map()
+const addDays=(d,n)=>{const k=d+'/'+n;let v=dayCache.get(k);if(v===undefined)dayCache.set(k,v=new Date(Date.parse(d+'T00:00:00Z')+n*864e5).toISOString().slice(0,10));return v};
+// Flight days. plan.flight says which end of the day a flight set: '' none, 'in' start, 'out' until, 'both'.
+// The times themselves live in start and until, so the family can edit them like on any other day.
+const arriving=(p=plan)=>['in','both'].includes(p.flight),leaving=(p=plan)=>['out','both'].includes(p.flight);
+function flightDay(land,takeoff){
+ const f=rules.flight;
+ return {flight:land&&takeoff?'both':land?'in':takeoff?'out':'',...land&&{start:clock(mins(land)+f.toStay)},...takeoff&&{until:clock(Math.max(0,mins(takeoff)-f.leaveBy))}};
+}
+// Which of the two times cannot be planned, and why.
+function flightError(land,takeoff,oneDay){
+ const f=rules.flight;
+ if(land&&(mins(land)<f.night||mins(land)+f.toStay>=1440))return ['askLand','宿に着くのが深夜0時を過ぎます。宿に着いた翌朝を開始日にして、到着時刻は空けてください。|숙소에 자정 넘어 도착해요. 자고 일어난 날을 시작일로 하고 도착 시각은 비워 주세요.|You reach the stay after midnight. Start the trip on the next morning and leave the landing time empty.|到达住处时已过午夜。请将次日早晨设为开始日期，并将到达时间留空。'];
+ if(land&&takeoff&&oneDay&&takeoff<=land)return ['askTakeoff','出発が到着より前です。日付と時刻を確認してください。|출발이 도착보다 빨라요. 날짜와 시각을 확인해 주세요.|Take-off is before landing. Check the dates and times.|起飞早于到达，请检查日期和时间。'];
+ return null;
+}
+// A flight day with too little time left. Stops the family adds by hand still count.
+const moving=()=>!!plan.flight&&!custom()&&(plan.until?mins(plan.until):rules.flight.dayEnd)-mins(plan.start)<rules.flight.minDay;
+const movingLabel='移動する日|이동하는 날|Travel day|移动日';
+const airportNote='空港との移動時間は目安です。航空会社の案内を先に確認してください。|공항 이동 시간은 예상이에요. 항공사 안내를 먼저 확인하세요.|Airport travel times are estimates. Check your airline’s instructions first.|往返机场的时间为估计，请先确认航空公司的说明。';
+const reachStay='宿に到着予定|숙소 도착 예상|Expected at your stay|预计到达住处',backBy='宿に戻る目標|숙소 복귀 목표|Back at your stay by|返回住处目标';
+const flightTimes=()=>[arriving()&&tr(reachStay)+' '+plan.start,leaving()&&plan.until&&tr(backBy)+' '+plan.until].filter(Boolean).join(' · ');
+const flightNote=()=>plan.flight?`<p class="aside">${flightTimes()}<br>${tr(airportNote)}</p>`:'';
+// On the arrival day a nap that should already be under way starts on reaching the stay.
+const napTime=()=>{const a=mins(plan.napAt),s=mins(plan.start);return arriving()&&s>a&&s<a+plan.napMin?s:a};
 // Settings that belong to the family rather than to one day's route; a new day starts from these.
-const familyOf=p=>({...defaults,interest:p.interest,mustR:p.mustR,until:p.until,mustN:p.mustN,buggy:p.buggy,walkOnly:p.walkOnly,pause:p.pause,sibling:p.sibling,age:p.age,needs:p.needs,start:p.start,napAt:p.napAt,napMin:p.napMin,feed:p.feed,base:p.base,short:p.short});
+const familyOf=p=>({...defaults,interest:p.interest,mustR:p.mustR,until:leaving(p)?'':p.until,mustN:p.mustN,buggy:p.buggy,walkOnly:p.walkOnly,pause:p.pause,play:p.play,sibling:p.sibling,age:p.age,needs:p.needs,start:arriving(p)?defaults.start:p.start,napAt:p.napAt,napMin:p.napMin,feed:p.feed,base:p.base,short:p.short});
 // Stored data comes from this browser, but old versions or edits can leave odd values: sanitize like a shared link.
 const restore=o=>{try{return {...defaults,...sanitize(o||{})}}catch{return {...defaults}}};
 let plan, days={}, progress={}, undoStack=[];
@@ -105,6 +133,12 @@ const unknown='子育て設備は未確認です。|육아 편의시설 정보�
 // tabion.v1 keeps lang, plan and saved as before; days, progress, undo and mode are added alongside.
 // The active day is always kept in days under its own date.
 function persist(){
+ // Store the day's places. A later day that now shares one is marked, never rewritten.
+ const before=days[plan.date]?.kept||days[plan.date]?.manual
+ const now=custom()?plan.manual:recommend().stops.map(p=>p.id)
+ plan.kept=custom()||!now.length?null:now
+ if(before&&before.join()!==now.join())for(const step of [-1,1])for(let d=addDays(plan.date,step);days[d];d=addDays(d,step))
+  if((days[d].kept||[]).some(id=>now.includes(id)&&!before.includes(id)))days[d].again=true
  days[plan.date]=snapshot(plan);
  try{localStorage.setItem('tabion.v1',JSON.stringify({lang:langs[lang],plan,saved:[...saved],days,progress,undo:undoStack,mode:'plan'}))}
  catch{storage=false;statusMessage(tr('この端末では保存できません|이 기기에서 저장할 수 없어요|Storage unavailable'))}
@@ -158,10 +192,11 @@ function level(p,k){
 // One word and one colour per state, always written out.
 const facilityState=(p,k)=>[restricted,p.facilities[k]?.s==='no'?absent:unmatched,condition,confirmed][level(p,k)+1]
 const stateClass=(p,k)=>['off',p.facilities[k]?.s==='no'?'off':'','cond','ok'][level(p,k)+1]
+const womenOnly='女性専用|여성 전용|Women only|仅限女性'
 // Nearby results spell out the state in text, with its terms directly below.
 const facilityUse=(p,k)=>{
  const f=p.facilities[k]
- return `<span class="badges"><span class="badge ${stateClass(p,k)}">${tr(facilityState(p,k))}</span>${f?.access==='women_only'?`<span class="badge cond">${tr('女性専用|여성 전용|Women only|仅限女性')}</span>`:''}</span>${f?.note?`<small>${tr(f.note)}</small>`:''}`
+ return `<span class="badges"><span class="badge ${stateClass(p,k)}">${tr(facilityState(p,k))}</span>${f?.access==='women_only'?`<span class="badge cond">${tr(womenOnly)}</span>`:''}</span>${f?.note?`<small>${tr(f.note)}</small>`:''}`
 }
 
 // Takes a list sorted by distance. If the closest are all conditional, the nearest listed one is added as a last row.
@@ -223,7 +258,7 @@ const emptyReason='条件に合うコースがありません。時間・エリ�
 function constraints(day){
  const issues=[]
  if(plan.until&&day.end>mins(plan.until))issues.push(tr('帰着期限超過|귀가 마감 초과|Late return'))
- if(plan.walkOnly&&[...day.rows.map(r=>r.leg),day.home].some(l=>l&&!l.walking))issues.push(tr('徒歩範囲外|도보 범위 초과|Beyond walking range'))
+ if(plan.walkOnly&&[...day.rows.map(r=>r.leg),day.home,day.rest?.leg].some(l=>l&&!l.walking))issues.push(tr('徒歩範囲外|도보 범위 초과|Beyond walking range'))
  for(const r of day.rows){
   if(r.meal?.id==='marine-reilly'){
    const last=[12,1,2].includes(Number(r.date.slice(5,7)))?945:975
@@ -281,7 +316,14 @@ const baseOf=()=>privatePoint(plan.base)||db[plan.base]||lodgings.find(h=>h.id==
 const metres=(a,b)=>a===b?0:Number.isFinite(walk(a.id,b.id))?walk(a.id,b.id):Math.round(distance(a,b)*1300);
 // Design values until timed on site: stroller walk 50 m/min; transit 15 min access + 2.5 min/km.
 // line: no road-network distance for this pair, so m is straight line × 1.3.
+const legCache=new Map()
 function legInfo(a,b){
+ const k=a.id+'>'+b.id+(plan.buggy?'+':'')
+ let v=legCache.get(k)
+ if(!v)legCache.set(k,v=measureLeg(a,b))
+ return {...v} // callers stamp their own start time on it
+}
+function measureLeg(a,b){
  const m=metres(a,b), known=legs.find(l=>l.a===a.id&&l.b===b.id||l.a===b.id&&l.b===a.id);
  const timed=a.extra?.['route:'+b.id]
  if(timed?.value)return {m,walking:m<=1500&&!known,line:!Number.isFinite(walk(a.id,b.id)),known,min:timed.value,estimate:false,timed}
@@ -290,44 +332,147 @@ function legInfo(a,b){
 }
 // Clock times for a route from the start time, plus feeding and nap checks.
 // pos is the stop an event is listed after (-1 before the first stop).
+// With a stay as the base, the family goes back for the nap before the first visit that would run into it
+// (rest.after = number of stops before the nap). A day that simply ends before nap time naps there too (rest.closing).
+const stayBase=()=>{const b=baseOf();return b&&(b.type==='hotel'||b.type==='pin')?b:null}
+// Playgrounds and seats from map data. Nobody has checked them on site, and the app says so.
+const spots=key=>(evidence.nearby?.[key]||[]).map(([lat,lon,osm,names])=>({id:'osm:'+osm,osm,type:'pin',point:[lat,lon],names}));
+const playgrounds=spots('play'),seats=spots('seats');
+const spotName=q=>q.names?q.names[lang]||q.names[0]:tr('公園の遊び場|공원 놀이터|Park playground|公园游乐场');
+const mapNote=()=>tr('地図データ|지도 자료|Map data|地图数据')+' '+evidence.nearby.at+' · '+tr('現地未確認|현장 미확인|not checked on site|未实地确认');
+const spotLink=(from,q,label=spotName(q))=>`<a class="textlink" target="_blank" rel="noopener" href="${directions(from,q)}">${label}${icon('external')}</a>`;
+const seatLabel='ベンチ・あずまや|벤치·쉼터|Bench or shelter|长椅·凉亭';
+// A seat close to the straight line between two stops, as near the middle as possible.
+function seatBetween(a,b){
+ const d=distance(a,b),off=q=>Math.abs(distance(a,q)-distance(q,b));
+ return seats.filter(q=>distance(a,q)+distance(q,b)-d<=rules.breaks.seat&&Math.min(distance(a,q),distance(q,b))>=d/4).sort((x,y)=>off(x)-off(y))[0];
+}
+// Playground and seats around a place, for its detail page.
+function nearbyPanel(p){
+ const play=nearestPlay(p),near=seats.filter(q=>distance(p,q)<=.25).sort((a,b)=>distance(p,a)-distance(p,b));
+ if(!play&&!near.length)return '';
+ const far=q=>tr('直線 |직선 |Direct |直线 ')+km(distance(p,q)*1000);
+ return `<h3>${tr('近くで遊ぶ・休む|근처에서 놀기·쉬기|Play and rest nearby|附近玩耍与休息')}</h3><ul class="plain">
+ ${play?`<li><b>${tr('遊び場|놀이터|Playground|游乐场')}</b><span>${spotLink(p,play)} · ${far(play)}</span></li>`:''}
+ ${near.length?`<li><b>${tr(seatLabel)}</b><span>${spotLink(p,near[0],tr('いちばん近い所|가장 가까운 곳|Nearest|最近的一处'))} · ${far(near[0])} · ${tr('250 m以内に|250 m 안에 |Within 250 m: |250 m内 ')}${near.length}${tr('か所|곳||处')}</span></li>`:''}</ul>
+ <small>${mapNote()} · <a href="https://www.openstreetmap.org/${(play||near[0]).osm}" target="_blank" rel="noopener">© OpenStreetMap ↗</a></small>`;
+}
+const playNear=new Map()
+function nearestPlay(p){
+ if(!playNear.has(p.id))playNear.set(p.id,playgrounds.filter(q=>distance(p,q)<=rules.breaks.reach).sort((a,b)=>distance(p,a)-distance(p,b))[0]);
+ return playNear.get(p.id);
+}
+// The day as shown: the timetable plus a meal and some free play, added only where nothing else gets worse.
+// Route search uses the bare timetable, so breaks never change which places are suggested.
 function schedule(stops){
- const base=baseOf(), rows=[];
- let t=mins(plan.start), prev=base;
+ let day=timetable(stops);
+ if(!plan.play||!stops.length)return day;
+ const breaks=[],plain=day,b=rules.breaks,napAt=napTime(),bad=d=>d.events.filter(e=>!e.ok).length;
+ const add=x=>{
+  const next=timetable(stops,[...breaks,x]),e=next.events.find(e=>e.type==='play');
+  if(next.nap!==plain.nap||next.half!==plain.half||next.rest?.at!==plain.rest?.at||next.rest?.after!==plain.rest?.after||bad(next)>bad(plain)||next.end>=1440||constraints(next).length>constraints(plain).length)return false;
+  if(x.type==='play'&&(e.end>b.dusk[+![11,12,1,2].includes(+plan.date.slice(5,7))]||plan.napMin&&e.at<napAt+plan.napMin&&e.end>napAt))return false;
+  breaks.push(x);day=next;return true;
+ };
+ const lunch=day.events.find(e=>e.type==='feed'&&e.ok&&e.at>=b.lunch[0]&&e.at<=b.lunch[1]&&stops[e.pos]===e.place&&(level(e.place,'f')===2||isFood(e.place)));
+ if(lunch&&!day.rows[lunch.pos].meal&&!day.rows[lunch.pos].pause)add({type:'meal',after:lunch.pos,at:lunch.at,min:b.min});
+ // Free play is for children who walk, on dry days, unless a stop is already a play facility.
+ if(!plan.rain&&Math.max(plan.age,plan.sibling)>0&&!stops.some(p=>p.id.endsWith('play')||['aikuru','anpan'].includes(p.id))){
+  // During a park visit first, then before the nap, then the closest playground.
+  const late=x=>+(!!plan.napMin&&x.r.leave>napAt);
+  day.rows.map((r,after)=>{
+   const place=nearestPlay(r.p),walk=place&&legInfo(r.p,place).min;
+   return {r,place,x:{type:'play',after,min:b.min,walk,place,during:!indoor.has(r.p.id)&&r.leave-r.arrive>=b.min+walk*2}};
+  }).filter(x=>x.place).sort((x,y)=>y.x.during-x.x.during||late(x)-late(y)||distance(x.r.p,x.place)-distance(y.r.p,y.place)).some(({x})=>add(x));
+ }
+ return day;
+}
+function timetable(stops,breaks=[]){
+ const base=baseOf(), rows=[], hotel=stayBase();
+ const s=mins(plan.start), a=napTime(), len=plan.napMin;
+ const napping=!!(len&&stops.length&&a+len>s), canRest=napping&&hotel&&len>=rules.nap.hotelMin&&(a>s||a===s&&arriving());
+ let t=s, prev=base, rest=null;
+ const outdoor=plan.buggy&&!plan.rain&&!rules.nap.winter.includes(+plan.date.slice(5,7)), extra=[];
+ // Reaching the stay this much after nap time still leaves a nap that counts as fine.
+ const late=Math.floor(len*(1-rules.nap.ok));
  for(const p of stops){
+  const meal=p.food?.find(f=>f.id===plan.mealId)
+  const pause=meal?45:plan.pause&&rows.length%2===1?30:0,delay=plan.delays[p.id]||0;
+  // A meal is eaten at the stop at its usual time, and the visit gets that much longer.
+  const eat=breaks.find(x=>x.type==='meal'&&x.after===rows.length);
+  let length=(stay[p.id]||60)+pause+delay+(eat?.min||0);
+  if(canRest&&!rest){
+   const done=t+(prev&&prev!==p?legInfo(prev,p).min:0)+length+(p!==base?legInfo(p,base).min:0);
+   const back=prev!==base?legInfo(prev,base):null;
+   if(done>a+late&&(!back||back.min*2<=rules.nap.roundTrip&&t+back.min<=a+late)){
+    if(back){back.start=t;t+=back.min}
+    const from=Math.max(a,t);
+    rest={after:rows.length,leg:back,arrive:t,at:from,end:from+len};
+    t=rest.end;prev=base;
+   }
+  }
   const leg=prev&&prev!==p?legInfo(prev,p):null;
   if(leg){leg.start=t;t+=leg.min}
   // date: the calendar day of arrival, so stops after midnight are checked against the next day's closures.
   const arrive=t;
-  const meal=p.food?.find(f=>f.id===plan.mealId)
-  const pause=meal?45:plan.pause&&rows.length%2===1?30:0,delay=plan.delays[p.id]||0
-  rows.push({p,leg,meal,pause,delay,arrive,leave:t+=(stay[p.id]||60)+pause+delay,date:addDays(plan.date,Math.floor(arrive/1440))});
+  // A stroller nap at an open-air stop: stay until the child has slept.
+  if(napping&&!rest&&outdoor&&napOk.has(p.id)&&arrive<=a+late&&arrive+length>a)length=Math.max(length,a+len-arrive);
+  rows.push({p,leg,meal,pause,delay,arrive,leave:t+=length,date:addDays(plan.date,Math.floor(arrive/1440))});
+  // A break starts and ends at the stop; walk is one way.
+  // Inside an open-air visit (x.during) it takes no extra time.
+  for(const x of breaks)if(x.type==='play'&&x.after===rows.length-1){
+   const at=x.during?t-x.walk-x.min:t+x.walk;
+   extra.push({type:x.type,at,end:at+x.min,ok:true,place:x.place,walk:x.walk,during:!!x.during,pos:x.after});
+   if(!x.during)t+=x.walk*2+x.min;
+  }
   prev=p;
  }
  const home=base&&stops.length&&base!==stops.at(-1)?legInfo(stops.at(-1),base):null;
  if(home)home.start=t;
  const end=t+(home?home.min:0), events=[];
+ // With a stroller the nap can start on the way back and go on at the stay.
+ const homeBy=canRest&&plan.buggy?a+len-1:a+late;
+ if(canRest&&!rest&&end<=homeBy)rest={after:rows.length,closing:true,arrive:end,at:Math.max(a,end),end:end<=a+late?Math.max(a,end)+len:a+len};
+ // On the departure day the stay is theirs only until they leave for the airport.
+ const out=leaving()&&plan.until?mins(plan.until):Infinity;
+ if(rest?.closing&&rest.end>out)rest=out>rest.at?{...rest,end:out}:null;
  const after=at=>rows.findLastIndex(r=>r.arrive<=at);
  const fits=p=>youngest()<2?level(p,'n')===2:level(p,'f')===2||isFood(p);
- if(plan.feed&&rows.length)for(let at=mins(plan.start)+plan.feed;at<rows.at(-1).leave;at+=plan.feed){
+ const inRest=at=>rest&&at>=rest.arrive&&at<rest.end;
+ if(plan.feed&&rows.length)for(let at=s+plan.feed;at<rows.at(-1).leave;at+=plan.feed){
+  // The family's own room counts as a confirmed place.
   const near=rows.find(r=>r.arrive<=at&&at<=r.leave&&fits(r.p));
-  events.push({type:'feed',at,ok:!!near,place:near?.p,pos:near?rows.indexOf(near):after(at)});
+  events.push({type:'feed',at,ok:!!near||!!inRest(at),place:near?.p||(inRest(at)?hotel:undefined),pos:near?rows.indexOf(near):after(at)});
+  const eat=breaks.find(x=>x.type==='meal'&&x.at===at);
+  if(eat)events.at(-1).end=at+eat.min;
  }
- // Only the part of the nap inside the trip (start → back) is judged. Transfers and stroller walks count as nap time;
- // other visits overlapping it are listed. A nap wholly before the start or after the end is left out.
+ // Every minute of the nap window is either possible (at the stay, in a stroller) or hard.
  let nap='off';
- if(plan.napMin&&rows.length){
-  const a=mins(plan.napAt),b=a+plan.napMin,s=mins(plan.start),inTrip=Math.max(0,Math.min(b,end)-Math.max(a,s));
-  const overlap=r=>Math.max(0,Math.min(b,r.leave)-Math.max(a,r.arrive));
-  if(!inTrip)nap='outside';
-  else{
-   const clash=rows.filter(r=>!napOk.has(r.p.id)&&overlap(r)>0),busy=clash.reduce((n,r)=>n+overlap(r),0);
-   nap=busy>inTrip/2?'clash':inTrip<plan.napMin?'partial':'ok';
-   const at=Math.max(a,s);
-   events.push({type:'nap',at,end:Math.min(b,end),ok:nap!=='clash',status:nap,inTrip,busy,clash:clash.map(r=>r.p),
-    feeds:events.filter(e=>e.type==='feed'&&e.at>=a&&e.at<b).map(e=>e.at),pos:after(at)});
+ if(napping){
+  const b=a+len;
+  const legs=rows.map(r=>r.leg).concat(home,rest?.leg).filter(Boolean);
+  let atHotel=0,inStroller=0;
+  const hard=new Map();
+  const inside=(x,y)=>Math.max(0,Math.min(b,y)-Math.max(a,x));
+  // At the stay: before leaving, during the rest, and once back. Without a base the way back is unknown, so it needs a margin.
+  atHotel+=inside(-Infinity,s)+(rest?inside(rest.arrive,rest.end):0);
+  if(base||end<=a-rules.nap.homeBuffer)atHotel+=inside(rest?.closing?rest.end:end,out);
+  for(const r of rows){
+   const n=inside(r.arrive,r.leave);
+   if(!n)continue;
+   if(outdoor&&napOk.has(r.p.id))inStroller+=n;else hard.set(r.p,(hard.get(r.p)||0)+n);
   }
+  if(plan.buggy)for(const l of legs)inStroller+=inside(l.start,l.start+l.min);
+  const share=(atHotel+inStroller)/len;
+  nap=share>=rules.nap.ok?'ok':share>=rules.nap.partial?'partial':'clash';
+  events.push({type:'nap',at:a,end:b,ok:nap==='ok',status:nap,mode:inStroller>atHotel?'stroller':'hotel',
+   busy:[...hard.values()].reduce((n,v)=>n+v,0),clash:[...hard.keys()],
+   feeds:events.filter(e=>e.type==='feed'&&e.at>=a&&e.at<b).map(e=>e.at),pos:after(a)});
  }
- return {rows,home,end,events,nap};
+ // A day that is back by nap time is a morning outing, never a full day.
+ const half=!!(len&&rows.length&&s<a&&end<=homeBy);
+ events.push(...extra);
+ return {rows,home,end,events,nap,rest,half};
 }
 function coverage(stops){
  return plan.needs.map(k=>{
@@ -340,7 +485,8 @@ const wide=()=>matchMedia('(min-width:1024px)').matches;
 const routeTitle='コース編集|일정 편집|Edit route';
 const backToAuto='自動提案に戻す|자동 추천으로 돌아가기|Use suggested trip';
 const noDistance='一部区間の徒歩距離を確認できません。手動で並べ替えてください。|일부 구간의 도보 거리 자료가 없어 직접 순서를 정해야 해요.|Walking distance unavailable for some stops. Reorder manually.';
-const walk=(a,b)=>walkingMetres[walkingIds.indexOf(a)]?.[walkingIds.indexOf(b)]??Infinity;
+const walkAt=new Map(walkingIds.map((id,i)=>[id,i]))
+const walk=(a,b)=>walkingMetres[walkAt.get(a)]?.[walkAt.get(b)]??Infinity;
 const km=m=>!Number.isFinite(m)?'—':m<995?Math.round(m/10)*10+' m':(m/1000).toFixed(1)+' km';
 const totalWalk=ids=>ids.slice(1).reduce((sum,id,i)=>sum+walk(ids[i],id),0);
 const custom=()=>Array.isArray(plan.manual)&&plan.manual.length&&plan.manual.every(id=>Object.hasOwn(db,id));
@@ -363,7 +509,7 @@ function fillGaps(ids,allow,excluded=[]){
    for(let i=1;i<route.length;i++){
     const a=route[i-1],b=route[i],left=walk(a,id),right=walk(id,b);
     const detour=left+right-walk(a,b);
-    if(constraints(schedule([...route.slice(0,i),id,...route.slice(i)].map(x=>db[x]))).length)continue;
+    if(constraints(timetable([...route.slice(0,i),id,...route.slice(i)].map(x=>db[x]))).length)continue;
     if(!Number.isFinite(detour)||detour>2000||Math.min(left,right)>1500)continue;
     const score=benefit*3000-detour;
     if(!best||score>best.score)best={score,id,i};
@@ -379,13 +525,13 @@ function shortest(ids,allow,excluded){
  if(!Number.isFinite(totalWalk(ids))||ids.length<3)return ids.slice();
  const original=fillGaps(ids,allow,excluded);
  const baseline=coverage(original.map(id=>db[id]));
- let best=ids.slice(),cost=constraints(schedule(original.map(id=>db[id]))).length?Infinity:totalWalk(original);
+ let best=ids.slice(),cost=constraints(timetable(original.map(id=>db[id]))).length?Infinity:totalWalk(original);
  function visit(order,remaining){
   if(!remaining.length){
    const path=[ids[0],...order,ids.at(-1)];
    const complete=fillGaps(path,allow,excluded);
    if(baseline.some(({k,best})=>best>0&&!complete.some(id=>level(db[id],k)>=best)))return;
-   const candidate=schedule(complete.map(id=>db[id]))
+   const candidate=timetable(complete.map(id=>db[id]))
    if(candidate.end>=1440||constraints(candidate).length)return
    const m=totalWalk(complete);
    if(m<cost){cost=m;best=path}
@@ -430,7 +576,7 @@ function tripIssues(stops,day){
 }
 // How times and distances were worked out. Said once per trip, not on every row.
 function distanceNote(day){
- const all=[...day.rows.map(r=>r.leg),day.home].filter(Boolean),walks=all.filter(l=>l.walking),rides=all.filter(l=>!l.walking);
+ const all=[...day.rows.map(r=>r.leg),day.home,day.rest?.leg].filter(Boolean),walks=all.filter(l=>l.walking),rides=all.filter(l=>!l.walking);
  const sum=a=>a.reduce((n,l)=>n+l.m,0);
  return `<details class="more"><summary>${tr('時間と距離の計算方法|시간과 거리 계산 방법|How times and distances are estimated|时间和距离的计算方法')}</summary>
  <p>${walks.length?tr('徒歩区間 |도보 구간 |Walking legs ')+walks.length+' · '+tr('合計 約 |합계 약 |total ≈ ')+km(sum(walks)):tr('徒歩区間なし|도보 구간 없음|No walking legs')}</p>
@@ -453,23 +599,57 @@ for(const p of Object.values(db).filter(p=>['park','spot'].includes(p.type))){
  groupsByArea[0].push(group)
  if(nearest<2.4)groupsByArea[zone.indexOf(nearest)+1].push(group)
 }
+// Places already planned or visited on other days of this trip (the run of saved dates around this one).
+// Uses the stored stops, never another recommend() call.
+function tripUsed(){
+ const used=new Set()
+ for(const step of [-1,1])for(let d=addDays(plan.date,step);days[d];d=addDays(d,step))for(const id of days[d].kept||days[d].manual||[])used.add(id)
+ for(const [d,v] of Object.entries(progress))if(d!==plan.date)for(const id of v.done)used.add(id)
+ return used
+}
+const walkMetres=day=>[...day.rows.map(r=>r.leg),day.home,day.rest?.leg].reduce((n,l)=>n+(l?.walking?l.m:0),0)
+const indoorCount=stops=>stops.filter(p=>indoor.has(p.id)).length
+// One screen asks for the same day several times: reuse the answer while nothing it depends on changes.
+const recommendCache=new Map()
 function recommend(){
  if(custom())return manualTrip();
+ if(moving())return {stops:[],options:[],focus:null,usingFocus:false,missing:[],checks:[],links:[],why:tr(movingLabel),key:''};
+ const key=JSON.stringify([{...plan,play:false},[...tripUsed()],lang,today])
+ let v=recommendCache.get(key)
+ if(!v){
+  if(recommendCache.size>=32)recommendCache.clear()
+  recommendCache.set(key,v=search())
+ }
+ return v
+}
+function search(){
  const {short,area,rain,needs}=plan,age=youngest();
  const themed=destinations.some(([key])=>key===plan.interest);
  const limit=short?2:Math.min([2,3,4,4][age],themed?3:4);
+ const napStart=mins(plan.napAt),napDay=!!plan.napMin&&napStart>mins(plan.start);
+ const afternoon=rules.nap.afternoon[age],hotel=napDay&&plan.napMin>=rules.nap.hotelMin?stayBase():null;
+ const used=tripUsed();
  const focus=Object.hasOwn(db,plan.focus)?db[plan.focus]:null;
  const eligible=p=>autoVisit(p,plan.date)&&p.type!=='medical'&&(!plan.mustR||level(p,'r')===2)&&(!plan.mustN||level(p,'n')===2)&&!ageBlocked(p)&&!strollerBlocked(p)&&!closed(p)&&(!rain||rainReady(p));
  const nearbyGroups=groupsByArea[area]
  const usingFocus=focus&&eligible(focus)&&(!area||nearbyGroups.some(g=>g.includes(focus.id))||districts[area].includes(focus.id));
  const groups=area?[districts[area],...nearbyGroups]:[...corridors,...nearbyGroups];
  if(usingFocus&&!area&&!groups.some(g=>g.includes(focus.id)))groups.push([focus.id]);
- const unique=new Map();
+ const unique=new Map(),seen=new Set();
  // Compare the whole trip first, then local support, age, walking burden and variety.
  function rate(stops){
   if(usingFocus&&!stops.includes(focus))return;
   const key=stops.map(p=>p.id).join(',');
-  if(unique.has(key))return;
+  if(seen.has(key))return unique.get(key);
+  seen.add(key);
+  const day=timetable(stops)
+  if(constraints(day).length||day.end>=1440)return
+  if(short&&stops.length>limit)return
+  if(napDay){
+   const later=day.rest?stops.length-day.rest.after:day.rows.filter(r=>r.arrive>=napStart+plan.napMin).length;
+   const asleep=!day.rest&&day.events.some(e=>e.type==='nap'&&e.ok&&e.mode==='stroller');
+   if(later>afternoon||stops.length-later-asleep>limit)return
+  }else if(stops.length>limit)return
   const checks=coverage(stops);
   const missing=checks.filter(c=>c.best<=0).map(c=>c.k);
   let score=-1000*missing.length-60*checks.filter(c=>c.best===1).length;
@@ -496,39 +676,84 @@ function recommend(){
   score+=stops.length*9-16*Math.max(0,stops.filter(p=>!indoor.has(p.id)).length-1);
   const base=baseOf();
   if(base)score-=(distance(base,stops[0])+distance(stops.at(-1),base))*(short||age===0?5:1.6);
-  const day=schedule(stops)
-  if(constraints(day).length||day.end>=1440)return
   score-=day.rows.filter(r=>dayInfo(r.p,r.date).status!=='scheduled').length*22
+  score-=day.rows.reduce((n,r)=>n+doubtful(r.p,r.date).length,0)*15
   if(plan.buggy)score-=stops.filter(p=>p.extra?.stroller?.s!=='yes').length*4
   score-=30*day.events.filter(e=>!e.ok).length;
   if(missing.includes('f'))score-=26;
-  unique.set(key,{stops,score,checks,missing,links,key});
+  const unfed=day.events.filter(e=>e.type==='feed'&&!e.ok).length;
+  const blocks=!napDay?0:day.rest?(day.rest.after>0)+(stops.length>day.rest.after):(day.rows[0].arrive<napStart)+(day.rows.at(-1).leave>=napStart+plan.napMin);
+  const r={stops,score,checks,missing,links,key,day,liked:+stops.some(likes),
+   // Order of importance: nap clash, unconfirmed feed or meal, repeats, short nap, whole day.
+   tier:[+(day.nap==='clash'),+(unfed>0),stops.filter(p=>p!==focus&&used.has(p.id)).length,+(day.nap==='partial'),-blocks]};
+  unique.set(key,r);
+  return r;
  }
- for(const group of groups){
-  const pool=group.map(id=>db[id]).filter(Boolean).filter(eligible);
+ const compare=(a,b)=>{
+  for(let i=0;i<a.tier.length;i++)if(a.tier[i]!==b.tier[i])return a.tier[i]-b.tier[i];
+  return b.liked-a.liked||b.score-a.score;
+ };
+ const pools=groups.map(group=>group.map(id=>db[id]).filter(Boolean).filter(eligible));
+ const all=Object.values(db).filter(eligible);
+ for(const pool of [...pools,...(area?[]:all.map(p=>[p]))])
   for(let mask=1;mask<2**pool.length;mask++){
    const stops=pool.filter((p,i)=>mask&(1<<i));
    if(stops.length>limit)continue;
    if(stops.length>1&&stops.some((p,i)=>i&&distance(p,stops[i-1])>6))continue;
    rate(stops);
   }
+ // Around the nap: join the best mornings with what is possible after waking.
+ let later=0
+ if(hotel){
+  const mornings=[...unique.values()].filter(r=>r.day.half&&r.day.rest&&legInfo(r.stops.at(-1),hotel).min*2<=rules.nap.roundTrip).sort(compare).slice(0,12);
+  const tails=new Map((area?pools.flat():all).map(p=>[p.id,[p]]));
+  if(afternoon>1)for(const pool of pools)for(const p of pool)for(const q of pool)if(p!==q&&pool.indexOf(p)<pool.indexOf(q)&&distance(p,q)<=6)tails.set(p.id+','+q.id,[p,q]);
+  for(const m of mornings)for(const tail of tails.values()){
+   if(tail.some(p=>m.stops.includes(p)))continue;
+   const r=rate([...m.stops,...tail]);
+   if(r?.day.rest&&!r.day.rest.closing&&r.day.rest.after===m.stops.length)later++
+  }
  }
- const ranked=[...unique.values()].sort((a,b)=>Number(b.stops.some(likes))-Number(a.stops.some(likes))||b.score-a.score);
- const top=ranked[0];
+ // No way back to a stay for the nap: join the best mornings with a stroller nap in the open air, then the afternoon.
+ if(napDay&&!later&&plan.buggy&&!rain&&!rules.nap.winter.includes(+plan.date.slice(5,7))){
+  const usable=area?pools.flat():all;
+  const join=(r,p)=>!r.stops.includes(p)&&distance(r.stops.at(-1),p)<=6&&rate([...r.stops,p]);
+  const naps=[...unique.values()].filter(r=>r.day.half).flatMap(r=>usable.filter(p=>napOk.has(p.id)).map(p=>join(r,p))).filter(r=>r&&!r.tier[0]&&!r.tier[1]);
+  for(const r of naps.sort(compare).slice(0,12))for(const p of usable)join(r,p);
+ }
+ const ranked=[...unique.values()].sort(compare);
+ // A saved day keeps the places it was given until the family changes it.
+ const stored=plan.kept?.length?plan.kept.map(id=>db[id]):null;
+ const kept=stored&&rate(stored);
+ const top=ranked[0]||kept;
+ const clean=ranked.some(r=>!r.tier[0]&&!r.tier[1]);
  if(!top)return {stops:[],options:[],focus,usingFocus:false,missing:[],checks:[],links:[],why:tr(emptyReason),key:''}
- const options=[top];
- for(const r of ranked){
-  if(options.length>=3||r.missing.length>top.missing.length)break;
-  if(options.every(o=>r.stops.some(p=>!o.stops.includes(p))))options.push(r);
+ // Alternatives differ from the first in at least half of their stops and are no worse for nap or feeding.
+ const options=[{...top,label:'基本|기본|Main|基本'}];
+ const share=r=>indoorCount(r.stops)/r.stops.length;
+ const pool=ranked.filter(r=>r.tier[0]<=top.tier[0]&&r.tier[1]<=top.tier[1]&&r.tier[2]<=top.tier[2]&&r.missing.length<=top.missing.length);
+ const differs=r=>options.every(o=>r.stops.filter(p=>!o.stops.includes(p)).length*2>=r.stops.length);
+ const calmer=pool.filter(r=>walkMetres(r.day)<walkMetres(top.day)&&differs(r)).sort((a,b)=>compare(a,b)||walkMetres(a.day)-walkMetres(b.day))[0];
+ if(calmer)options.push({...calmer,label:'歩きを少なく|덜 걷는 코스|Less walking|少走路'});
+ if(!rain){
+  const inside=share(top)<=.5;
+  const other=pool.find(r=>(inside?share(r)>.5&&share(r)>share(top):share(r)<1)&&differs(r));
+  if(other)options.push({...other,label:inside?'屋内中心|실내 위주|Mostly indoors|以室内为主':'屋外も|야외 포함|With outdoor time|含户外'});
  }
- const winner=options.find(o=>o.key===plan.pick)||top;
+ const winner=kept||options.find(o=>o.key===plan.pick)||options[0];
  const featured=winner.stops.find(p=>!indoor.has(p.id));
  const meal=needs.includes('f')&&winner.stops.find(p=>level(p,'f')>0);
  const why=rain?tr('雨の日は屋内を中心に。移動中の雨にご注意ください。|실내 위주로 골랐어요. 장소 사이에서는 비에 대비하세요.|Indoor stops first. Transfers may be exposed to rain.'):
  featured?name(featured)+tr('で外の時間も楽しめます。|에서 야외 활동을 즐겨보세요.| · Enjoy some time outdoors.'):
  tr('お子さんのペースで巡りましょう。|아이의 속도에 맞춰 둘러보세요.|Explore at your child’s pace.');
  const reason=meal?tr('持参した食事は||Packed food at ')+name(meal)+tr('で。利用条件をご確認ください。|에서 지참 식사가 가능해요. 이용 조건을 확인하세요.|. Check restrictions.') :why;
- return {...winner,why:reason,options,focus,usingFocus};
+ // One line when nothing follows the nap.
+ let noAfternoon=''
+ if(hotel&&(winner.day.rest?.closing||winner.day.half))noAfternoon=plan.until&&napStart+plan.napMin+60>mins(plan.until)?
+  tr('帰着期限のため、お昼寝の後の予定は入れていません。|귀가 마감 때문에 낮잠 뒤 일정은 넣지 않았어요.|Nothing after the nap because of your return time.'):
+  later?tr('午後の候補は授乳・食事の場所などが確認できないため入れていません。|오후 후보는 수유·식사 장소 등이 확인되지 않아 넣지 않았어요.|Afternoon options were left out: feeding or meals are unconfirmed.'):
+  tr('営業時間・移動・条件が合う午後の場所がないため、入れていません。|운영시간·이동·조건에 맞는 오후 장소가 없어 넣지 않았어요.|No place after the nap fits hours, travel and your conditions.');
+ return {...winner,why:reason,options,focus,usingFocus,clean,noAfternoon,repeated:winner.stops.filter(p=>p!==focus&&used.has(p.id))};
 }
 const heartTitle=id=>saved.has(id)?tr('保存を解除|저장 해제|Unsave'):tr('保存する|저장하기|Save');
 function photoCredit(id){
@@ -561,7 +786,7 @@ const badges=(p,keys=[...p.tags])=>keys.map(k=>`<span class="badge ${stateClass(
 function facts(p){
  const status=stateLabels;
  return Object.entries(p.facilities).map(([k,f])=>{
-  const old=f.at&&(Date.parse(today)-Date.parse(f.at))/864e5>180;
+  const old=f.at&&(Date.parse(today)-Date.parse(f.at))/864e5>rules.fresh.official;
   const source=originLabels[f.by]|| (f.by==='field'?onSite:f.by==='report'?'利用者からの情報|이용자 제보|Visitor report':'公式案内による|공식 안내 기준|From official info');
   const url=f.u||p.urls[0];
   return `<li class="${old?'stale':''}">${icon(glyph[k])}<span>${tr(tags[k])}</span><b class="state ${stateClass(p,k)}">${tr(status[f.s]||unmatched)}${level(p,k)<0?' · '+tr(restricted):''}</b>
@@ -609,6 +834,7 @@ function settingsView(){
  <button type="button" data-pickbase>${icon('pin')}${tr('地図で出発地を指定|지도에서 직접 지정|Pick on map')}</button>
  <div class="pair"><label class="field">${tr('出発時刻|출발 시각|Start time')}<input type="time" required name="start" value="${plan.start}"></label>
  <label class="field">${tr('帰着期限（当日）|귀가 마감 (당일)|Return by (same day)')}<input type="time" name="until" value="${plan.until}"></label></div>
+ ${plan.flight?`<p>${tr(airportNote)}</p>`:''}
  <details class="more"><summary>${tr('行き先と移動|장소와 이동|Places and travel|地点和移动')}</summary>
  ${interestField()}
  <label class="field">${tr('エリア|지역|Area')}<select name="area">${areas.map((s,i)=>`<option value="${i}" ${plan.area===i?'selected':''}>${tr(s)}</option>`).join('')}</select></label>
@@ -616,6 +842,7 @@ function settingsView(){
  ${check('rain','雨の日（屋内中心）|비 오는 날 (실내 위주)|Rainy day (indoors)|雨天（以室内为主）')}
  ${check('short','移動を少なく（最大2か所）|짧은 일정 (최대 2곳)|Short trip (up to 2 stops)')}
  ${check('walkOnly','徒歩のみ（各区間1.5km以内）|도보만 (구간별 1.5km 이내)|Walk only (max 1.5 km per leg)')}
+ ${check('play','食事と遊び場の時間を入れる（各30分・無理のない日だけ）|식사·놀이터 시간 넣기 (각 30분, 여유가 있을 때만)|Add meal and playground time (30 min each, only when it fits)|加入用餐和游乐场时间（各30分钟，仅在时间允许时）')}
  ${check('pause','2か所ごとに30分休憩|두 곳마다 30분 식사·휴식|30 min meal / rest after every two stops')}</details>
  <details class="more" ${plan.mustN||plan.mustR?'open':''}><summary>${tr('必須・優先設備|필수·선호 시설|Facility requirements')}</summary>
  ${check('mustN','全訪問先で授乳室必須|모든 방문지에 수유실 필수|Require nursing at every stop')}
@@ -643,8 +870,9 @@ function legRow(a,b,leg){
  return `<a class="leg" target="_blank" rel="noopener" href="${directions(a,b)}">${icon(leg.walking?'route':'train')}<span>${legHow(leg)} · ${tr(about)}${leg.min}${tr(perMin)}</span>${icon('external')}</a>${walkBreak(a,b,leg)}`;
 }
 function eventRows(day,pos){
- return day.events.filter(e=>e.pos===pos).map(e=>{
+ return day.events.filter(e=>e.pos===pos&&!(e.type==='nap'&&day.rest&&e.status==='ok')).map(e=>{
   const infant=youngest()<2;
+  if(isBreak(e))return breakRow(e,day.rows[e.pos].p);
   const text=e.type==='nap'?napText(e):
    e.ok?tr(infant?'授乳・ミルク|수유·분유|Feed':'食事・おやつ|식사·간식|Meal or snack')+' · '+name(e.place):
    tr(infant?'この時間の授乳室は未確認です。前後の場所で済ませましょう。|이 시간에 이용할 수유실은 미확인이에요. 앞뒤 장소에서 미리 해 두세요.|No confirmed nursing room at this time. Feed before or after.':
@@ -652,44 +880,67 @@ function eventRows(day,pos){
   return `<p class="event ${e.ok?'':'warn'}">${icon(e.type==='nap'?'moon':infant?'bottle':'food')}<span><b>${clock(e.at)}</b> ${text}</span></p>`;
  }).join('');
 }
-// Nap note: which visits it clashes with, a feed inside the nap, or the part outside the trip.
+// Time set aside: a meal (a feed with an end) or free play.
+const isBreak=e=>e.type==='play'||e.type==='feed'&&!!e.end;
+const breakHead=e=>e.type==='feed'?tr('食事の時間|식사 시간|Meal time|用餐时间')+' · '+name(e.place):tr('遊び場で自由に遊ぶ|놀이터에서 놀기|Free play|自由玩耍')+' · '+spotName(e.place);
+const breakRow=(e,from)=>`<p class="event">${icon(e.type==='feed'?'food':'play')}<span><b>${clock(e.at)}–${clock(e.end)}</b> ${e.type==='feed'?breakHead(e)+' +'+(e.end-e.at)+tr(perMin):`${tr('遊び場で自由に遊ぶ|놀이터에서 놀기|Free play|自由玩耍')} · ${spotLink(from,e.place)} · ${tr('徒歩 約|걸어서 약 |walk ≈ |步行约')}${e.walk}${tr(perMin)}${e.during?' · '+tr('滞在時間に含む|머무는 시간에 포함|within the visit|包含在停留时间内'):''} · ${mapNote()}`}</span></p>`;
+const napHead=e=>tr(e.status==='clash'?'お昼寝が難しい日程です|낮잠 자기 어려운 일정이에요|Hard to nap on this plan|这个行程很难午睡':
+ e.status==='partial'?'お昼寝の時間が短めです|낮잠 시간이 짧아요|Short nap time|午睡时间偏短':
+ e.mode==='stroller'?'ベビーカーでお昼寝できます|유모차에서 낮잠 가능|Stroller nap possible|可以在婴儿车里午睡':
+ stayBase()?'宿でお昼寝|숙소에서 낮잠|Nap at your stay|在住处午睡':'お昼寝の時間と重なりません|낮잠 시간과 겹치지 않아요|Clear of nap time|不与午睡时间冲突')
+// Nap note: the visits it runs into and a feed inside the nap.
 function napText(e){
- const span=`${clock(mins(plan.napAt))}–${clock(mins(plan.napAt)+plan.napMin)}`;
+ const span=`${clock(e.at)}–${clock(e.end)}`;
  const feed=e.feeds.length?' '+tr('授乳・食事（|수유·식사(|A feed or meal (')+e.feeds.map(clock).join(', ')+tr('）もお昼寝の時間に入ります。|)도 낮잠 시간에 들어가요.|) also falls in the nap.'):'';
- if(e.status==='clash')return tr('お昼寝|낮잠|Nap')+` ${span} · `+e.clash.map(name).join('・')+tr('の見学と|의 관람과 | overlaps by ')+e.busy+tr('分重なります。短い日程や順番の変更を検討してください。|분 겹쳐요. 짧은 일정이나 순서 변경을 고려하세요.| min. Consider a shorter trip or a new order.')+feed;
- if(e.status==='partial')return tr('お昼寝|낮잠|Nap')+` ${span} · `+tr('お出かけ中は|외출 중에는 |Only ')+e.inTrip+tr('分だけです。残りは出発前か帰宅後に。|분만 해당해요. 나머지는 출발 전이나 귀가 후에 재워 주세요.| min fall in the trip; plan the rest before you leave or after you return.')+(e.busy?` (${tr('重なる見学|겹치는 관람|Overlapping visit')}: ${e.clash.map(name).join('・')} ${e.busy}${tr(perMin)})`:'')+feed;
- const minor=e.busy?` (${tr('重なる見学|겹치는 관람|Overlapping visit')}: ${e.clash.map(name).join('・')} ${e.busy}${tr(perMin)})`:'';
- return tr('お昼寝|낮잠|Nap')+` ${span} · `+tr('移動中や散歩で寝かせられます|이동이나 산책 중에 재울 수 있어요|fits a transfer or a stroll')+minor+feed;
+ const busy=e.busy?` (${tr('重なる見学|겹치는 관람|Overlapping visit')}: ${e.clash.map(name).join('・')} ${e.busy}${tr(perMin)})`:'';
+ return `${napHead(e)} · ${span}${busy}${feed}`;
 }
+const napStay=rest=>`<p class="event">${icon('moon')}<span><b>${clock(rest.at)}–${clock(rest.end)}</b> ${tr('宿でお昼寝|숙소에서 낮잠|Nap at your stay|在住处午睡')}${rest.closing&&plan.buggy&&rest.at>mins(plan.napAt)?' · '+tr('帰り道のベビーカーから続けて|돌아오는 길 유모차에서부터 이어서|continues from the stroller ride back|从回程婴儿车上接着睡'):''}</span></p>`;
+const careKeys=()=>['n','d'].filter(k=>k!=='n'||plan.needs.includes('n'));
 // One vertical timeline for the open day. The family's settings sit in one line above it.
 function tripView(){
- const {stops,why,missing,checks,links,options,focus,usingFocus,key}=recommend();
- const day=schedule(stops),base=baseOf(),care=['n','d'].filter(k=>k!=='n'||plan.needs.includes('n'));
+ const {stops,why,missing,checks,links,options,focus,usingFocus,key,noAfternoon,repeated=[]}=recommend();
+ const day=schedule(stops),base=baseOf(),care=careKeys();
  choices=options;
  const excluded=Object.values(db).filter(p=>closed(p));
+ const rest=day.rest,mid=rest&&!rest.closing,choice=options.findIndex(o=>o.key===key),chosen=options[choice];
+ const nap=day.events.find(e=>e.type==='nap');
+ // Offered only when it changes something.
+ const breaks=d=>d.events.some(isBreak),canBreak=plan.play?breaks(day):breaks(withPlan({...plan,play:true},()=>schedule(stops)));
  const baseName=base&&(base.type==='pin'?name(base):`<button class="textlink" data-place="${base.id}">${name(base)}</button>`);
  return `${dayBar()}${hotelBanner()}
  <div class="conditions"><p>${summary()}</p><button data-settings>${tr('条件を変更|조건 수정|Edit|修改条件')}</button></div>
  <div class="split"><section id="result"><h1>${md(plan.date)}</h1>
  ${stops.length?`<p class="lead">${clock(mins(plan.start))} → ${clock(day.end)} · ${stops.length}${tr('か所|곳| stops')} <span class="badge">${tr(estimate)}</span></p>`:''}
+ ${flightNote()}
+ ${day.half?`<p class="lead"><span class="badge cond">${tr('午前だけのお出かけ|오전만 다녀오는 일정|Morning outing only|仅上午出行')}</span></p>`:''}
+ ${chosen&&options.length>1?`<p class="aside">${tr(chosen.label)} · ${tr('徒歩 |걷는 거리 |Walking |步行 ')}${km(walkMetres(day))} · ${tr('屋内 |실내 |Indoors |室内 ')}${indoorCount(stops)}/${stops.length}${nap?' · '+napHead(nap):''}</p>`:''}
+ ${noAfternoon?`<p class="aside">${noAfternoon}</p>`:''}
+ ${plan.napMin&&stops.length&&!stayBase()?`<p class="aside">${tr('宿を教えていただくと、お昼寝に戻る時間も計算します。|숙소를 알려 주시면 낮잠 때 돌아가는 시간까지 계산해요.|Tell us your stay and we will plan the way back for the nap.|告诉我们住处，即可计算回去午睡的时间。')} <button data-settings>${tr('宿を選ぶ|숙소 선택|Choose stay|选择住处')}</button></p>`:''}
+ ${plan.again?`<p class="warn">${tr('他の日の日程が変わり、場所が重なっています。|다른 날 일정이 바뀌어 겹치는 곳이 있어요.|Another day changed and now shares a place.|其他日期的行程已变更，地点有重复。')} <button data-again>${tr('おすすめを取り直す|다시 추천받기|Suggest again|重新推荐')}</button></p>`:
+ repeated.length&&!custom()?`<p class="aside">${tr('他に合う場所がないため、もう一度入れています：|다른 후보가 부족해 다시 넣었어요 · |Repeated for lack of other options: |没有其他合适地点，再次安排：')}${repeated.map(name).join(' · ')}</p>`:''}
  ${focus?`<button data-unpin>${icon('pin')}${name(focus)} · ${tr('指定を解除|지정 해제|Unpin')}</button>${!usingFocus?`<p class="warn">${tr('現在の条件では、指定の場所を日程に含められません。|현재 조건에 맞지 않아 지정한 장소를 제외했어요.|The selected stop does not fit your current settings.')}</p>`:''}`:''}
- ${stops.length?tripIssues(stops,day):`${nextChoices()}<button data-reset>${tr('条件をリセット|조건 초기화|Reset settings')}</button>`}
- ${stops.length?`<div class="timeline">${base?`<p class="event">${icon('home')}<span><b>${clock(mins(plan.start))}</b> ${tr('出発|출발|Start')} · ${baseName}</span></p>`+legRow(base,stops[0],day.rows[0].leg):''}
+ ${stops.length?tripIssues(stops,day):nextChoices()+(moving()?'':`<button data-reset>${tr('条件をリセット|조건 초기화|Reset settings')}</button>`)}
+ ${stops.length?`<div class="timeline">${base?`<p class="event">${icon('home')}<span><b>${clock(mins(plan.start))}</b> ${tr(arriving()?reachStay:'出発|출발|Start')} · ${baseName}</span></p>`+(mid&&!rest.after?'':legRow(base,stops[0],day.rows[0].leg)):''}
  ${eventRows(day,-1)}
  ${stops.map((p,i)=>{
   const r=day.rows[i],note=readLocal('note.'+p.id);
-  return `${i?legRow(stops[i-1],p,r.leg):''}<article class="stop"><button class="open" data-place="${p.id}">${thumb(p)}<span class="text"><span class="clock">${clock(r.arrive)}–${clock(r.leave)}</span><strong>${i+1}. ${name(p)}</strong>
+  const napBefore=mid&&rest.after===i,doubt=doubtful(p,r.date);
+  return `${napBefore?(i?legRow(stops[i-1],base,rest.leg):'')+napStay(rest)+legRow(base,p,r.leg):i?legRow(stops[i-1],p,r.leg):''}<article class="stop"><button class="open" data-place="${p.id}">${thumb(p)}<span class="text"><span class="clock">${clock(r.arrive)}–${clock(r.leave)}</span><strong>${i+1}. ${name(p)}</strong>
   <small>${closed(p,r.date)?tr(shut):hoursLabel(p,r.date)}</small><span class="badges">${badges(p,care)}</span></span></button>
+  ${doubt.length?`<p class="aside">${tr('要確認|확인 필요|Please check|需确认')} · ${doubt.map(k=>tr(k==='hours'?labels.hours:k==='meal'?labels.meal:tags[k])).join(' · ')}</p>`:''}
   ${note?`<button class="tripNote" data-tips="${p.id}">${escapeText(note)}</button>`:''}
   ${r.delay?`<p class="aside">+${r.delay}${tr(perMin)}</p>`:''}
   ${r.meal?`<p class="aside">${tr('食事・営業時間を確認|식사 · 매장 영업시간 확인|Meal · verify restaurant hours')} · ${name(r.meal)} · ${r.meal.floor} +45${tr(perMin)} <button data-clearmeal>${tr('外す|제거|Remove')}</button></p>`:r.pause?`<p class="aside">${tr('食事・休憩30分込み（場所は要確認）|식사·휴식 30분 포함 (장소 확인 필요)|Includes 30 min meal / rest, verify facilities')}</p>`:''}
   ${[...links[i]].map(([q,ks])=>`<p class="aside">${ks.map(k=>tr(tags[k])).join(' · ')} → ${stops.indexOf(q)+1}. ${name(q)} · ${tr('直線 |직선 |Direct ')}${km(distance(p,q)*1000)}</p>`).join('')}</article>${eventRows(day,i)}`}).join('')}
- ${day.home?legRow(stops.at(-1),base,day.home)+`<p class="event">${icon('home')}<span><b>${clock(day.end)}</b> ${tr('到着|도착|Back')} · ${baseName}</span></p>`:''}</div>${thumbCredits(stops)}`:''}
+ ${day.home?legRow(stops.at(-1),base,day.home)+`<p class="event">${icon('home')}<span><b>${clock(day.end)}</b> ${tr('到着|도착|Back')} · ${baseName}</span></p>`:''}${rest?.closing?napStay(rest):''}</div>${thumbCredits(stops)}`:''}
  <div class="tools"><button class="primary narrow" data-filter="course" ${stops.length?'':'disabled'}>${icon('map')}${tr('地図|지도 보기|Map')}</button>
  <button data-edit>${icon('edit')}${tr(routeTitle)}</button>
- <button data-share ${stops.length?'':'disabled'}>${icon('share')}${tr('コースを共有|일정 공유|Share trip')}</button>
- ${options.length>1?`<button data-next>${icon('reset')}${tr('別のコース|다른 코스|Other trip')} ${options.findIndex(o=>o.key===key)+1}/${options.length}</button>`:''}
- ${custom()?`<button data-auto>${tr(backToAuto)}</button>`:''}
+ <button data-share ${stops.length||moving()?'':'disabled'}>${icon('share')}${tr('コースを共有|일정 공유|Share trip')}</button>
+ <button data-summary ${stops.length||moving()?'':'disabled'}>${icon('copy')}${tr(copySummary)}</button>
+ ${options.length>1?`<button data-next>${icon('reset')}${tr('別のコース|다른 코스|Other trip')} ${Math.max(choice,0)+1}/${options.length}</button>`:''}
+  ${canBreak?`<button data-breaks>${icon('play')}${plan.play?tr('食事・遊びの時間を外す|식사·놀이 시간 빼기|Remove meal and play time|去掉用餐和玩耍时间'):tr('食事・遊びの時間を入れる|식사·놀이 시간 넣기|Add meal and play time|加入用餐和玩耍时间')}</button>`:''}
+  ${custom()?`<button data-auto>${tr(backToAuto)}</button>`:''}
  ${undoStack.length?`<button data-undo>${tr(undoLabel)}</button>`:''}</div>
  ${checks.length?`<details class="more"><summary>${tr('コース内の設備|방문지별 편의시설|Trip facilities')}${missing.length?` · ${tr(unmatched)} ${missing.length}`:''}</summary>
  <p>${why}</p>
@@ -1055,7 +1306,7 @@ function show(p){
  <div class="tools">${medical?'':`${!custom()&&!recommend().stops.includes(p)?`<button data-append="${p.id}">${icon('plus')}${tr('今の日程に追加|현재 일정에 추가|Add to this day|加入当天行程')}</button>`:''}
  <button data-save="${p.id}" aria-pressed="${saved.has(p.id)}">${icon('heart')}${heartTitle(p.id)}</button>`}
  <button data-tips="${p.id}">${icon('edit')}${tr('旅のメモ|내 여행 메모|My travel notes')}</button></div>
- <h3>${tr('設備|편의시설|Facilities|设施')}</h3><ul class="facts">${facts(p)}</ul>
+ <h3>${tr('設備|편의시설|Facilities|设施')}</h3><ul class="facts">${facts(p)}</ul>${medical?'':nearbyPanel(p)}
  ${p.closures.note?`<p>${tr('休館の例外|휴관 예외|Closure exceptions')} · ${tr(p.closures.note)}</p>`:''}
  ${p.tags.includes('s')?`<p class="warn">${tr('年齢・体重の制限や貸出状況は施設にご確認ください。|대여 가능 연령·체중과 남은 수량은 시설에 확인하세요.|Check age, weight and availability directly with the venue.')}</p>`:''}${p.info?`<p>${tr(p.info)}</p>`:''}${photoNote[p.id]?'<p>'+tr(photoNote[p.id])+'</p>':''}
  ${medical?clinicInfo():''}${foodPanel(p)}${evidencePanel(p)}
@@ -1073,6 +1324,7 @@ const sosNeeds={
  n:['bottle','授乳|수유|Nursing','n'],
  d:['care','おむつ替え|기저귀 교환|Nappy change','d'],
  r:['bench','休憩|휴식|Rest','r'],
+ play:['play','遊び場|놀이터|Playground|游乐场'],
  f:['food','持参の食事|지참 식사|Packed meal','f'],
  rain:['rain','雨をしのぐ|비 피하기|Get out of the rain'],
  home:['home','宿・出発地へ戻る|숙소·출발지로 돌아가기|Back to start point'],
@@ -1122,6 +1374,9 @@ function sosView(){
  const near=list=>list.sort((a,b)=>go(a).m-go(b).m);
  const groups=k?[['近い順|가까운 순|Nearest first|由近到远',closest(near(Object.values(db).filter(p=>level(p,k)>0&&open(p))),k,5)]]:
   sos.need==='rain'?[['屋内スポット|실내 장소|Indoor places',near(Object.values(db).filter(p=>rainReady(p)&&open(p)&&p.type!=='medical'&&(!plan.mustR||level(p,'r')===2)&&(!plan.mustN||level(p,'n')===2))).slice(0,3)]]:[];
+ // Playgrounds and seats come from map data, listed apart from the checked places.
+ const around=!here||need===undefined?[]:near((sos.need==='play'&&!plan.rain?playgrounds:sos.need==='r'?seats:[]).filter(q=>distance(here,q)<=(sos.need==='play'?1.5:.5))).slice(0,3);
+ const mapped=around.length?`<h3>${tr(sos.need==='play'?'近くの公園の遊び場|가까운 공원 놀이터|Nearby playgrounds|附近的公园游乐场':seatLabel)}</h3>${around.map(q=>`<div class="sosRow"><p><b>${sos.need==='play'?spotName(q):tr(seatLabel)}</b> · ${tr('徒歩|도보|Walk')} ${tr(about)}${go(q).min}${tr(perMin)} · ${km(go(q).m)}${tr('（直線推定）| (직선 추정)| (straight-line est.)')}</p><div class="sosLinks"><a target="_blank" rel="noopener" href="${directions(here,q)}">${icon('route')}${tr('経路|길찾기|Directions')} ↗</a></div></div>`).join('')}<small>${mapNote()} · © OpenStreetMap</small>`:'';
  const row=p=>`<div class="sosRow"><button data-place="${p.id}"><b>${name(p)}</b><span>${p===here?tr('いまいる場所|지금 있는 곳|You are here'):
   `${go(p).walking?tr('徒歩|도보|Walk'):tr('交通機関|대중교통|Transit')} ${tr(about)}${go(p).min}${tr(perMin)} · ${km(go(p).m)}${go(p).line?tr('（直線推定）| (직선 추정)| (straight-line est.)'):''}`}</span></button>
   ${k?facilityUse(p,k):''}<small>${hoursLabel(p)}</small>
@@ -1141,7 +1396,7 @@ function sosView(){
  ${hereSelect(stops,cur)}
  ${helpLinks()}<button data-directory="medical">${tr(categories.medical)}</button><div class="sosChoices">${Object.entries(sosNeeds).map(([key,[ic,s]])=>`<button data-need="${key}" aria-pressed="${sos.need===key}">${icon(ic)}${tr(s)}</button>`).join('')}</div>
  <div role="status">${sos.message}</div>
- ${sos.need==='home'?home:sos.need==='finish'?finish:groups.map(([title,list])=>list.length?`<h3>${tr(title)}</h3>${list.map(row).join('')}`:'').join('')||(sos.need?`<p class="warn">${tr('条件に合う登録スポットが確認できません。|조건에 맞는 등록 장소를 확인하지 못했어요.|No listed place confirmed for this.')}</p>`:'')}
+ ${sos.need==='home'?home:sos.need==='finish'?finish:groups.map(([title,list])=>list.length?`<h3>${tr(title)}</h3>${list.map(row).join('')}`:'').join('')+mapped||(sos.need?`<p class="warn">${tr('条件に合う登録スポットが確認できません。|조건에 맞는 등록 장소를 확인하지 못했어요.|No listed place confirmed for this.')}</p>`:'')}
  ${k?`<small>${tr('設備が未確認の場所は表示しません。現地の案内もご確認ください。|시설이 미확인인 곳은 보여 주지 않아요. 현장 안내도 확인하세요.|Places with unverified facilities are not shown. Check signs on site.')}</small>`:''}
  <small>${tr('登録スポットと事前計算の距離で探すのでオフラインでも使えます。営業状況は現地でご確認ください。|인터넷 없이도 주변 장소를 찾을 수 있어요. 운영 여부는 현장에서 확인하세요.|Uses listed places and pre-computed distances, so it works offline. Check opening on site.')}</small>`;
  openDialog();
@@ -1190,14 +1445,14 @@ function packing(){
 function todayView(){
  const {stops,day,done,cur,at,i,n,next}=tripNow(),base=baseOf();
  const play=`<button data-kids="home">${tr('待ち時間に遊ぶ|기다리는 동안 놀기|Play while you wait|等候时玩一玩')}</button>`;
- if(plan.date>today)return `<h1>${md(plan.date)}</h1><p class="lead">${tr(Object.keys(days).some(d=>d<today)?'次の旅の日です。|다음 여행 날이에요.|Your next trip day.|下一个旅行日。':'旅の初日です。|여행 첫날이에요.|The first day of your trip.|旅行的第一天。')}</p>${hotelBanner()}
+ if(plan.date>today)return `<h1>${md(plan.date)}</h1><p class="lead">${tr(Object.keys(days).some(d=>d<today)?'次の旅の日です。|다음 여행 날이에요.|Your next trip day.|下一个旅行日。':'旅の初日です。|여행 첫날이에요.|The first day of your trip.|旅行的第一天。')}</p>${hotelBanner()}${flightNote()}
  <section><h2>${tr('この日の予定|이날 일정|Plan for the day|当天安排')}</h2><ol class="plain">${stops.map((p,j)=>`<li><b>${clock(day.rows[j].arrive)}</b><span>${name(p)}</span></li>`).join('')}</ol>${stops.length?'':nextChoices()}
  <button class="primary" data-tab="0">${tr('日程を見る|일정 보기|View itinerary|查看行程')}</button></section>${packing()}<section>${play}</section>`;
  const from=at||base,leg=next&&from&&from!==next?legInfo(from,next):null,row=day.rows[n];
  const ref=plan.date===today?nowJST():day.rows[Math.max(i,0)]?.arrive??0;
  const upcoming=day.events.filter(e=>(e.end??e.at)>=ref).sort((a,b)=>a.at-b.at).slice(0,3);
  const care=['n','d'];
- return `<h1>${md(plan.date)}</h1><p class="lead">${plan.date<today?tr('過去の記録|지난 여행 기록|Past trip'):tr('今日|오늘|Today')} · ${tr('訪問 |방문 |Visited ')}${stops.filter(p=>done.has(p.id)).length}/${stops.length}</p>${hotelBanner()}
+ return `<h1>${md(plan.date)}</h1><p class="lead">${plan.date<today?tr('過去の記録|지난 여행 기록|Past trip'):tr('今日|오늘|Today')} · ${tr('訪問 |방문 |Visited ')}${stops.filter(p=>done.has(p.id)).length}/${stops.length}</p>${hotelBanner()}${flightNote()}
  ${constraints(day).map(s=>`<p class="warn">${s}</p>`).join('')}
  ${next?`<section class="next"><p class="label">${tr('次の場所|다음 장소|Next stop')}</p>
  <button class="open" data-place="${next.id}">${thumb(next)}<span class="text"><strong>${name(next)}</strong><span class="clock">${tr('到着予定|도착 예정|Arrive')} ${clock(row.arrive)}</span><small>${closed(next,row.date)?tr(shut):hoursLabel(next,row.date)}</small></span></button>
@@ -1210,7 +1465,7 @@ function todayView(){
  ${at&&i>=0?done.has(at.id)?`<button data-undone="${at.id}">${tr('訪問済みを取り消す|방문 완료 취소|Undo visit')}</button>`:`<button data-done="${at.id}">${icon('check')}${tr('訪問完了|방문 완료|Visited')}</button>`:''}</div>
  <small>${tr(howText[cur.how])}</small>
  <div class="now"><button data-sos>${icon('sos')}${tr(sosTitle)}</button><button data-delay ${next||at?'':'disabled'}>${icon('clock')}${tr('遅れています|늦어졌어요|Running late|晚点了')}</button><button data-rain aria-pressed="${plan.rain}">${icon('rain')}${tr('雨です|비가 와요|It’s raining|下雨了')}</button></div>
- ${upcoming.length?`<section><h2>${tr('次の授乳・食事・お昼寝|다음 수유·식사·낮잠|Next feeds and nap')}</h2><ul class="plain">${upcoming.map(e=>`<li><b>${clock(e.at)}</b><span>${e.type==='nap'?tr('お昼寝|낮잠|Nap')+' '+e.inTrip+tr(perMin)+(e.status==='clash'?' · '+tr('要調整|조정 필요|adjust'):''):tr(youngest()<2?'授乳|수유|Feed':'食事|식사|Meal')+' · '+(e.place?name(e.place):tr('場所未確認|장소 미확인|no confirmed place'))}</span></li>`).join('')}</ul></section>`:''}
+ ${upcoming.length?`<section><h2>${tr('次の授乳・食事・お昼寝・遊び|다음 수유·식사·낮잠·놀이|Next feeds, nap and play|接下来的喂奶、用餐、午睡和玩耍')}</h2><ul class="plain">${upcoming.map(e=>`<li><b>${clock(e.at)}</b><span>${e.type==='nap'?napHead(e):isBreak(e)?breakHead(e):tr(youngest()<2?'授乳|수유|Feed':'食事|식사|Meal')+' · '+(e.place?name(e.place):tr('場所未確認|장소 미확인|no confirmed place'))}</span></li>`).join('')}</ul></section>`:''}
  ${stops.length?`<details class="more"><summary>${tr('今日の訪問記録|오늘 방문 기록|Today’s visits|今日到访记录')}</summary><ol class="todayList">${stops.map((p,j)=>`<li><span><b>${clock(day.rows[j].arrive)}</b> ${j+1}. ${name(p)}</span>
  ${done.has(p.id)?`<button data-undone="${p.id}" aria-label="${tr('訪問済みを取り消す|방문 완료 취소|Undo visit')} · ${name(p)}">${tr('取消|취소|Undo')}</button>`:`<button data-done="${p.id}" aria-label="${tr('訪問完了|방문 완료|Visited')} · ${name(p)}">${tr('完了|완료|Done')}</button>`}</li>`).join('')}</ol></details>`:''}
  <section class="tools">${play}${undoStack.length?`<button data-undo>${tr(undoLabel)}</button>`:''}</section>`;
@@ -1234,7 +1489,7 @@ function daysView(){
  const line=d=>{
   const p=restore(days[d]),stops=withPlan({...p,date:d},()=>recommend().stops),done=(progress[d]?.done||[]).filter(id=>stops.some(s=>s.id===id)).length;
   return `<div class="dayRow ${d===plan.date?'active':''}"><b>${md(d)}${d===today?' · '+tr('今日|오늘|Today'):d<today?' · '+tr('過去|지난 일정|Past'):''}</b>
-  <span><b>${tr(interests[p.interest][0])}</b> · ${stops.map(name).join(' → ')||'—'}</span><small>${tr('訪問済み |방문 완료 |Visited ')}${done}/${stops.length}</small>
+  <span><b>${tr(interests[p.interest][0])}</b> · ${stops.map(name).join(' → ')||(withPlan({...p,date:d},moving)?tr(movingLabel):'—')}</span><small>${tr('訪問済み |방문 완료 |Visited ')}${done}/${stops.length}</small>
   ${dayPanel.confirm===d?`<p class="warn">${md(d)} ${tr('の日程と訪問記録を削除しますか？|일정과 방문 기록을 삭제할까요?|trip and visit record will be deleted. Continue?')}${list.length===1?tr(' 今日のおすすめに戻ります。| 마지막 일정을 삭제하면 오늘의 추천 일정으로 돌아가요.| Today’s suggested trip will open.') :''}</p>
   <div class="dayTools"><button data-delday="${d}" data-sure class="danger">${tr('削除する|삭제|Delete')}</button><button data-keepday>${tr('やめる|취소|Cancel')}</button></div>`:
   `<div class="dayTools">${d===plan.date?`<span>${tr('表示中|보는 중|Showing')}</span>`:`<button data-day="${d}">${tr('開く|열기|Open')}</button>`}${stops.length?`<button data-copyday="${d}">${tr("複製|복사|Copy")}</button>`:""}<button data-delday="${d}">${tr('削除|삭제|Delete')}</button></div>`}</div>`;
@@ -1260,34 +1515,74 @@ function deleteDay(d){
 function withPlan(p,fn){const keep=plan;plan=p;try{return fn()}finally{plan=keep}}
 // Share a trip as a link. Everything travels in the URL fragment; nothing is sent to a server.
 // Only this day's plan and its visiting order go out: no saved places, other days or visit records.
-const shareKeys=['interest','mealId','until','mustR','mustN','buggy','walkOnly','pause','sibling','delays','age','needs','date','area','rain','short','manual','assist','omit','focus','start','napAt','napMin','feed','base','pick'];
+const shareKeys=['flight','interest','mealId','until','mustR','mustN','buggy','walkOnly','pause','play','sibling','delays','age','needs','date','area','rain','short','manual','assist','omit','focus','start','napAt','napMin','feed','base','pick','kept','again'];
 function shareInfo(){
  const base=baseOf(),stops=recommend().stops;
  dialog.innerHTML=`<div class="top"><h2>${tr('コースを共有|일정 공유|Share trip')}</h2><button data-close aria-label="${tr('閉じる|닫기|Close')}">${icon('close')}</button></div>
  <p>${tr('家族・移動条件も共有されます|가족·이동 설정도 함께 공유됩니다|Includes family and travel preferences')}</p>
  <ul class="shareList"><li>${tr('訪問日|방문일|Date')} · ${md(plan.date)}</li><li>${tr('子どもの年齢層|아이 연령대|Child’s age group')} · ${ageLabel()}${plan.sibling>=0?' + '+ages[plan.sibling]:''}</li>
- <li>${tr('出発時刻・お昼寝・授乳間隔|출발 시각·낮잠·수유 간격|Start, nap and feed times')} · ${plan.start} · ${plan.napMin?plan.napAt:tr(noneLabel)} · ${plan.feed?plan.feed/60+tr('時間|시간| h'):tr(noneLabel)}</li>
+ <li>${tr('出発時刻・お昼寝・授乳間隔|출발 시각·낮잠·수유 간격|Start, nap and feed times')} · ${plan.start}${plan.until?'–'+plan.until:''} · ${plan.napMin?plan.napAt:tr(noneLabel)} · ${plan.feed?plan.feed/60+tr('時間|시간| h'):tr(noneLabel)}</li>
  <li>${tr('出発・帰着地点|출발·귀가 지점|Start point')} · ${base?.type==='pin'?tr('指定地点は非共有|직접 지정 좌표 제외|Private point excluded'):base?name(base):tr('指定しない|지정 안 함|Not set')}</li>
- <li>${tr('訪問順|방문 순서|Visiting order')} · ${stops.map(name).join(' → ')}</li></ul>
+ <li>${tr('訪問順|방문 순서|Visiting order')} · ${stops.map(name).join(' → ')||tr(movingLabel)}</li></ul>
  <p>${tr('保存した場所、他の日の日程、訪問記録は共有されません。|저장한 장소, 다른 날짜 일정, 방문 기록은 공유되지 않아요.|Saved places, other days and visit records are not shared.')}</p>
  <button class="primary" data-sharego>${icon('share')}${tr('リンクを作る|링크 만들기|Create link')}</button>`;
  openDialog();
 }
-function shareTrip(){
- const data={...snapshot(plan),stops:recommend().stops.map(p=>p.id)};
+// Values equal to the defaults are left out so the link stays short enough for a chat. The date always goes along.
+let appUrl=()=>location.href.split(/[?#]/)[0];
+function shareUrl(){
+ const data={...snapshot(plan),kept:null,again:null};
  if(privatePoint(data.base))data.base='';
- const url=location.href.split(/[?#]/)[0]+'?lang='+langs[lang]+'#p='+encodeURIComponent(JSON.stringify(data));
- const copied=()=>{if(dialog.open)dialog.close();statusMessage(tr('リンクをコピーしました|링크를 복사했어요|Link copied'))};
- // Fallback for in-app browsers that block the clipboard: show the link to copy by hand.
+ for(const [k,v] of Object.entries(data))if(k!=='date'&&(v===null||JSON.stringify(v)===JSON.stringify(defaults[k]??'')))delete data[k];
+ return appUrl()+'?lang='+langs[lang]+'#p='+encodeURIComponent(JSON.stringify({...data,stops:recommend().stops.map(p=>p.id)}));
+}
+// Fallback for in-app browsers that block the clipboard: show the text to copy by hand.
+function copyOut(text,title,hint,done){
  const manual=()=>{
-  dialog.innerHTML=`<div class="top"><h2>${tr('コースを共有|일정 공유|Share trip')}</h2><button data-close aria-label="${tr('閉じる|닫기|Close')}">${icon('close')}</button></div>
-  <p>${tr('下のリンクをコピーして送ってください。|아래 링크를 복사해 보내 주세요.|Copy and send this link.')}</p><input class="shareUrl" readonly value="${url.replace(/"/g,'&quot;')}">`;
-  openDialog();
-  dialog.querySelector('input').select();
+  familyDialog(tr(title),`<p>${tr(hint)}</p>${text.includes('\n')?`<textarea class="shareUrl" readonly rows="12" aria-label="${tr(title)}">${escapeText(text)}</textarea>`:`<input class="shareUrl" readonly aria-label="${tr(title)}" value="${escapeText(text)}">`}`);
+  $('.shareUrl').select();
  };
+ if(!navigator.clipboard)return manual();
+ return navigator.clipboard.writeText(text).then(()=>{if(dialog.open)dialog.close();statusMessage(tr(done))},manual);
+}
+function shareTrip(){
+ const url=shareUrl();
  if(navigator.share&&matchMedia('(pointer:coarse)').matches)return navigator.share({title:document.title,url}).then(()=>dialog.open&&dialog.close(),()=>{});
- if(navigator.clipboard)return navigator.clipboard.writeText(url).then(copied,manual);
- manual();
+ return copyOut(url,'コースを共有|일정 공유|Share trip','下のリンクをコピーして送ってください。|아래 링크를 복사해 보내 주세요.|Copy and send this link.','リンクをコピーしました|링크를 복사했어요|Link copied');
+}
+// The open day as plain text for a chat, at most 12 lines. Every state on the timeline goes along in words.
+// Never in it: the nickname, notes and a private start point.
+const copySummary='要約をコピー|요약 복사|Copy summary|复制摘要';
+function daySummary(){
+ const {stops}=recommend(),day=schedule(stops),base=baseOf(),rest=day.rest,rows=day.rows;
+ const own=p=>!!privatePoint(p.id),label=p=>own(p)?tr('宿|숙소|Stay'):name(p),span=(a,b)=>clock(a)+'–'+clock(b),paren=list=>list.length?' ('+list.join(' · ')+')':'';
+ const lines=['[TABION] '+md(plan.date)+' · '+ageLabel()+(plan.sibling>=0?' + '+ageText(plan.sibling):'')];
+ if(!stops.length)lines.push(moving()?tr(movingLabel):tr(emptyReason));
+ if(moving())lines.push([base&&label(base),flightTimes()].filter(Boolean).join(' · ')+'. '+tr(airportNote));
+ if(stops.length){
+  lines.push(`${plan.start} ${tr(arriving()?reachStay:'出発|출발|Start')}${base?' · '+label(base):''} → ${clock(day.end)} ${tr(base?'到着|도착|Back':'終了|종료|End|结束')}${paren([leaving()&&plan.until&&tr(backBy)+' '+plan.until,tr('時刻は推定|시각은 추정|times are estimates|时间为估计')].filter(Boolean))}${plan.flight?' '+tr(airportNote):''}`);
+  // Up to four lines of stops, however many there are.
+  const size=Math.ceil(rows.length/4),text=rows.map((r,i)=>{
+   const info=dayInfo(r.p,r.date),off=closed(r.p,r.date),doubt=doubtful(r.p,r.date).map(k=>tr(k==='hours'?labels.hours:k==='meal'?labels.meal:tags[k]));
+   return `${i+1}. ${span(r.arrive,r.leave)} ${label(r.p)}`+paren([off?tr(shut):info.status!=='scheduled'&&tr(reasons[info.status]),doubt.length&&tr('要確認|확인 필요|Please check|需确认')+': '+doubt.join(', '),r.meal&&tr('食事|식사|Meal')+': '+name(r.meal)].filter(Boolean));
+  });
+  for(let i=0;i<text.length;i+=size)lines.push(text.slice(i,i+size).join(' / '));
+  const nap=day.events.find(e=>e.type==='nap');
+  if(nap)lines.push(tr('お昼寝|낮잠|Nap')+': '+(rest&&nap.ok?span(rest.at,rest.end)+' '+tr('宿|숙소|Stay'):napText(nap)));
+  const feed=tr(youngest()<2?'授乳・ミルク|수유·분유|Feed':'食事・おやつ|식사·간식|Meal or snack'),onMap=' ('+tr('現地未確認|현장 미확인|not checked on site|未实地确认')+')';
+  const times=day.events.filter(e=>e.type!=='nap').sort((a,b)=>a.at-b.at).map(e=>(e.end?span(e.at,e.end):clock(e.at))+' '+(e.type==='play'?tr('遊び場|놀이터|Playground|游乐场')+' '+spotName(e.place)+onMap:feed+' '+(e.place?label(e.place):tr('場所未確認|장소 미확인|no confirmed place'))));
+  const legs=rows.map((r,i)=>[!i||rest?.after===i?base:stops[i-1],r.p,r.leg]).concat([[stops[(rest?.after||0)-1],base,rest?.leg],[stops.at(-1),base,day.home]]);
+  const benches=legs.filter(([a,b,leg])=>a&&b&&a!==b&&leg?.walking&&seatBetween(a,b)).length;
+  if(benches)times.push(tr('途中のベンチ|가는 길 벤치|Benches on the way|途中长椅')+' '+benches+tr('か所|곳||处')+onMap);
+  if(times.length)lines.push(times.join(' / '));
+  for(const k of careKeys())lines.push(tr(tags[k])+': '+stops.map(p=>{
+   const f=p.facilities[k];
+   return label(p)+' '+tr(facilityState(p,k))+paren([f?.access==='women_only'&&tr(womenOnly),f?.note&&tr(f.note).replace(/[.。]$/,'')].filter(Boolean));
+  }).join(' / '));
+  const dates=rows.flatMap(r=>[...careKeys().map(k=>r.p.facilities[k]?.at),dayInfo(r.p,r.date).source?.at]).filter(Boolean).sort();
+  lines.push(tr('情報の確認日|정보 확인일|Information checked|信息确认日期')+': '+(dates.length?[...new Set([dates[0],dates.at(-1)])].join(' ~ '):tr(unmatched)));
+ }
+ return [...lines,shareUrl()].join('\n');
 }
 // Opening a shared link: rebuild the sender's plan on fresh defaults (never mixed with this browser's settings),
 // keep the sender's exact visiting order, and preview it. Nothing is saved until the family applies it.
@@ -1302,10 +1597,10 @@ function readShared(){
  if('date'in o&&!validDate(o.date))notes.push(tr('日付が正しくないため、今日の日付で表示します。|날짜가 올바르지 않아 오늘 날짜로 보여 줘요.|The date was invalid, so today is used.'));
  else if(p.date<today){notes.push(md(p.date)+tr('は過ぎているため、適用すると今日の日程になります。|은 지난 날짜라 적용하면 오늘 일정이 돼요.| has passed, so applying makes it today’s trip.'));p.date=today}
  const isId=id=>typeof id==='string'&&Object.hasOwn(db,id);
- const stops=Array.isArray(o.stops)&&o.stops.length&&o.stops.length<=maxManual&&o.stops.every(isId)&&new Set(o.stops).size===o.stops.length?o.stops:null;
+ const stops=Array.isArray(o.stops)&&o.stops.length<=maxManual&&o.stops.every(isId)&&new Set(o.stops).size===o.stops.length?o.stops:null;
  if(ignored||'stops'in o&&!stops)notes.push(tr('読めない値は無視しました。|읽을 수 없는 값은 무시했어요.|Unreadable values were ignored.'));
  // Keep the sender's order even where this device would suggest something else (another date, data update).
- if(stops&&withPlan(p,()=>recommend().stops.map(x=>x.id).join())!==stops.join())Object.assign(p,{manual:stops,assist:false,omit:[],pick:''});
+ if(stops?.length&&withPlan(p,()=>recommend().stops.map(x=>x.id).join())!==stops.join())Object.assign(p,{manual:stops,assist:false,omit:[],pick:''});
  return {plan:p,notes};
 }
 function sharedView(){
@@ -1316,7 +1611,7 @@ function sharedView(){
  ${incoming.notes.map(s=>`<p class="warn">${s}</p>`).join('')}
  <ul class="shareList"><li>${tr('訪問日|방문일|Date')} · ${md(p.date)}</li><li>${tr('子どもの年齢層|아이 연령대|Child’s age group')} · ${age}</li>
  <li>${tr('出発・帰着地点|출발·귀가 지점|Start point')} · ${base?name(base):tr('指定しない|지정 안 함|Not set')}</li>
- <li>${clock(mins(p.start))} → ${withPlan(p,()=>clock(day.end))} · ${p.rain?tr('雨|비|Rain'):tr('晴れ|맑음|Dry')}</li></ul>
+ <li>${withPlan(p,()=>moving()?tr(movingLabel):clock(mins(p.start))+' → '+clock(day.end))} · ${p.rain?tr('雨|비|Rain'):tr('晴れ|맑음|Dry')}</li></ul>
  <ol class="todayList">${stops.map((s,j)=>`<li><span><b>${withPlan(p,()=>clock(day.rows[j].arrive))}</b> ${name(s)}</span></li>`).join('')}</ol>
  <p>${tr('適用するまで、今の日程と保存データは変わりません。|적용하기 전에는 지금 일정과 저장 데이터가 바뀌지 않아요.|Your current trip and saved data stay unchanged until you apply.')}
  ${days[p.date]?tr('適用すると保存済みの同じ日付の日程と入れ替わります（元に戻せます）。|적용하면 같은 날짜의 저장된 일정을 대신해요(되돌리기 가능).|Applying replaces your saved trip for this date (you can undo).'):''}</p>
@@ -1328,11 +1623,12 @@ function sanitize(o){
  if(!o||typeof o!=='object')return {};
  const ok={}, isId=id=>typeof id==='string'&&Object.hasOwn(db,id), time=/^([01]\d|2[0-3]):[0-5]\d$/;
  if(typeof o.interest==='string'&&Object.hasOwn(interests,o.interest))ok.interest=o.interest;
+ if(['','in','out','both'].includes(o.flight))ok.flight=o.flight;
  if([0,1,2,3].includes(o.age))ok.age=o.age;
  if(Array.isArray(o.needs))ok.needs=[...new Set(o.needs.filter(k=>typeof k==="string"&&Object.hasOwn(tags,k)))];
  if(validDate(o.date))ok.date=o.date;
  if([0,1,2,3,4,5].includes(o.area))ok.area=o.area;
- for(const k of ['mustR','mustN','buggy','walkOnly','pause','rain','short','assist'])if(typeof o[k]==='boolean')ok[k]=o[k];
+ for(const k of ['mustR','mustN','buggy','walkOnly','pause','play','rain','short','assist'])if(typeof o[k]==='boolean')ok[k]=o[k];
  if(o.manual===null||Array.isArray(o.manual)&&o.manual.length<=maxManual&&o.manual.every(isId)&&new Set(o.manual).size===o.manual.length)ok.manual=o.manual;
  if(Array.isArray(o.omit)&&o.omit.length<=walkingIds.length&&o.omit.every(isId))ok.omit=[...new Set(o.omit)];
  if(o.focus===''||isId(o.focus))ok.focus=o.focus;
@@ -1344,6 +1640,8 @@ function sanitize(o){
  if(o.mealId===''||evidence.restaurants.some(f=>f.id===o.mealId))ok.mealId=o.mealId;
  if(napLengths.includes(o.napMin))ok.napMin=o.napMin;
  if(feedGaps.includes(o.feed))ok.feed=o.feed;
+ if(Array.isArray(o.kept)&&o.kept.length&&o.kept.length<=maxManual&&o.kept.every(isId)&&new Set(o.kept).size===o.kept.length)ok.kept=o.kept;
+ if(o.again===true)ok.again=true;
  if(typeof o.pick==='string'&&o.pick.length<200&&(!o.pick||o.pick.split(',').every(isId)))ok.pick=o.pick;
  return ok;
 }
@@ -1415,7 +1713,7 @@ function revise(update,{replace=false,label='',extra}={}){
  pushUndo(extra);
  remember();
  if(update.manual===null||Array.isArray(update.manual)&&!update.manual.includes(evidence.restaurants.find(f=>f.id===(update.mealId??plan.mealId))?.parent))update.mealId='';
- plan=replace?{...defaults,...update}:{...plan,pick:'',...update};
+ plan=replace?{...defaults,...update}:{...plan,pick:'',kept:null,again:null,...update};
  persist();
  statusMessage((label?label+' · ':'')+changeText(),true);
 }
@@ -1458,9 +1756,10 @@ function applyFamily(form){
  const f=new FormData(form);
  const nick=f.get('nick').trim().slice(0,12)
  if(nick!==nickname){nickname=nick;writeLocal('guest.name',nick)}
- const update={rain:f.has('rain'),interest:f.get('interest'),until:f.get('until'),mustR:f.has('mustR'),mustN:f.has('mustN'),buggy:f.has('buggy'),walkOnly:f.has('walkOnly'),pause:f.has('pause'),sibling:+f.get('sibling'),age:+f.get('age'),area:+f.get('area'),needs:f.getAll('need'),short:f.has('short'),
+ const update={rain:f.has('rain'),interest:f.get('interest'),until:f.get('until'),mustR:f.has('mustR'),mustN:f.has('mustN'),buggy:f.has('buggy'),walkOnly:f.has('walkOnly'),pause:f.has('pause'),play:f.has('play'),sibling:+f.get('sibling'),age:+f.get('age'),area:+f.get('area'),needs:f.getAll('need'),short:f.has('short'),
   start:f.get('start')||plan.start,napAt:f.get('napAt')||plan.napAt,napMin:+f.get('napMin'),feed:+f.get('feed'),base:f.get('base')};
- if(update.until&&update.until<=update.start){
+ // A flight can leave no time at all: that is a travel day, not a mistake.
+ if(update.until&&update.until<=update.start&&!plan.flight){
   statusMessage(tr('帰着は出発より後にしてください|귀가 시각은 출발 이후로 설정하세요|Return must follow departure'))
   form.elements.until.value=plan.until;form.elements.start.value=plan.start;return
  }
@@ -1479,7 +1778,7 @@ document.addEventListener('click',e=>{
  const btn=e.target.closest('button');
  if(!btn)return;
  const d=btn.dataset;
- if(d.nextdate&&!days[d.nextdate]&&validDate(d.nextdate)){revise({date:d.nextdate,start:d.depart});return goToTrip()}
+ if(d.nextdate&&!days[d.nextdate]&&validDate(d.nextdate)){revise({date:d.nextdate,start:d.depart,flight:''});return goToTrip()}
  if(d.laterstart||'widearea'in d){revise(d.laterstart?{start:d.laterstart}:{area:0});return goToTrip()}
  if('settings'in d)return settingsView()
  if('nextQuestion'in d||'skipQuestion'in d||'backQuestion'in d||'addSibling'in d)return questionAction(d)
@@ -1554,6 +1853,9 @@ document.addEventListener('click',e=>{
  if('sharedkeep'in d){dialog.close();statusMessage(tr('今の日程のままです|지금 일정을 유지했어요|Kept your trip'));return}
  if(d.append)return editRoute(d.append,true);
  if('edit'in d||'build'in d)return editRoute(d.build);
+ // The places stay as they are; only the times change.
+ if('breaks'in d){revise({play:!plan.play,kept:plan.kept,again:plan.again,pick:plan.pick});return render()}
+ if('again'in d){revise({pick:''});return goToTrip()}
  if('auto'in d){revise({manual:null,omit:[],focus:''});goToTrip();return}
  if(draft&&dialog.contains(btn)&&!('close'in d))return editAction(d);
  if(sos&&dialog.contains(btn)&&!('close'in d)&&!d.place)return sosAction(d);
@@ -1579,6 +1881,7 @@ document.addEventListener('click',e=>{
  if('sos'in d&&!recommend().stops.length)return directory('all')
  if('sos'in d){sos={need:'',message:''};return sosView()}
  if('share'in d)return shareInfo();
+ if('summary'in d)return copyOut(daySummary(),copySummary,'下の文をコピーして送ってください。|아래 글을 복사해 보내 주세요.|Copy and send this text.|请复制下面的文字并发送。','要約をコピーしました|요약을 복사했어요|Summary copied|已复制摘要');
  if('tab'in d||'filter'in d){
   if(dialog.open)dialog.close();
   const facility=Object.hasOwn(tags,d.filter),isFind=view===1;
@@ -1593,7 +1896,7 @@ document.addEventListener('click',e=>{
   else{filter=d.filter||'all';if(!isFind)findMap=filter==='course'}
   render();if(!isFind||!d.filter)window.scrollTo(0,0);
  }else if('reset'in d){
-  revise({...defaults,date:plan.date},{replace:true,label:tr('初期設定に戻しました|조건을 초기화했어요|Preferences reset')});
+  revise({...defaults,date:plan.date,...plan.flight&&{flight:plan.flight,start:plan.start,until:plan.until}},{replace:true,label:tr('初期設定に戻しました|조건을 초기화했어요|Preferences reset')});
   render();if(dialog.open)settingsView();
  }
  else if('focus'in d||'unpin'in d){

@@ -154,6 +154,34 @@ const appeal = {
  science:[['age2',4],['age3',12]], aikuru:[['age0',7],['age1',7],['age2',-6],['age3',-6]],
  art:[['age0',4],['age1',4],['age2',4]], marine:[['rain f',-8]], canal:[['d',4]]
 };
+// Design assumptions for the nap-centred day and for fact freshness. Change them here only.
+const rules={
+ nap:{
+  ok:.8,          // share of the nap window that allows sleep: at or above this the nap is fine
+  partial:.5,     // at or above this it is short; below it is hard
+  winter:[12,1,2],// months with no outdoor stroller nap
+  hotelMin:60,    // shortest nap worth going back to the hotel for
+  roundTrip:40,   // longest trip from the previous stop to the hotel and back, minutes
+  homeBuffer:30,  // without a stay: a day this long before the nap leaves time to get back
+  afternoon:[1,2,2,2] // most stops after the nap, by age group
+ },
+ breaks:{
+  min:30,         // minutes for a meal, and for free play at a playground
+  reach:.35,      // farthest playground from a stop, km in a straight line
+  lunch:[660,810],// a meal is given its own time only between 11:00 and 13:30
+  dusk:[1020,1080],// outdoor play ends by 17:00 from November to February, 18:00 otherwise
+  seat:.1         // most extra distance to a bench on the way, km
+ },
+ // Assumptions, not facts: nobody has timed these and airlines set their own deadlines. Minutes.
+ flight:{
+  toStay:90,      // from landing at Fukuoka to reaching the stay
+  leaveBy:180,    // back at the stay this long before take-off
+  minDay:120,     // with less usable time than this it is a travel day without stops
+  dayEnd:1080,    // where the usable time of a day without a return time ends, 18:00
+  night:300       // a landing before 05:00 counts as after midnight and is not planned
+ },
+ fresh:{field:90,official:180} // days a check stays current: seen on site, or published by the venue
+};
 // Minutes per visit. Design estimates shown as such until timed on site.
 const stay = {hakata:40,canal:60,ohori:60,tower:50,art:70,museum:70,shika:90,noko:120,umi:120,marine:120,island:60,odo:50,
  imazu:60,seinan:60,hibaru:60,abura:120,zoo:90,science:90,aikuru:80,lalaport:90,bayside:40,kushida:30,faam:60,momochi:60};
