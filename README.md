@@ -4,7 +4,7 @@
 
 ## 바로 실행
 
-압축을 모두 푼 후 Python 3가 설치된 PC에서 start-local.py를 실행하세요. Windows는 py start-local.py, macOS와 Linux는 python3 start-local.py를 사용합니다. 자동으로 열리지 않으면 [기본 화면](http://127.0.0.1:8765/?lang=ko) 또는 [PC 화면](http://127.0.0.1:8765/pc.html?lang=ko)을 엽니다. 종료는 터미널에서 Ctrl+C입니다. 파일 더블클릭 방식은 서비스 워커 설치를 지원하지 않습니다.
+압축을 모두 푼 후 Python 3가 설치된 PC에서 start-local.py를 실행하세요. Windows는 py start-local.py, macOS와 Linux는 python3 start-local.py를 사용합니다. 자동으로 열리지 않으면 [기본 화면](http://127.0.0.1:8765/?lang=ko)을 엽니다. PC에서도 같은 주소를 쓰며 폭 1024px부터 목록과 지도가 나란히 보입니다. 예전 pc.html 주소는 쿼리와 공유 일정을 유지한 채 기본 화면으로 넘어갑니다. 종료는 터미널에서 Ctrl+C입니다. 파일 더블클릭 방식은 서비스 워커 설치를 지원하지 않습니다.
 
 등록 숙소 링크 예시는 [한국어 출발지 테스트](http://127.0.0.1:8765/?lang=ko&hotel=hilton)입니다. 첫 사용자는 숙소가 설정되고 기존 계획은 변경 전에 확인합니다. 공유 일정이 있으면 공유 적용 절차를 우선합니다. 실제 QR은 반영 후 운영 주소에서 같은 쿼리를 검증하고 배포하세요. 숙소 지정은 제휴 표시가 아닙니다.
 
@@ -23,14 +23,19 @@
 node research/build.mjs
 node research/report.mjs > research/COVERAGE.md
 node research/impact.mjs > research/FIELD-RESULTS.md
+node research/geo-audit.mjs > research/GEO-AUDIT.md
+node research/assets.mjs
+node tests/assets.mjs
 node tests/build-consistency.mjs
 node tests/evidence.mjs
 node tests/recommendation.mjs
+node tests/style-audit.mjs
 node research/audit.mjs
 python -m pip install playwright==1.55.0
 python -m playwright install chromium webkit firefox
 npm install --prefix /tmp/tabion axe-core@4.10.3 --ignore-scripts
 python tests/browser.py
+AXE=/tmp/tabion/node_modules/axe-core/axe.min.js SHOTS=review python tests/layout.py
 AXE=/tmp/tabion/node_modules/axe-core/axe.min.js python tests/pilot.py
 ENGINE=webkit python tests/pilot.py
 ENGINE=firefox python tests/pilot.py
@@ -38,6 +43,8 @@ python tests/update.py
 BASE_COMMIT=69ddcd2600597272767ac2c27a36ebaee634eab8 python tests/update.py
 git diff --check
 ```
+
+이미지나 글꼴을 추가·교체하면 assets.json의 출처와 sha256도 함께 고칩니다. 항목이 없거나 값이 다르면 빌드와 CI가 실패합니다. 유료 배포 전에는 `node research/assets.mjs --release=paid`를 실행합니다. 공유 이미지는 `python research/og.py`로 다시 만듭니다.
 
 업데이트 검사는 전체 Git 이력이 필요합니다. ZIP만 있는 경우 BASE_DIR에 이전 배포본을 푼 경로를 지정합니다. Linux에서는 Playwright 설치 시 --with-deps가 필요할 수 있습니다.
 

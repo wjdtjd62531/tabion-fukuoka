@@ -13,10 +13,14 @@ assert.equal(run(null).rejected.length,1)
 const field={approved:true,kind:'observation',at:'2026-12-14',survey:'2026-12-13',source:'TEST-01',id:'ohori',key:'n',s:'yes',note:'確認|확인|Verified'}
 const one=run([field])
 assert.equal(one.effective['ohori.n'].s,'yes')
-const bad=[null,{},field,{key:{toString:null}},{key:'closed',value:'2027-02-30'},{survey:'2026-02-30'},{approved:false},{kind:'survey'},{note:'a|b|<img>'},{key:'invalid'},{id:'fake'},{respondent:'private'},{source:'http://x'},{s:'ok'}]
+const bad=[null,{},field,{key:{toString:null}},{key:'closed',value:'2027-02-30'},{survey:'2026-02-30'},{approved:false},{kind:'survey'},{note:'a|b|<img>'},{key:'invalid'},{id:'fake'},{respondent:'private'},{source:'http://x'},{s:'ok'},{access:'men_only'},{key:'d',access:'shared'}]
 const mixed=run([field,...bad.map(r=>r===null||r===bad[1]?r:{...field,...r})])
 assert.equal(mixed.rejected.length,bad.length)
 assert.deepEqual(one.records,mixed.records)
+const withAccess=run([{...field,access:'women_only'}])
+assert.equal(withAccess.effective['ohori.n'].access,'women_only')
+// Same note, different access: never pick one silently.
+assert.equal(run([field,{...field,source:'TEST-02',access:'women_only'}]).effective['ohori.n'].s,'unknown')
 const disagree={...field,id:'hakata',s:'no',kind:'interview'}
 const conflict=run([disagree])
 assert.equal(conflict.effective['hakata.n'].s,'unknown')

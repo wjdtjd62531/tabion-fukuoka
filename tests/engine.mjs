@@ -8,7 +8,7 @@ export function engine(root='.',data){
  for(const f of ['data.js','evidence.js','family.js','availability.js','app.js']){
   if(!fs.existsSync(join(root,f))&&f==='availability.js')continue
   const src=f==='evidence.js'&&data?data:fs.readFileSync(join(root,f),'utf8')
-  vm.runInContext(src.split('\nrender();\nif(entered&&incoming)')[0],c,{filename:f})
+  vm.runInContext(src.split("\ndocument.addEventListener('DOMContentLoaded'")[0],c,{filename:f})
  }
  return expr=>vm.runInContext(expr,c)
 }

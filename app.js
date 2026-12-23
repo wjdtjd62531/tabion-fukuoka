@@ -34,6 +34,7 @@ Object.assign(icons,{
  home:'<path d="M3 11 12 3l9 8M5 9.5V21h14V9.5"/>',
  train:'<rect x="5" y="3" width="14" height="14" rx="3"/><path d="M5 11h14M8 21l2-4m6 4-2-4"/>',
  clock:'<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',
+ search:'<circle cx="11" cy="11" r="7"/><path d="m16.5 16.5 4.5 4.5"/>',
  menu:'<path d="M4 7h16M4 12h16M4 17h16"/>',
  planner:'<rect x="4" y="3" width="16" height="18" rx="3"/><path d="M8 8h8M8 12h8M8 16h5"/>',
  edit:'<path d="M4 20h4L19 9l-4-4L4 16v4Z"/><path d="m13 7 4 4"/>',
@@ -49,14 +50,19 @@ function refreshDay(){
  if(date===today||document.hidden)return
  today=date
  defaults.date=date
- if(entered)render()
+ if(!entered)return
+ if(view===3)openToday()
+ render()
 }
 document.addEventListener('visibilitychange',refreshDay)
 window.addEventListener('pageshow',refreshDay)
 const defaults={interest:'any',mustR:false,mealId:'',until:'',mustN:false,buggy:false,walkOnly:false,pause:false,sibling:-1,delays:{},age:2,needs:['n','s','r'],area:0,date:today,rain:false,short:false,start:'09:30',napAt:'13:00',napMin:90,feed:180,base:''};
-let storage=true, state={}, view=entered?3:4, filter='course', map, current, timer;
+let storage=true, state={}, view=4, filter='all', findMap=false, map, current, timer;
 try{state=JSON.parse(localStorage.getItem('tabion.v1'))||{}}catch{storage=false}
 if(!state||typeof state!=='object')state={};
+// A stored trip skips the first questions. Views: 0 itinerary, 1 find, 2 saved, 3 today, 4 questions.
+entered=!!(state.plan||state.days);
+if(entered)view=3;
 const hint=new URLSearchParams(location.search).get('lang')||(typeof state.lang==='string'&&state.lang)||navigator.language.slice(0,2);
 let lang=Math.max(0,langs.indexOf(hint.toLowerCase().split('-')[0]));
 const tr=s=>{const parts=s.split('|');return lang===3?(parts[3]??zh[parts[0]]??parts[2]??parts[0]):parts[lang]??parts[0]}
@@ -69,13 +75,14 @@ const addDays=(d,n)=>new Date(Date.parse(d+'T00:00:00Z')+n*864e5).toISOString().
 const familyOf=p=>({...defaults,interest:p.interest,mustR:p.mustR,until:p.until,mustN:p.mustN,buggy:p.buggy,walkOnly:p.walkOnly,pause:p.pause,sibling:p.sibling,age:p.age,needs:p.needs,start:p.start,napAt:p.napAt,napMin:p.napMin,feed:p.feed,base:p.base,short:p.short});
 // Stored data comes from this browser, but old versions or edits can leave odd values: sanitize like a shared link.
 const restore=o=>{try{return {...defaults,...sanitize(o||{})}}catch{return {...defaults}}};
-let plan, days={}, progress={}, undoStack=[], mode=state.mode==='today'?'today':'plan';
+let plan, days={}, progress={}, undoStack=[];
 let saved=new Set((Array.isArray(state.saved)?state.saved:[]).filter(id=>Object.hasOwn(db,id)));
 const tags={n:'授乳室|수유실|Nursing',s:'ベビーカー貸出|유모차 대여|Stroller loan',f:'持ち込み食|지참 식사|Packed food',r:'休憩スペース|휴식 공간|Rest space',d:'おむつ替え|기저귀 교환|Changing table'};
 const glyph={n:'bottle',s:'stroller',f:'food',r:'bench',d:'care'};
 const areas=['おまかせ|자동 추천|Suggested','博多周辺|하카타 주변|Hakata','大濠・六本松|오호리·롯폰마쓰|Ohori & Ropponmatsu','百道浜|모모치하마|Momochi','海の中道|우미노나카미치|Uminonakamichi','天神|텐진|Tenjin'];
 const ages=['0–1','2–3','4–6','7+'];
-const ageLabel=()=>plan.age===3?tr('7歳〜|7세 이상|7+ yr'):ages[plan.age]+tr('歳|세| yr');
+const ageText=i=>i===3?tr('7歳〜|7세 이상|7+ yr'):ages[i]+tr('歳|세| yr');
+const ageLabel=()=>ageText(plan.age);
 // Usual closure on a date: weekly day, official yearly or dated closures, nth weekday, month end.
 // Holiday shifts are not computed; their notes show in the place detail.
 function closed(p,date){
@@ -94,13 +101,12 @@ function closed(p,date){
  return false;
 }
 const closedText='通常は休館日です。例外は公式サイトでご確認ください。|통상 휴관일입니다. 예외 개관은 공식 안내를 확인하세요.|Usually closed on this day. Check exceptions with the venue.';
-const tip='開館日・貸出条件は公式サイトでご確認ください。|운영일과 대여 조건은 공식 사이트에서 확인하세요.|Check opening dates and loan terms with the venue.';
 const unknown='子育て設備は未確認です。|육아 편의시설 정보는 미확인입니다.|Family facilities have not been verified.';
 // tabion.v1 keeps lang, plan and saved as before; days, progress, undo and mode are added alongside.
 // The active day is always kept in days under its own date.
 function persist(){
  days[plan.date]=snapshot(plan);
- try{localStorage.setItem('tabion.v1',JSON.stringify({lang:langs[lang],plan,saved:[...saved],days,progress,undo:undoStack,mode}))}
+ try{localStorage.setItem('tabion.v1',JSON.stringify({lang:langs[lang],plan,saved:[...saved],days,progress,undo:undoStack,mode:'plan'}))}
  catch{storage=false;statusMessage(tr('この端末では保存できません|이 기기에서 저장할 수 없어요|Storage unavailable'))}
 }
 // Short notice at the bottom. With undo it stays longer; the undo button also stays in the itinerary toolbar.
@@ -135,9 +141,10 @@ const distance=(a,b)=>Math.hypot((a.point[0]-b.point[0])*111,(a.point[1]-b.point
 const rainReady=p=>indoor.has(p.id)&&!['no','na'].includes(p.extra?.rain?.s)&&!p.extra?.rain?.conflict
 const ageBlocked=p=>p.extra?.age?.value==='preschool'&&(plan.age===3||plan.sibling===3)
 const strollerBlocked=p=>plan.buggy&&['no','na'].includes(p.extra?.stroller?.s)
-const condition='条件付き|조건부|Conditional';
-const unmatched='未確認|미확인|Unknown';
-const confirmed='設備あり|시설 확인|Listed';
+const condition='条件あり|조건 있음|Conditions apply|有条件';
+const unmatched='未確認|미확인|Unknown|未确认';
+const confirmed='利用できます|이용 가능|Available|可使用';
+const shut='休館|휴관|Closed|闭馆';
 const restricted='対象外|대상 아님|Ineligible';
 const absent='なし|없음|Not available';
 // 2 listed, 1 conditional, 0 none or unknown, -1 not for this age.
@@ -146,6 +153,21 @@ function level(p,k){
  if(f?.s!=='yes'&&f?.s!=='cond')return 0;
  if(f.ages&&!f.ages.includes(youngest()))return -1;
  return f.s==='cond'?1:2;
+}
+
+// One word and one colour per state, always written out.
+const facilityState=(p,k)=>[restricted,p.facilities[k]?.s==='no'?absent:unmatched,condition,confirmed][level(p,k)+1]
+const stateClass=(p,k)=>['off',p.facilities[k]?.s==='no'?'off':'','cond','ok'][level(p,k)+1]
+// Nearby results spell out the state in text, with its terms directly below.
+const facilityUse=(p,k)=>{
+ const f=p.facilities[k]
+ return `<span class="badges"><span class="badge ${stateClass(p,k)}">${tr(facilityState(p,k))}</span>${f?.access==='women_only'?`<span class="badge cond">${tr('女性専用|여성 전용|Women only|仅限女性')}</span>`:''}</span>${f?.note?`<small>${tr(f.note)}</small>`:''}`
+}
+
+// Takes a list sorted by distance. If the closest are all conditional, the nearest listed one is added as a last row.
+const closest=(list,k,max)=>{
+ const top=list.slice(0,max),sure=top.some(p=>level(p,k)===2)?null:list.find(p=>level(p,k)===2)
+ return sure?[...top,sure]:top
 }
 
 // One window per venue, deliberately conservative on seasonal opening days.
@@ -191,32 +213,10 @@ function evidencePanel(p){
  const missing=['stroller','heat','steps','lift','chair','hours','fees','booking'].filter(k=>!p.extra?.[k])
  return html+(missing.length?`<small>${tr(unmatched)} · ${missing.map(k=>tr(labels[k])).join(', ')}</small>`:'')
 }
-function stayPanel(){
- const b=baseOf()
- if(!b)return ''
- const near=Object.values(db).filter(p=>p!==b&&distance(b,p)<=2&&!closed(p)).sort((p,q)=>distance(b,p)-distance(b,q))
- const close=near.filter(p=>['spot','park'].includes(categoryOf(p))).slice(0,2)
- const dining=near.find(isFood)
- if(dining&&!close.includes(dining))close.push(dining)
- for(const k of ['n','d','r']){
-  const p=near.find(x=>level(x,k)===2)
-  if(p&&!close.includes(p))close.push(p)
- }
- return `<details class="stay"><summary>${icon('home')} ${name(b)} · ${tr('設備と周辺|시설과 주변 장소|Amenities and nearby')}</summary>
- ${b.type==='hotel'?'<ul class="facts">'+facts(b)+'</ul>'+evidencePanel(b)+foodPanel(b):''}
- <p>${tr('直線2km以内・営業時間を確認|직선 2km 이내 · 운영시간 확인 필요|Within 2 km straight line · verify hours')}</p>
- ${close.map(p=>`<button data-place="${p.id}">${name(p)} · ${distance(b,p).toFixed(1)} km ${badges(p)}</button>`).join('')||tr(unmatched)}</details>`
-}
 function helpLinks(){
  return `<div class="help"><a href="tel:119">${tr('救急・消防|구급·소방|Ambulance / fire')} 119</a>
  <a href="tel:05038162787">${tr('旅行相談|관광 문의|Visitor help')} 050-3816-2787</a>
  <small><a target="_blank" rel="noopener" href="https://www.japan.travel/en/plan/hotline/">JNTO ↗</a> · 2026-12-14 · EN/KO/ZH · 24h</small></div>`
-}
-function moreSettings(){
- return `<details class="more"><summary>${tr('帰着時刻・移動・きょうだい|귀가 시각·이동·여러 자녀|Return time, mobility and siblings')}</summary>
- <label class="field">${tr('帰着期限（当日）|귀가 마감 (당일)|Return by (same day)')}<input type="time" name="until" value="${plan.until}"></label>
- <label class="field">${tr('もう一人の年齢（下の子を基準）|다른 자녀 연령 (어린 쪽 기준)|Sibling age (pace of youngest)')}<select name="sibling"><option value="-1">—</option>${ages.map((a,i)=>`<option value="${i}" ${plan.sibling===i?'selected':''}>${a}</option>`).join('')}</select></label>
- ${Object.entries({buggy:'ベビーカー持参（移動に余裕）|유모차 지참 (이동 여유 추가)|Bringing stroller (extra travel time)',walkOnly:'徒歩のみ（各区間1.5km以内）|도보만 (구간별 1.5km 이내)|Walk only (max 1.5 km per leg)',pause:'2か所ごとに30分休憩|두 곳마다 30분 식사·휴식|30 min meal / rest after every two stops'}).map(([k,v])=>`<label><input type="checkbox" name="${k}" ${plan[k]?'checked':''}>${tr(v)}</label>`).join('')}</details>`
 }
 const youngest=()=>plan.sibling>=0?Math.min(plan.age,plan.sibling):plan.age
 const emptyReason='条件に合うコースがありません。時間・エリア・必須条件を確認してください。|조건에 맞는 일정이 없습니다. 시간·지역·필수 조건을 확인하세요.|No matching trip. Check times, area and requirements.'
@@ -335,14 +335,13 @@ function coverage(stops){
   return {k,best,places:stops.filter(p=>level(p,k)===best&&best!==0)};
  });
 }
-let previous=[], choices=[], settingsOpen=null;
-const pcPage=!!document.querySelector('link[href="pc.css"]');
-document.addEventListener('toggle',e=>{if(e.target.matches?.('details.box'))settingsOpen=e.target.open},true);
+let choices=[];
+const wide=()=>matchMedia('(min-width:1024px)').matches;
 const routeTitle='コース編集|일정 편집|Edit route';
 const backToAuto='自動提案に戻す|자동 추천으로 돌아가기|Use suggested trip';
 const noDistance='一部区間の徒歩距離を確認できません。手動で並べ替えてください。|일부 구간의 도보 거리 자료가 없어 직접 순서를 정해야 해요.|Walking distance unavailable for some stops. Reorder manually.';
 const walk=(a,b)=>walkingMetres[walkingIds.indexOf(a)]?.[walkingIds.indexOf(b)]??Infinity;
-const km=m=>Number.isFinite(m)?(m/1000).toFixed(1)+' km':'—';
+const km=m=>!Number.isFinite(m)?'—':m<995?Math.round(m/10)*10+' m':(m/1000).toFixed(1)+' km';
 const totalWalk=ids=>ids.slice(1).reduce((sum,id,i)=>sum+walk(ids[i],id),0);
 const custom=()=>Array.isArray(plan.manual)&&plan.manual.length&&plan.manual.every(id=>Object.hasOwn(db,id));
 const maxManual=8;
@@ -415,31 +414,33 @@ function manualTrip(){
  tr('指定した順番で巡ります。|직접 정한 순서대로 방문해요.|Your chosen visiting order.');
  return {stops,checks,missing,links,why,options:[],key:ids.join(',')};
 }
-function routeNotes(stops,day){
- const ids=stops.map(p=>p.id);
+function tripIssues(stops,day){
  const issues=constraints(day);
- const shut=day.rows.filter(r=>closed(r.p,r.date)).map(r=>r.p);
+ const off=day.rows.filter(r=>closed(r.p,r.date)).map(r=>r.p);
  if(custom()||day.end>=1440){
   const wet=stops.filter(p=>plan.rain&&!rainReady(p));
-  if(shut.length)issues.push(tr('通常休館日：|정기 휴관일 · |Usually closed · ')+shut.map(name).join(' · '));
+  if(off.length)issues.push(tr('通常休館日：|정기 휴관일 · |Usually closed · ')+off.map(name).join(' · '));
   if(wet.length)issues.push(tr('雨天のため要確認：|우천 시 방문 확인 · |Check rainy-day access · ')+wet.map(name).join(' · '));
-  if(custom()&&ids.length>(plan.short?2:[2,3,4,4][youngest()]))issues.push(tr('指定した場所を優先し、推奨件数を超えています。|직접 지정한 장소가 권장 방문 수보다 많아요.|Your selection exceeds the suggested stop count.'));
+  if(custom()&&stops.length>(plan.short?2:[2,3,4,4][youngest()]))issues.push(tr('指定した場所を優先し、推奨件数を超えています。|직접 지정한 장소가 권장 방문 수보다 많아요.|Your selection exceeds the suggested stop count.'));
  }
  if(day.end>=1440)issues.push(tr('日付をまたぐ日程です。翌日の訪問先は翌日の休館日で判定しています。|자정을 넘는 일정이에요. 다음 날 방문지는 다음 날 휴관일로 표시했어요.|This trip runs past midnight. Next-day stops are checked against next-day closures.'));
- // Unknown windows remain advisory.
- for(const r of day.rows){
-  const info=dayInfo(r.p,r.date)
-  if(['stale','unknown'].includes(info.status))issues.push(name(r.p)+' · '+tr(reasons[info.status]))
-  if(r.meal)issues.push(name(r.meal)+' · '+tr('店舗の注文時間は要確認|매장 주문 마감시간은 별도 확인|Check individual last orders|请确认点餐时间'))
- }
+ for(const r of day.rows)if(r.meal)issues.push(name(r.meal)+' · '+tr('店舗の注文時間は要確認|매장 주문 마감시간은 별도 확인|Check individual last orders|请确认点餐时间'))
  if(day.rows.some(r=>!windowOf(r.p,r.date)&&r.leave>17*60))issues.push(tr('17時以降の滞在があります。営業時間は未登録のため、各施設でご確認ください。|17시 이후 체류가 있어요. 영업시간은 등록돼 있지 않으니 시설에 확인하세요.|Some visits run past 17:00. Opening hours aren’t stored; check with each venue.'));
- // Walking total counts only legs shown as walks; transit legs are listed apart, without station or transfer walking.
+ return [...new Set(issues)].map(s=>`<p class="warn">${s}</p>`).join('');
+}
+// How times and distances were worked out. Said once per trip, not on every row.
+function distanceNote(day){
  const all=[...day.rows.map(r=>r.leg),day.home].filter(Boolean),walks=all.filter(l=>l.walking),rides=all.filter(l=>!l.walking);
- const sum=a=>a.reduce((n,l)=>n+l.m,0),lined=all.some(l=>l.line);
- return `${issues.map(s=>`<p class="warn">${s}</p>`).join('')}
- ${all.length?`<div class="distance">${walks.length?tr('徒歩区間 |도보 구간 |Walking legs ')+walks.length+' · '+tr('合計 約 |합계 약 |total ≈ ')+km(sum(walks)):tr('徒歩区間なし|도보 구간 없음|No walking legs')}
- ${rides.length?`<br>${tr('公共交通・タクシー推奨 |대중교통·택시 권장 |Transit or taxi ')}${rides.length}${tr('区間 · 推定距離 約 |구간 · 추정 거리 약 | legs · estimated distance ≈ |段 · 估计距离 ')}${km(sum(rides))} <span class="aside">${tr('（徒歩合計に含めません）|(도보 합계에 포함 안 함)|(not counted as walking)')}</span>`:''}
- <small>${tr('距離はOSRM徒歩ネットワークによる推定。駅までの歩き・乗り換え・段差は含みません|걷는 거리는 OSRM 도보 경로로 추정했어요. 역까지의 거리, 환승과 단차는 반영되지 않아요|Distances are OSRM walking-network estimates, without station access, transfers or steps')}${lined?tr('。一部区間は直線距離×1.3の推定です|. 일부 구간은 직선거리×1.3 추정이에요|. Some legs are straight line × 1.3'):''} · <a href="https://routing.openstreetmap.de/about.html" target="_blank" rel="noopener">OSRM</a> / <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">© OpenStreetMap</a> · <a href="https://www.openstreetmap.org/fixthemap" target="_blank" rel="noopener">${tr('地図の修正|지도 수정|Fix map')}</a></small></div>`:''}`;
+ const sum=a=>a.reduce((n,l)=>n+l.m,0);
+ return `<details class="more"><summary>${tr('時間と距離の計算方法|시간과 거리 계산 방법|How times and distances are estimated|时间和距离的计算方法')}</summary>
+ <p>${walks.length?tr('徒歩区間 |도보 구간 |Walking legs ')+walks.length+' · '+tr('合計 約 |합계 약 |total ≈ ')+km(sum(walks)):tr('徒歩区間なし|도보 구간 없음|No walking legs')}</p>
+ ${rides.length?`<p>${tr('公共交通・タクシー推奨 |대중교통·택시 권장 |Transit or taxi ')}${rides.length}${tr('区間 · 推定距離 約 |구간 · 추정 거리 약 | legs · estimated distance ≈ |段 · 估计距离 ')}${km(sum(rides))}</p>`:''}
+ ${all.map(l=>l.timed).filter(Boolean).map(t=>`<p>${tr(t.note)} · ${t.survey}</p>`).join('')}
+ <p>${tr('滞在・移動時間は目安です。混雑や乗り換えに余裕を持ってください。|이동·체류 시간은 예상치예요. 혼잡과 환승을 고려해 여유를 두세요.|Allow extra time for queues and transfers. Visit and travel times are estimates.')}</p>
+ <p>${tr('距離はOSRM徒歩ネットワークによる推定。駅までの歩き・乗り換え・段差は含みません|걷는 거리는 OSRM 도보 경로로 추정했어요. 역까지의 거리, 환승과 단차는 반영되지 않아요|Distances are OSRM walking-network estimates, without station access, transfers or steps')}${all.some(l=>l.line)?tr('。一部区間は直線距離×1.3の推定です|. 일부 구간은 직선거리×1.3 추정이에요|. Some legs are straight line × 1.3'):''}</p>
+ ${rides.length?`<p>${tr('エレベーター・出口は未確認です。経路はリンク先で確認してください。|엘리베이터·출구는 미확인이에요. 링크에서 경로를 확인하세요.|Lifts and exits unverified. Check the route via the link.')}</p>`:''}
+ ${plan.buggy?`<p>${tr('徒歩に5分、乗車区間に10分追加。段差は要確認|도보 5분·승차 구간 10분씩 추가. 단차 확인 필요|Added 5 min per walk and 10 per ride. Check steps.')}</p>`:''}
+ <p><a href="https://routing.openstreetmap.de/about.html" target="_blank" rel="noopener">OSRM</a> <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">© OpenStreetMap</a> <a href="https://www.openstreetmap.org/fixthemap" target="_blank" rel="noopener">${tr('地図の修正|지도 수정|Fix map')}</a></p></details>`;
 }
 // Small local pools keep the subset search bounded as the directory grows.
 const groupsByArea=[[],[],[],[],[],[]]
@@ -541,16 +542,21 @@ function photoSource(id){
  if(city)return link(url,photoCredit(id))
  return `${link(url,source[1])} · ${link('https://creativecommons.org/licenses/by-sa/'+source[2]+'/','CC BY-SA '+source[2])}`
 }
-function picture(p,full=false){
- const id=p.id, city=photos[id], source=commons[id];
- if(!city&&!source)return '';
- const label=photoCredit(id);
-
- const credit=full?photoSource(id):label;
- return `<span class="photo${city?' cityPhoto':''}"><img src="place-${id}.webp" alt=""${full?'':' loading="lazy" decoding="async"'}><span>${credit}</span></span>`;
+// City photos may not be cropped, tinted or covered, so every photo is shown whole with its credit below.
+function photo(p){
+ const city=photos[p.id];
+ return city||commons[p.id]?`<figure class="photo"><span class="frame${city?' cityPhoto':''}"><img src="place-${p.id}.webp" alt=""></span><figcaption>${photoSource(p.id)}</figcaption></figure>`:`<span class="tile">${placeIcon(p)}</span>`;
+}
+function thumb(p){
+ const city=photos[p.id];
+ return `<span class="thumb${city?' cityPhoto':''}">${city||commons[p.id]?`<img src="place-${p.id}.webp" alt="" loading="lazy" decoding="async">`:placeIcon(p)}</span>`;
+}
+function thumbCredits(list){
+ const shown=list.filter(p=>photos[p.id]||commons[p.id]);
+ return shown.length?`<p class="credit">${tr('写真|사진|Photos|照片')} · ${shown.map(p=>name(p)+' '+photoCredit(p.id)).join(' / ')}</p>`:'';
 }
 const onSite='現地確認|현장 확인|Checked on site';
-const badges=p=>[...p.tags].map(k=>`<span class="badge ${level(p,k)<2?'caution':''}">${icon(glyph[k])}${tr(tags[k])}${level(p,k)<2?' · '+tr(level(p,k)<0?restricted:condition):''}${['observation','interview','field'].includes(p.facilities[k].by)?' · '+icon('check')+tr(originLabels[p.facilities[k].by]||onSite):''}</span>`).join('');
+const badges=(p,keys=[...p.tags])=>keys.map(k=>`<span class="badge ${stateClass(p,k)}">${tr(tags[k])} ${tr(facilityState(p,k))}${['observation','interview','field'].includes(p.facilities[k]?.by)?' · '+tr(originLabels[p.facilities[k].by]||onSite):''}</span>`).join('');
 // Each facility with its status, who confirmed it and when. Older than 180 days fades as "recheck".
 function facts(p){
  const status=stateLabels;
@@ -558,10 +564,10 @@ function facts(p){
   const old=f.at&&(Date.parse(today)-Date.parse(f.at))/864e5>180;
   const source=originLabels[f.by]|| (f.by==='field'?onSite:f.by==='report'?'利用者からの情報|이용자 제보|Visitor report':'公式案内による|공식 안내 기준|From official info');
   const url=f.u||p.urls[0];
-  return `<li class="${old?'stale':''}">${icon(glyph[k])}<span>${tr(tags[k])}</span><b>${tr(status[f.s]||unmatched)}${level(p,k)<0?' · '+tr(restricted):''}</b>
+  return `<li class="${old?'stale':''}">${icon(glyph[k])}<span>${tr(tags[k])}</span><b class="state ${stateClass(p,k)}">${tr(status[f.s]||unmatched)}${level(p,k)<0?' · '+tr(restricted):''}</b>
   ${f.note?`<small class="note">${tr(f.note)}</small>`:''}
   <small>${f.survey?cite(f):tr(source)}${f.at&&!f.survey?' · '+tr('確認 |확인 |Checked ')+f.at:''}${(f.u||!f.by)&&url?` · <a href="${url}" target="_blank" rel="noopener">${tr('出典|출처|Source')}</a>`:''}${old?' · '+tr('再確認が必要|재확인 필요|Needs rechecking'):''}</small></li>`;
- }).join('')+Object.keys(tags).filter(k=>!p.facilities[k]).map(k=>`<li class="unknown">${icon(glyph[k])}<span>${tr(tags[k])}</span><b>${tr(unmatched)}</b><small>${tr('未確認です。現地でご確認ください。|미확인 정보예요. 현장에서 확인하세요.|Not verified. Check on site.')}</small></li>`).join('');
+ }).join('')+Object.keys(tags).filter(k=>!p.facilities[k]).map(k=>`<li class="unknown">${icon(glyph[k])}<span>${tr(tags[k])}</span><b class="state">${tr(unmatched)}</b><small>${tr('未確認です。現地でご確認ください。|미확인 정보예요. 현장에서 확인하세요.|Not verified. Check on site.')}</small></li>`).join('');
 }
 const highlights={
  shika:'海沿いの島歩き|해안 따라 섬 산책|Island coastline',noko:'季節の花と博多湾|계절 꽃과 하카타만|Seasonal flowers and bay views',
@@ -572,52 +578,53 @@ const highlights={
  zoo:'動物や植物の観察|동물과 식물 관찰|Discover wildlife and plants',bayside:'港の風景を楽しむ|항구 풍경 감상|Harbour views',
  kushida:'博多の伝統に触れる|하카타 전통 문화|Hakata heritage',momochi:'海辺の散歩|해변 산책|Beach walk'
 };
-const detailText=p=>p.info?tr(p.info):[highlights[p.id]&&tr(highlights[p.id]),p.extra?.care?.note&&tr(p.extra.care.note),p.tags?tr('設備は詳細へ|시설 조건은 상세에서 확인|Open for facility terms'):tr(unknown)].filter(Boolean).join(' · ');
-const mapLabel='地図で見る|지도에서 보기|View map';
-function card(p,i,when,date=plan.date){
- return `<article>${i?`<b class="number">${i}</b>`:''}
- <button class="open" data-place="${p.id}">${picture(p)}<span class="text">${when?`<span class="clock">${when}</span>`:''}<strong>${name(p)}</strong>
- ${closed(p,date)?`<small class="warn">${tr(closedText)}</small>`:''}
- <small>${hoursLabel(p,date)}</small><small>${detailText(p)}</small><span class="badges">${badges(p)}</span></span></button>
- <button class="heart" data-save="${p.id}" aria-label="${heartTitle(p.id)} · ${name(p)}" aria-pressed="${saved.has(p.id)}">${icon('heart')}</button></article>`;
+// The one row used for search results and saved places.
+function placeRow(p,{i=0,from=null,keys=[]}={}){
+ const listing=p.type==='hotel'&&p.extra[stayFilter]||p.extra?.care||p.extra?.guide||p.extra?.age||p.extra?.amenities
+ return `<article class="place"><button class="open" data-place="${p.id}">${thumb(p)}<span class="text"><strong>${i?i+'. ':''}${name(p)}</strong>
+ <small>${tr(categories[categoryOf(p)]||categories.food)}${from&&from!==p?' · '+tr('直線 |직선 |Direct ')+km(distance(from,p)*1000):''}</small>
+ ${closed(p)?`<span class="badges"><span class="badge off">${tr(shut)}</span></span><small>${tr(closedText)}</small>`:p.type==='hotel'?'':`<small>${hoursLabel(p)}</small>`}
+ ${listing?.note?`<small>${tr(listing.note)}</small>`:''}${p.food?.length?`<small>${tr(categories.food)} · ${p.food.length}</small>`:''}
+ ${keys.length?keys.map(k=>`<small>${tr(tags[k])}</small>`+facilityUse(p,k)).join(''):p.tags?`<span class="badges">${badges(p)}</span>`:''}</span></button>
+ ${p.type==='hotel'?keepButton(p):loveButton(p)}</article>`;
 }
-function settings(){
- // Phones start folded. The PC page folds so the itinerary shows first;
- // the regular wide layout keeps settings and itinerary side by side. A manual toggle is kept until reload.
- const open=settingsOpen??(innerWidth>760&&!pcPage);
- return `<details class="box" ${open?'open':''}><summary>${icon('sliders')}${tr('家族の設定|가족 설정|Family settings')}<span><b id="familyInfo">${summary()}</b> ${icon('chevron')}</span></summary>
- <form><p>${tr('選択すると自動で更新します。|선택할 때마다 일정을 다시 계산해요.|Your plan updates as you choose.')}</p>
- <fieldset><legend>${tr('お子さんの年齢|아이 나이|Child’s age')}</legend><div class="segments">${ages.map((a,i)=>`<label><input type="radio" name="age" value="${i}" ${plan.age===i?'checked':''}><span>${i===3?tr('7歳〜|7세 이상|7+'):a+tr('歳|세|')}</span></label>`).join('')}</div></fieldset>
- ${interestField()}
- <label class="field">${tr('お出かけ日|방문일|Visit date')}<input type="date" required name="date" value="${plan.date}" min="${plan.date<today?plan.date:today}" max="2099-12-31"></label>
- <small>${tr('日付ごとに保存されます。別の日を選んでも今の日程は消えません。|날짜별로 저장돼요. 다른 날짜를 골라도 지금 일정은 지워지지 않아요.|Each date is saved. Picking another date keeps this one.')}</small>
- <label class="field">${lodgings.length?tr('宿・出発地|숙소·출발지|Stay or start'):tr('出発・帰着地点|출발·귀가 지점|Start and end point')}<select name="base"><option value="">${tr('指定しない|지정 안 함|Not set')}</option>
+const segment=(key,value,label,on)=>`<label><input type="radio" name="${key}" value="${value}" ${on?'checked':''}><span>${label}</span></label>`;
+const napOptions=()=>napLengths.map(v=>`<option value="${v}" ${plan.napMin===v?'selected':''}>${v?v+tr(perMin):tr('お昼寝しない|안 자요|No nap|不午睡')}</option>`).join('');
+const stayOptions=empty=>`<option value="">${tr(empty)}</option>
  ${privatePoint(plan.base)?`<option selected value="${plan.base}">${name(baseOf())} · ${plan.base.slice(4)}</option>`:''}
- ${lodgings.length?`<optgroup label="${tr('宿|숙소|Stays')}">${lodgings.map(h=>`<option value="${h.id}" ${plan.base===h.id?'selected':''}>${name(h)}</option>`).join('')}</optgroup>`:''}
+ <optgroup label="${tr('宿|숙소|Stays')}">${lodgings.map(h=>`<option value="${h.id}" ${plan.base===h.id?'selected':''}>${name(h)}</option>`).join('')}</optgroup>`;
+const check=(key,label)=>`<label class="check"><input type="checkbox" name="${key}" ${plan[key]?'checked':''}><span>${tr(label)}</span></label>`;
+const buggyLabel='ベビーカーを使います|유모차를 가져가요|We bring a stroller|携带婴儿车';
+function settingsView(){
+ familyDialog(md(plan.date)+' · '+tr('旅の条件|여행 조건|Trip settings|行程条件'),`<form class="settings">
+ <p>${tr('選択すると自動で更新します。|선택할 때마다 일정을 다시 계산해요.|Your plan updates as you choose.')}</p>
+ <fieldset><legend>${tr('お子さんの年齢|아이 나이|Child’s age')}</legend><div class="segments">${ages.map((a,i)=>segment('age',i,ageText(i),plan.age===i)).join('')}</div></fieldset>
+ <label class="field">${tr('もう一人の年齢（下の子を基準）|다른 자녀 연령 (어린 쪽 기준)|Sibling age (pace of youngest)')}<select name="sibling"><option value="-1">${tr(noneLabel)}</option>${ages.map((a,i)=>`<option value="${i}" ${plan.sibling===i?'selected':''}>${ageText(i)}</option>`).join('')}</select></label>
+ ${check('buggy',buggyLabel)}
+ <div class="pair"><label class="field">${tr('お昼寝の開始|낮잠 시작|Nap starts')}<input type="time" required name="napAt" value="${plan.napAt}"></label>
+ <label class="field">${tr('お昼寝の長さ|낮잠 길이|Nap length')}<select name="napMin">${napOptions()}</select></label></div>
+ <label class="field">${tr('授乳・食事の間隔|수유·식사 간격|Feeding interval')}<select name="feed">${feedGaps.map(v=>`<option value="${v}" ${plan.feed===v?'selected':''}>${v?v/60+tr('時間|시간| h'):tr(noneLabel)}</option>`).join('')}</select></label>
+ <label class="field">${tr('宿・出発地|숙소·출발지|Stay or start')}<select name="base">${stayOptions('指定しない|지정 안 함|Not set')}
  <optgroup label="${tr('登録スポット（宿ではありません）|등록 장소 (숙소 아님)|Listed places (not stays)')}">${Object.values(db).map(p=>`<option value="${p.id}" ${plan.base===p.id?'selected':''}>${name(p)}</option>`).join('')}</optgroup></select></label>
  <button type="button" data-pickbase>${icon('pin')}${tr('地図で出発地を指定|지도에서 직접 지정|Pick on map')}</button>
- <small>${lodgings.length?tr('宿を選ぶと、出発と帰りの移動も時間に入ります。|숙소를 고르면 출발·귀가 이동도 시간에 넣어요.|With a stay set, travel to and from it is included.'):
-  tr('宿のデータはまだありません。近くの登録スポットを出発・帰着地点にすると、往復の移動も時間に入ります。|숙소 데이터는 아직 없어요. 가까운 등록 장소를 출발·귀가 지점으로 정하면 오가는 이동도 시간에 넣어요.|No stays are listed yet. Pick a nearby listed place as your start and end point to include travel to and from it.')}</small>
- ${custom()?`<small>${tr('エリアを変えると自動提案に戻ります。|지역을 변경하면 자동 추천으로 돌아가요.|Changing area replaces your custom route.')}</small>`:''}
+ <div class="pair"><label class="field">${tr('出発時刻|출발 시각|Start time')}<input type="time" required name="start" value="${plan.start}"></label>
+ <label class="field">${tr('帰着期限（当日）|귀가 마감 (당일)|Return by (same day)')}<input type="time" name="until" value="${plan.until}"></label></div>
+ <details class="more"><summary>${tr('行き先と移動|장소와 이동|Places and travel|地点和移动')}</summary>
+ ${interestField()}
  <label class="field">${tr('エリア|지역|Area')}<select name="area">${areas.map((s,i)=>`<option value="${i}" ${plan.area===i?'selected':''}>${tr(s)}</option>`).join('')}</select></label>
- <label><input type="checkbox" name="short" ${plan.short?'checked':''}>${tr('移動を少なく（最大2か所）|짧은 일정 (최대 2곳)|Short trip (up to 2 stops)')}</label>
- ${moreSettings()}
- <details class="more"><summary>${tr('授乳・昼寝・出発時刻|수유·낮잠·출발 시각|Feeds, naps and start time')}</summary>
- <fieldset><legend>${tr('一日のリズム|하루 리듬|Daily rhythm')}</legend>
- <label class="field">${tr('出発時刻|출발 시각|Start time')}<input type="time" required name="start" value="${plan.start}"></label>
- <label class="field">${tr('お昼寝の開始|낮잠 시작|Nap starts')}<input type="time" required name="napAt" value="${plan.napAt}"></label>
- <label class="field">${tr('お昼寝の長さ|낮잠 길이|Nap length')}<select name="napMin">${napLengths.map(v=>`<option value="${v}" ${plan.napMin===v?'selected':''}>${v?v+tr(perMin):tr(noneLabel)}</option>`).join('')}</select></label>
- <label class="field">${tr('授乳・食事の間隔|수유·식사 간격|Feeding interval')}<select name="feed">${feedGaps.map(v=>`<option value="${v}" ${plan.feed===v?'selected':''}>${v?v/60+tr('時間|시간| h'):tr(noneLabel)}</option>`).join('')}</select></label>
- </fieldset></details>
+ ${custom()?`<small>${tr('エリアを変えると自動提案に戻ります。|지역을 변경하면 자동 추천으로 돌아가요.|Changing area replaces your custom route.')}</small>`:''}
+ ${check('rain','雨の日（屋内中心）|비 오는 날 (실내 위주)|Rainy day (indoors)|雨天（以室内为主）')}
+ ${check('short','移動を少なく（最大2か所）|짧은 일정 (최대 2곳)|Short trip (up to 2 stops)')}
+ ${check('walkOnly','徒歩のみ（各区間1.5km以内）|도보만 (구간별 1.5km 이내)|Walk only (max 1.5 km per leg)')}
+ ${check('pause','2か所ごとに30分休憩|두 곳마다 30분 식사·휴식|30 min meal / rest after every two stops')}</details>
  <details class="more" ${plan.mustN||plan.mustR?'open':''}><summary>${tr('必須・優先設備|필수·선호 시설|Facility requirements')}</summary>
- <label><input type="checkbox" name="mustN" ${plan.mustN?'checked':''}>${tr('全訪問先で授乳室必須|모든 방문지에 수유실 필수|Require nursing at every stop')}</label>
- <label><input type="checkbox" name="mustR" ${plan.mustR?'checked':''}>${tr('各施設に休憩場所必須（空席は未確認）|모든 방문지에 휴식 공간 필수 (빈자리 미확인)|Rest space at every stop (seats may be full)')}</label>
-
+ ${check('mustN','全訪問先で授乳室必須|모든 방문지에 수유실 필수|Require nursing at every stop')}
+ ${check('mustR','各施設に休憩場所必須（空席は未確認）|모든 방문지에 휴식 공간 필수 (빈자리 미확인)|Rest space at every stop (seats may be full)')}
  <fieldset><legend>${tr('優先したい設備・サービス|우선하는 편의시설|Facility preferences')}</legend>
- ${Object.keys(tags).map(k=>`<label><input type="checkbox" value="${k}" name="need" ${plan.needs.includes(k)?'checked':''}>${icon(glyph[k])}${k==='f'?tr('離乳食などの持ち込み|이유식 등 지참 식사|Packed meals / baby food'):tr(tags[k])}</label>`).join('')}</fieldset>
- </details>
- <button class="primary">${icon('route')}${tr('コースを見る|추천 일정 보기|View my itinerary')}</button>
- <button type="button" data-reset>${icon('reset')}${tr('初期設定に戻す|조건 초기화|Reset preferences')}</button></form></details>`;
+ ${Object.keys(tags).map(k=>`<label class="check"><input type="checkbox" value="${k}" name="need" ${plan.needs.includes(k)?'checked':''}><span>${tr(tags[k])}</span></label>`).join('')}</fieldset></details>
+ <label class="field">${tr('ニックネーム（任意）|닉네임 (선택)|Nickname (optional)')}<input name="nick" value="${escapeText(nickname)}" maxlength="12" autocomplete="off"></label>
+ <button class="primary">${tr('コースを見る|추천 일정 보기|View my itinerary')}</button>
+ <button type="button" data-reset>${tr('初期設定に戻す|조건 초기화|Reset preferences')}</button></form>`)
 }
 function directions(a,b){
  const place=p=>encodeURIComponent(p.type==='pin'?p.point.join(','):p.names[0]+' '+(p.address||'福岡'));
@@ -627,25 +634,14 @@ function routeBox(){
  return `<div id="map"></div><div class="credits"><a href="https://openfreemap.org/">OpenFreeMap</a> · <a href="https://openmaptiles.org/">© OpenMapTiles</a> · <a href="https://www.openstreetmap.org/copyright">© OpenStreetMap contributors</a></div>`;
 }
 const schematic='点線は訪問順の目安です。実際の道順は各区間のリンクでご確認ください。|점선은 방문 순서만 표시해요. 실제 경로는 구간별 길찾기에서 확인하세요.|Dashes show visiting order only. Use each leg’s link for directions.';
-function changes(stops){
- if(!previous.length)return '';
- const removed=previous.filter(p=>!stops.includes(p)),added=stops.filter(p=>!previous.includes(p));
- const row=(arr,title)=>arr.length?`<div><b>${tr(title)}</b> ${arr.map(name).join(' · ')}</div>`:'';
- return `<div class="delta">${row(removed,'外した場所|제외|Removed')}${row(added,'追加した場所|추가|Added')}${!added.length&&!removed.length?tr(previous.every((p,i)=>p===stops[i])?'訪問先は変わりません。|방문지는 그대로예요.|Same stops.':'訪問順を変更しました。|방문 순서가 바뀌었어요.|Visit order changed.') :''}</div>`;
-}
-const perMin='分|분| min', about='約|약 |≈ ', estimated='（推定）| (추정)| (est.)';
+const perMin='分|분| min', about='約|약 |≈ ', estimate='推定|추정|Estimate|估算';
 const napLengths=[0,60,90,120], feedGaps=[0,120,180,240], noneLabel='なし|없음|None';
 const sosTitle='いま必要|지금 필요해요|Need it now';
-function legRow(a,b,leg,label){
+const legHow=leg=>leg.walking?tr('徒歩|도보|Walk')+' '+km(leg.m):leg.known?tr(leg.known.via):tr('公共交通・タクシー推奨|대중교통·택시 권장|Transit or taxi advised');
+function legRow(a,b,leg){
  if(!leg)return '';
- const how=leg.walking?tr('徒歩|도보|Walk')+' '+km(leg.m):leg.known?tr(leg.known.via):tr('公共交通・タクシー推奨|대중교통·택시 권장|Transit or taxi advised');
- return `<a class="leg" target="_blank" rel="noopener" href="${directions(a,b)}">${icon(leg.walking?'route':'train')}<span>${label} · ${how} · ${tr(about)}${leg.min}${tr(perMin)}${leg.estimate?tr(estimated):''} ↗
- <small>${legSource(leg)}${leg.walking?'':' · '+tr('エレベーター・出口は未確認です。経路はリンク先で確認してください。|엘리베이터·출구는 미확인이에요. 링크에서 경로를 확인하세요.|Lifts and exits unverified. Check the route via the link.')}</small></span></a>${walkBreak(a,b,leg)}`;
+ return `<a class="leg" target="_blank" rel="noopener" href="${directions(a,b)}">${icon(leg.walking?'route':'train')}<span>${legHow(leg)} · ${tr(about)}${leg.min}${tr(perMin)}</span>${icon('external')}</a>${walkBreak(a,b,leg)}`;
 }
-// Says which distance a leg uses: road network or straight line, and that the time is an estimate.
-const legSource=leg=>(leg.timed?tr(leg.timed.note)+' · '+leg.timed.survey+' · ':'')+(leg.walking?'':tr(leg.line?'推定距離 |추정 거리 |Estimated distance |估计距离 ':'道路距離 |도로 거리 |Road distance ')+km(leg.m)+' · ')+
- tr(leg.line?'直線×1.3の推定|직선×1.3 추정|Straight line × 1.3':'徒歩ネットワーク推定|보행 도로망 추정|Walking-network estimate')+
- (leg.estimate?' · '+tr('時間は目安|시간은 추정|Time estimated'):' · '+tr('時間は実測|시간 실측|Timed on site'));
 function eventRows(day,pos){
  return day.events.filter(e=>e.pos===pos).map(e=>{
   const infant=youngest()<2;
@@ -665,65 +661,48 @@ function napText(e){
  const minor=e.busy?` (${tr('重なる見学|겹치는 관람|Overlapping visit')}: ${e.clash.map(name).join('・')} ${e.busy}${tr(perMin)})`:'';
  return tr('お昼寝|낮잠|Nap')+` ${span} · `+tr('移動中や散歩で寝かせられます|이동이나 산책 중에 재울 수 있어요|fits a transfer or a stroll')+minor+feed;
 }
-function rhythm(day){
- const feeds=day.events.filter(e=>e.type==='feed');
- const napState={ok:'✓',partial:tr('一部|일부|partly'),clash:tr('要調整|조정 필요|adjust'),outside:tr('日程外|일정 밖|outside trip')}[day.nap];
- return `<div class="rhythm">${icon('clock')}<span><b>${clock(mins(plan.start))} → ${clock(day.end)}</b>
- ${feeds.length?` · ${tr(youngest()<2?'授乳|수유|Feeds':'食事・おやつ|식사·간식|Meals')} ${feeds.filter(e=>e.ok).length}/${feeds.length}`:''}
- ${napState?` · ${tr('お昼寝|낮잠|Nap')} ${napState}`:''}
- ${day.nap==='outside'?`<small>${tr('お昼寝は出発前か帰宅後の時間帯です。|낮잠 시간은 외출 전이나 귀가 후예요.|Nap time falls before you leave or after you return.')}</small>`:''}
- <small>${tr('滞在・移動時間は目安です。混雑や乗り換えに余裕を持ってください。|이동·체류 시간은 예상치예요. 혼잡과 환승을 고려해 여유를 두세요.|Allow extra time for queues and transfers. Visit and travel times are estimates.')}</small></div>`;
-}
-function results(){
+// One vertical timeline for the open day. The family's settings sit in one line above it.
+function tripView(){
  const {stops,why,missing,checks,links,options,focus,usingFocus,key}=recommend();
- const day=schedule(stops), base=baseOf(), span=r=>clock(r.arrive)+'–'+clock(r.leave);
+ const day=schedule(stops),base=baseOf(),care=['n','d'].filter(k=>k!=='n'||plan.needs.includes('n'));
  choices=options;
  const excluded=Object.values(db).filter(p=>closed(p));
- const conditional=checks.filter(c=>c.best===1);
- return `${stayPanel()}<div class="top"><h2>${icon('route')}${custom()?tr('自分のコース|내 일정|My route'):tr('おすすめコース|추천 일정|Your itinerary')}</h2><div class="segments">
- ${['晴れ|맑음|Dry','雨|비|Rain'].map((s,i)=>`<button data-weather="${i}" aria-pressed="${+plan.rain===i}">${icon(i?'rain':'sun')}${tr(s)}</button>`).join('')}</div></div>
- ${plan.interest==='any'?'':`<p class="intent">${icon('heart')}${tr(interests[plan.interest][0])} · ${stops.filter(likes).map(name).join(' · ')||tr('条件に合う体験がありません。日付やエリアを変えてみてください。|조건에 맞는 체험이 없어요. 날짜나 지역을 바꿔 보세요.|No matching activities. Try another date or area.')}</p>`}
- ${focus?`<button class="anchor" data-unpin>${icon('pin')}${name(focus)} · ${tr('指定を解除|지정 해제|Unpin')} ${icon('close')}</button>${!usingFocus?`<p class="warn">${tr('現在の条件では、指定の場所を日程に含められません。|현재 조건에 맞지 않아 지정한 장소를 제외했어요.|The selected stop does not fit your current settings.')}</p>`:''}`:''}
- ${plan.mustN&&!custom()?'<small>'+tr('自動提案は各施設に授乳室あり|수유실이 확인된 곳만 추천해요.|Every suggested stop has a nursing room.')+'</small>':''}
- ${plan.buggy?'<small>'+tr('徒歩に5分、乗車区間に10分追加。段差は要確認|도보 5분·승차 구간 10분씩 추가. 단차 확인 필요|Added 5 min per walk and 10 per ride. Check steps.')+'</small>':''}
- ${stops.length?rhythm(day):`${nextChoices()}<button data-reset>${tr('条件をリセット|조건 초기화|Reset settings')}</button>${helpLinks()}`}
- <div class="sequence">${stops.map((p,i)=>`<button data-place="${p.id}"><b>${i+1}</b>${name(p)}</button>`).join('')}</div>
- <div class="routeTools"><button data-filter="course">${icon('map')}${tr('地図|지도 보기|Map')} · ${stops.length}${tr('か所|곳| stops')}</button>
- <button data-edit>${icon('sliders')}${tr(routeTitle)}</button>
- <button data-sos>${icon('sos')}${tr(sosTitle)}</button>
- <button data-share ${stops.length?'':'disabled'}>${icon('share')}${tr('コースを共有|일정 공유|Share trip')}</button>
- ${custom()?`<button data-auto>${tr(backToAuto)}</button>`:''}
- ${undoStack.length?`<button data-undo>${icon('reset')}${tr(undoLabel)}</button>`:''}
- ${options.length>1?`<button data-next>${icon('reset')}${tr('別のコース|다른 코스|Other trip')} ${options.findIndex(o=>o.key===key)+1}/${options.length}</button>`:''}</div>
- <details class="more support"><summary>${tr('周辺・イベント・ホテルの相談|주변 정보와 행사 · 일본어 요청 카드|Nearby places, events and Japanese phrases')}</summary>
- ${shortcut()}${familyTools(stops)}</details>
- <p class="why">${why}</p>
- ${routeNotes(stops,day)}
- ${changes(stops)}
- <div class="preview">${routeBox()}<p>${tr(schematic)}</p></div>
- ${checks.length?`<details class="coverage" ${innerWidth>760||missing.length?'open':''}><summary>${tr('コース内の設備|방문지별 편의시설|Trip facilities')}<span>${missing.length?tr('要確認 |미확인 |Check ')+missing.length:conditional.length?tr('条件付き |조건부 |Conditional ')+conditional.length:tr('設備あり|시설 확인|Listed')} ${icon('chevron')}</span></summary>
- ${checks.map(({k,best,places})=>`<div class="checkrow">${icon(glyph[k])}<span>${tr(tags[k])}</span><span class="${best<2?'limited':''}">${tr(!best&&stops.every(p=>p.facilities[k]?.s==='no')?absent:[restricted,unmatched,condition,confirmed][best+1])}</span><span>${places.length?places.map(p=>`<button data-place="${p.id}">${stops.indexOf(p)+1}. ${name(p)}</button>`).join(''):`<button data-filter="${k}">${tr('地図で探す|지도에서 찾기|Find on map')} ›</button>`}</span></div>`).join('')}
- ${conditional.length?`<small>${tr('条件付きの設備は場所名を押して利用条件をご確認ください。|조건부 시설은 장소명을 눌러 이용 조건을 확인하세요.|Tap a venue to check restrictions.')}</small>`:''}
- ${missing.length?`<p class="warn">${tr('すべての条件を確認できません。エリアや訪問日を変えてみてください。|일부 조건이 맞지 않거나 미확인이에요. 지역이나 날짜를 바꿔 보세요.|Some needs are unmet or unverified. Try another area or date.')}</p>`:''}</details>`:''}
- <div class="timeline">${base&&stops.length?`<p class="event">${icon('home')}<span><b>${clock(mins(plan.start))}</b> ${tr('出発|출발|Start')} · ${name(base)}</span></p>`+legRow(base,stops[0],day.rows[0].leg,'→ 1'):''}
+ const baseName=base&&(base.type==='pin'?name(base):`<button class="textlink" data-place="${base.id}">${name(base)}</button>`);
+ return `${dayBar()}${hotelBanner()}
+ <div class="conditions"><p>${summary()}</p><button data-settings>${tr('条件を変更|조건 수정|Edit|修改条件')}</button></div>
+ <div class="split"><section id="result"><h1>${md(plan.date)}</h1>
+ ${stops.length?`<p class="lead">${clock(mins(plan.start))} → ${clock(day.end)} · ${stops.length}${tr('か所|곳| stops')} <span class="badge">${tr(estimate)}</span></p>`:''}
+ ${focus?`<button data-unpin>${icon('pin')}${name(focus)} · ${tr('指定を解除|지정 해제|Unpin')}</button>${!usingFocus?`<p class="warn">${tr('現在の条件では、指定の場所を日程に含められません。|현재 조건에 맞지 않아 지정한 장소를 제외했어요.|The selected stop does not fit your current settings.')}</p>`:''}`:''}
+ ${stops.length?tripIssues(stops,day):`${nextChoices()}<button data-reset>${tr('条件をリセット|조건 초기화|Reset settings')}</button>`}
+ ${stops.length?`<div class="timeline">${base?`<p class="event">${icon('home')}<span><b>${clock(mins(plan.start))}</b> ${tr('出発|출발|Start')} · ${baseName}</span></p>`+legRow(base,stops[0],day.rows[0].leg):''}
  ${eventRows(day,-1)}
- ${stops.map((p,i)=>`${i?legRow(stops[i-1],p,day.rows[i].leg,`${i} → ${i+1}`):''}${card(p,i+1,span(day.rows[i]),day.rows[i].date)}
- ${activity(p,true)}
- ${(plan.mustR||day.rows[i].pause||i<stops.length-1)&&level(p,'r')===2&&p.facilities.r.note?'<p class="kidnote">'+tr(tags.r)+' · '+tr(p.facilities.r.note)+'</p>':''}
- ${day.rows[i].pause&&!day.rows[i].meal&&level(p,'r')!==2?`<p class="kidnote">${tr('休憩場所は要確認|휴식 장소 확인 필요|Check seating')} <button data-desk="3">${tr('席を聞く|앉을 곳 문의|Ask for a seat')}</button></p>`:''}
- ${day.rows[i].delay?`<small>+${day.rows[i].delay}${tr(perMin)}</small>`:''}
- ${day.rows[i].meal?`<p class="event">${tr('食事・営業時間を確認|식사 · 매장 영업시간 확인|Meal · verify restaurant hours')} · ${name(day.rows[i].meal)} · ${day.rows[i].meal.floor} +45${tr(perMin)} <button data-clearmeal>${tr('外す|제거|Remove')}</button></p>`:day.rows[i].pause?'<small>'+tr('食事・休憩30分込み（場所は要確認）|식사·휴식 30분 포함 (장소 확인 필요)|Includes 30 min meal / rest, verify facilities')+'</small>':''}
- ${[...links[i]].map(([q,ks])=>`<button class="near" data-place="${q.id}">${icon('pin')}<span>${ks.map(k=>tr(tags[k])).join(' · ')} → ${stops.indexOf(q)+1}. ${name(q)} <small>${tr('直線で約|직선 약 |Approx. ')}${Math.round(distance(p,q)*100)*10} m${tr('（徒歩距離ではありません）| · 도보 거리 아님| straight line')}</small></span></button>`).join('')}${eventRows(day,i)}`).join('')}
- ${day.home?legRow(stops.at(-1),base,day.home,`${stops.length} → ${name(base)}`)+`<p class="event">${icon('home')}<span><b>${clock(day.end)}</b> ${tr('到着|도착|Back')} · ${name(base)}</span></p>`:''}</div>
- <button class="primary" data-filter="course">${icon('map')}${tr(mapLabel)}</button>
- <p>${plan.date} · ${tr(tip)}</p>
- ${!custom()&&excluded.length?`<p>${tr('通常の休館日のため候補から除外：|정기 휴관일로 추천 제외 · |Excluded for usual closure · ')}${excluded.map(name).join(' · ')}</p>`:''}
- <p>${tr('天気は手動選択です。番号は訪問順の目安です。|날씨를 직접 선택하세요. 번호는 추천 방문 순서예요.|Select weather manually. Numbers suggest a visiting order.')}</p>`;
+ ${stops.map((p,i)=>{
+  const r=day.rows[i],note=readLocal('note.'+p.id);
+  return `${i?legRow(stops[i-1],p,r.leg):''}<article class="stop"><button class="open" data-place="${p.id}">${thumb(p)}<span class="text"><span class="clock">${clock(r.arrive)}–${clock(r.leave)}</span><strong>${i+1}. ${name(p)}</strong>
+  <small>${closed(p,r.date)?tr(shut):hoursLabel(p,r.date)}</small><span class="badges">${badges(p,care)}</span></span></button>
+  ${note?`<button class="tripNote" data-tips="${p.id}">${escapeText(note)}</button>`:''}
+  ${r.delay?`<p class="aside">+${r.delay}${tr(perMin)}</p>`:''}
+  ${r.meal?`<p class="aside">${tr('食事・営業時間を確認|식사 · 매장 영업시간 확인|Meal · verify restaurant hours')} · ${name(r.meal)} · ${r.meal.floor} +45${tr(perMin)} <button data-clearmeal>${tr('外す|제거|Remove')}</button></p>`:r.pause?`<p class="aside">${tr('食事・休憩30分込み（場所は要確認）|식사·휴식 30분 포함 (장소 확인 필요)|Includes 30 min meal / rest, verify facilities')}</p>`:''}
+  ${[...links[i]].map(([q,ks])=>`<p class="aside">${ks.map(k=>tr(tags[k])).join(' · ')} → ${stops.indexOf(q)+1}. ${name(q)} · ${tr('直線 |직선 |Direct ')}${km(distance(p,q)*1000)}</p>`).join('')}</article>${eventRows(day,i)}`}).join('')}
+ ${day.home?legRow(stops.at(-1),base,day.home)+`<p class="event">${icon('home')}<span><b>${clock(day.end)}</b> ${tr('到着|도착|Back')} · ${baseName}</span></p>`:''}</div>${thumbCredits(stops)}`:''}
+ <div class="tools"><button class="primary narrow" data-filter="course" ${stops.length?'':'disabled'}>${icon('map')}${tr('地図|지도 보기|Map')}</button>
+ <button data-edit>${icon('edit')}${tr(routeTitle)}</button>
+ <button data-share ${stops.length?'':'disabled'}>${icon('share')}${tr('コースを共有|일정 공유|Share trip')}</button>
+ ${options.length>1?`<button data-next>${icon('reset')}${tr('別のコース|다른 코스|Other trip')} ${options.findIndex(o=>o.key===key)+1}/${options.length}</button>`:''}
+ ${custom()?`<button data-auto>${tr(backToAuto)}</button>`:''}
+ ${undoStack.length?`<button data-undo>${tr(undoLabel)}</button>`:''}</div>
+ ${checks.length?`<details class="more"><summary>${tr('コース内の設備|방문지별 편의시설|Trip facilities')}${missing.length?` · ${tr(unmatched)} ${missing.length}`:''}</summary>
+ <p>${why}</p>
+ ${checks.map(({k,best,places})=>`<div class="checkrow"><b>${tr(tags[k])}</b><span class="badge ${['off','','cond','ok'][best+1]}">${tr(!best&&stops.every(p=>p.facilities[k]?.s==='no')?absent:[restricted,unmatched,condition,confirmed][best+1])}</span><span>${places.length?places.map(p=>`<button data-place="${p.id}">${stops.indexOf(p)+1}. ${name(p)}</button>`).join(''):`<button data-filter="${k}">${tr('地図で探す|지도에서 찾기|Find on map')}</button>`}</span></div>`).join('')}
+ ${missing.length?`<p class="warn">${tr('すべての条件を確認できません。エリアや訪問日を変えてみてください。|일부 조건이 맞지 않거나 미확인이에요. 지역이나 날짜를 바꿔 보세요.|Some needs are unmet or unverified. Try another area or date.')}</p>`:''}
+ ${!custom()&&excluded.length?`<p>${tr('通常の休館日のため候補から除外：|정기 휴관일로 추천 제외 · |Excluded for usual closure · ')}${excluded.map(name).join(' · ')}</p>`:''}</details>`:''}
+ ${stops.length?distanceNote(day):''}</section>
+ <div class="mapside">${wide()&&stops.length?routeBox()+`<p class="aside">${tr(schematic)}</p>`:''}</div></div>`;
 }
 const parks=new Set(['ohori','umi','island','odo','imazu','seinan','hibaru','abura','momochi','noko'])
 const categories={
  all:'全分野|전체 분류|All categories',spot:'観光・体験|관광·체험|Attractions',park:'公園・休憩|공원·휴식|Parks and rest',hotel:'宿|숙소|Hotels',
- food:'子連れの食事|가족 식사|Family dining',transport:'交通|교통|Transport',guide:'観光案内|관광 안내|Visitor information',medical:'急患診療|응급 진료|Urgent care',indoor:'屋内|실내|Indoor'
+ food:'子連れの食事|가족 식사|Family dining',transport:'交通|교통|Transport',guide:'観光案内|관광 안내|Visitor information',medical:'急患診療|응급 진료|Urgent care',indoor:'屋内|실내|Indoor',event:'季節のイベント|방문일 행사|Seasonal events'
 }
 const categoryOf=p=>p.type||(parks.has(p.id)?'park':'spot')
 const isFood=p=>p.food?.length||p.type==='restaurant'||p.extra?.meal?.s==='yes'
@@ -732,7 +711,7 @@ const byId=id=>db[id]||lodgings.find(h=>h.id===id)
 let category='all',pageNo=0
 function directory(k){
  if(dialog.open)dialog.close()
- category=k;filter='all';searchTerm='';pageNo=0;view=1;render();window.scrollTo(0,0);$('main').scrollTop=0
+ category=k;filter='all';stayFilter='';searchTerm='';pageNo=0;findMap=false;view=1;render();window.scrollTo(0,0)
 }
 function foodPanel(p){
  if(!p.food?.length)return ''
@@ -744,30 +723,17 @@ function foodPanel(p){
 }
 function showHotel(h){
  current=h;sos=null
- dialog.innerHTML=`<div class="top"><h2>${name(h)}</h2><button data-close aria-label="${tr('閉じる|닫기|Close')}">${icon('close')}</button></div>
- <button data-return="hotel">← ${tr('ホテル一覧|숙소 목록|Hotels')}</button>${venueHead(h)}<div class="bookline"><button data-desk>${tr("お願いカード|프런트 요청 카드|Ask staff")}</button>${keepButton(h)}</div><button data-desk="9">${tr(deskCards[9][0])} · 日本語</button>${foodPanel(h)}<details open><summary>${tr("宿泊条件・設備|숙박 조건과 편의시설|Policies & amenities")}</summary>${evidencePanel(h)}</details>
- <ul class="facts">${facts(h)}</ul>${reportButton(h)}
- <a target="_blank" rel="noopener" href="https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(h.names[0]+' '+h.address)}">Google Maps ↗</a>
- <button class="primary wide" data-base="${h.id}">${tr('この宿から往復|이 숙소에서 출발하고 돌아오기|Start and end here')}</button>`
- openDialog();dialog.scrollTop=0
-}
-function shortcut(){
- return `<div class="quick">${['hotel','food','guide','medical'].map(k=>`<button data-directory="${k}">${tr(categories[k])}</button>`).join('')}</div>`
+ familyDialog(name(h),`${venueHead(h)}
+ <button class="primary" data-base="${h.id}">${tr('この宿から往復|이 숙소에서 출발하고 돌아오기|Start and end here')}</button>
+ <div class="tools">${keepButton(h)}<button data-tips="${h.id}">${icon('edit')}${tr('旅のメモ|내 여행 메모|My travel notes')}</button>
+ <a class="button" target="_blank" rel="noopener" href="https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(h.names[0]+' '+h.address)}">Google Maps ${icon('external')}</a></div>
+ <h3>${tr("宿泊条件・設備|숙박 조건과 편의시설|Policies & amenities")}</h3><ul class="facts">${facts(h)}</ul>${evidencePanel(h)}${foodPanel(h)}
+ <div class="tools"><button data-desk>${tr("お願いカード|직원 요청 카드|Ask staff")}</button><button data-desk="9">${tr(deskCards[9][0])}</button>${reportButton(h)}</div>`)
+ current=h
 }
 const clinicNote='小児科・受入時間を市の案内で確認。救急は119。|소아과 여부와 접수 시간을 시 안내에서 확인하세요. 긴급 시 119.|Check pediatric coverage and intake hours with the city. For emergencies call 119.'
 function clinicInfo(){
  return `<p class="warn">${tr(clinicNote)} <a href="https://www.city.fukuoka.lg.jp/hofuku/chiikiiryo/kyukyuiryo-syobo/6820_2.html" target="_blank" rel="noopener">${tr('福岡市|후쿠오카시|Fukuoka City')} ↗</a></p>`
-}
-function catalogCard(p,i,base){
- const dist=base?`<small>${distance(base,p).toFixed(1)} km</small>`:''
- const listing=p.extra?.care||p.extra?.guide||p.extra?.crib||p.extra?.age||p.extra?.amenities
- return `<article><b class="number">${i}</b><button class="open" data-place="${p.id}">
- ${picture(p)||venueImage(p)}<span class="text"><small>${tr(categories[categoryOf(p)]||categories.food)} ${dist}</small><strong>${name(p)}</strong>
- ${lang?`<small lang="ja">${p.names[0]}</small>`:''}
- ${listing?.note?`<small>${tr(listing.note)}</small>`:''}
- ${closed(p)?`<small class="warn">${tr(closedText)}</small>`:''}
- ${p.food?.length?`<small>${tr(categories.food)} · ${p.food.length}</small>`:''}
- <span class="badges">${badges(p)}</span></span></button></article>`
 }
 function eligibleDay(p,date){
  const dow=new Date(date+'T12:00:00Z').getUTCDay(),md=date.slice(5)
@@ -806,30 +772,26 @@ document.addEventListener('input',e=>{
 document.addEventListener('compositionend',e=>{
  if(e.target.id==='findPlace')e.target.dispatchEvent(new Event('input',{bubbles:true}))
 })
+const facilityKeys=['n','d','r','s','f'],stayKeys=['crib','rail','bath','age']
 function explore(){
- const course=filter==='course', keys=course||filter==='all'?[]:[...filter];
- const stops=course?recommend().stops:[];
-const query=searchTerm.trim().toLowerCase()
- const matches=course?stops:[...Object.values(db),...lodgings].filter(p=>matchesCategory(p,category)&&keys.every(k=>level(p,k)>0)&&[name(p),...p.names,p.address||'',...p.food.flatMap(f=>[name(f),...f.names])].join(' ').toLowerCase().includes(query))
- const base=db[dayProgress().here]||baseOf()
- if(!course&&base)matches.sort((a,b)=>distance(base,a)-distance(base,b))
+ const course=filter==='course',hotel=!course&&category==='hotel',event=!course&&category==='event',keys=course||filter==='all'||hotel?[]:[...filter],from=homePoint();
+ const query=searchTerm.trim().toLowerCase()
+ const matches=event?[]:course?recommend().stops:[...Object.values(db),...lodgings].filter(p=>matchesCategory(p,category)&&keys.every(k=>level(p,k)>0)&&(!hotel||!stayFilter||p.extra[stayFilter])&&[name(p),...p.names,p.address||'',...p.food.flatMap(f=>[name(f),...f.names])].join(' ').toLowerCase().includes(query)).sort((a,b)=>distance(from,a)-distance(from,b))
  const size=12,pageCount=Math.ceil(matches.length/size)
  pageNo=Math.max(0,Math.min(pageNo,pageCount-1))
  const items=matches.slice(pageNo*size,pageNo*size+size)
- const pager=pageCount<=1?'':`<div class="pager"><button data-page="-1" ${pageNo?'':'disabled'}>← ${tr('前|이전|Previous')}</button> ${pageNo+1} / ${pageCount} <button data-page="1" ${pageNo+1<pageCount?'':'disabled'}>${tr('次|다음|Next')} →</button></div>`
- return `<section class="box"><h2>${icon('map')}${tr('地図・施設|지도·시설|Map & facilities')} · ${matches.length}</h2>
- <label class="lookup">${tr('分類|분류|Category')}<select id="category">${Object.entries(categories).map(([k,v])=>`<option value="${k}" ${category===k?'selected':''}>${tr(v)}</option>`).join('')}</select></label>
- ${category==='medical'?helpLinks()+clinicInfo():''}
- ${category==='food'?`<small>${tr('建物ごとに表示。お店は詳細へ|건물 단위로 표시합니다. 상세에서 매장을 확인하세요.|Grouped by building. Open details for restaurants.')}</small>`:''}
- <label class="lookup">${tr('施設名で検索|장소명 검색|Search places')}<input type="search" maxlength="60" id="findPlace" value="${escapeText(searchTerm)}"></label>
- ${category==='hotel'&&!lodgings.length?`<p>${tr('宿の登録なし。家族の設定で地図から選べます。|등록 숙소가 없어도 가족 설정에서 지도로 지정할 수 있어요.|No listed stays. Pick your start on the map in Family settings.')}</p>`:''}
- ${!course&&base?`<small>${name(base)} · ${tr('直線距離順|직선거리 순|By straight-line distance')}</small>`:''}
- ${course?`<button class="anchor" data-edit>${icon('sliders')}${tr(routeTitle)}</button>`:''}
- <div class="filters">${Object.entries({course:'コース|추천 일정|Itinerary',all:'すべて|전체|All',...tags}).map(([k,s])=>`<button data-filter="${k}" aria-pressed="${k===filter||keys.includes(k)}">${tr(s)}</button>`).join('')}</div>
- <p>${tr('設備を複数選ぶと、すべて揃う施設に絞り込めます。条件付き・休館日も表示します。|시설을 여러 개 고르면 모두 갖춘 장소만 남아요. 조건부·정기 휴관 장소도 표시합니다.|Choose multiple needs to match all at one venue. Includes conditional access and usual closures.')}</p>
- ${pager}${!items.length&&(course||searchTerm||category!=='all')?`<p class="warn">${tr('該当なし|검색 결과가 없어요|No results')}</p><button data-filter="all">${tr('すべて|전체 보기|Show all')}</button>`:items.length?`<div class="split"><div>${routeBox()}
- <p>${course?tr(schematic):tr('ピンはおおよその位置です。番号はリストに対応しています。|핀은 대략적인 위치이며 번호는 목록과 일치합니다.|Pins are approximate. Numbers match the list.')}</p></div>
- <div class="list">${items.map((p,i)=>(course&&i?`<a class="leg" target="_blank" rel="noopener" href="${directions(items[i-1],p)}">${icon('route')}${i} → ${i+1} · ${tr('経路検索|구간 길찾기|Directions')} ${Number.isFinite(walk(stops[i-1].id,p.id))?'· '+tr('徒歩ネットワーク|보행 도로망|Walking network')+' ≈ '+km(walk(stops[i-1].id,p.id)):''} ↗</a>`:'')+(course?card(p,i+1):catalogCard(p,i+1,base))).join('')}${pager}</div></div>`:`<p class="warn">${tr('すべての設備が揃う施設は確認できません。条件を減らすか、コース全体で探しましょう。|한곳에서 모든 조건을 확인할 수 없어요. 조건을 줄이거나 코스 전체로 찾아보세요.|No single venue matches. Remove a filter or combine stops.')}</p><button class="primary" data-combine>${tr('この条件でコースを探す|이 조건으로 코스 찾기|Plan with these needs')}</button>`}</section>`;
+ const pager=pageCount<=1?'':`<div class="pager"><button data-page="-1" ${pageNo?'':'disabled'}>${tr('前|이전|Previous')}</button><span>${pageNo+1} / ${pageCount}</span><button data-page="1" ${pageNo+1<pageCount?'':'disabled'}>${tr('次|다음|Next')}</button></div>`
+ return `<section class="find ${findMap?'showmap':''}"><h1>${tr('場所を探す|장소 찾기|Find places|查找地点')}</h1>
+ <label class="search">${icon('search')}<input type="search" maxlength="60" id="findPlace" aria-label="${tr('施設名で検索|장소명 검색|Search places')}" placeholder="${tr('施設名で検索|장소명 검색|Search places')}" value="${escapeText(searchTerm)}"></label>
+ <div class="findbar"><select id="category" aria-label="${tr('分類|분류|Category')}">${Object.entries(categories).map(([k,v])=>`<option value="${k}" ${!course&&category===k?'selected':''}>${tr(v)}</option>`).join('')}</select>
+ <div class="segments viewtoggle" role="group" aria-label="${tr('表示|보기|View')}">${[tr('一覧|목록|List|列表'),tr('地図|지도|Map')].map((t,i)=>`<button data-findmap="${i}" aria-pressed="${+findMap===i}">${t}</button>`).join('')}</div></div>
+ ${event?'':`<div class="chips">${hotel?stayKeys.map(k=>`<button data-stay="${k}" aria-pressed="${stayFilter===k}">${tr(labels[k])}</button>`).join(''):`<button data-filter="course" aria-pressed="${course}">${tr('この日の日程|이날 일정|This day’s trip|当天行程')}</button>`+facilityKeys.map(k=>`<button data-filter="${k}" aria-pressed="${keys.includes(k)}">${tr(tags[k])}</button>`).join('')}</div>`}
+ ${category==='medical'&&!course?helpLinks()+clinicInfo():''}
+ ${event?eventList():`${course?'':`<div class="from"><p>${name(from)} · ${tr('近い順|가까운 순|Nearest first|由近到远')} · ${matches.length}</p><button data-location>${tr('基準を変更|기준 변경|Change|更改')}</button></div>`}
+ ${items.length?`<div class="split"><div class="list">${items.map((p,i)=>placeRow(p,{i:i+1,from:course?null:from,keys})).join('')}${pager}${thumbCredits(items)}</div>
+ <div class="mapside">${routeBox()}<p class="aside">${course?tr(schematic):tr('ピンはおおよその位置です。番号はリストに対応しています。|핀은 대략적인 위치이며 번호는 목록과 일치합니다.|Pins are approximate. Numbers match the list.')}</p></div></div>`:
+ course||searchTerm||!keys.length?`<div class="empty"><p>${tr('該当なし|검색 결과가 없어요|No results')}</p><button data-filter="all">${tr('すべて|전체 보기|Show all')}</button></div>`:
+ `<div class="empty"><p>${tr('すべての設備が揃う施設は確認できません。条件を減らすか、コース全体で探しましょう。|한곳에서 모든 조건을 확인할 수 없어요. 조건을 줄이거나 코스 전체로 찾아보세요.|No single venue matches. Remove a filter or combine stops.')}</p><button class="primary" data-combine>${tr('この条件でコースを探す|이 조건으로 코스 찾기|Plan with these needs')}</button></div>`}`}</section>`;
 }
 function drawMap(){
  if(!$('#map'))return;
@@ -850,7 +812,7 @@ function drawMap(){
  map.fitBounds(points,{padding:[36,36],maxZoom:14});
  if(course&&points.length>1){
   L.polyline(points,{interactive:false,color:'white',weight:6}).addTo(map);
-  L.polyline(points,{interactive:false,color:plan.rain?'#6344ac':'#135bb4',dashArray:'6 7',weight:4}).addTo(map);
+  L.polyline(points,{interactive:false,color:'#0B7468',dashArray:'6 7',weight:4}).addTo(map);
  }
  const pins=L.layerGroup().addTo(map);
  function layoutPins(){
@@ -873,8 +835,8 @@ function drawMap(){
    occupied.push(point);
    const end=map.layerPointToLatLng(point);
    if(point!==origin){
-    L.polyline([p.point,end],{color:'#264d5c',weight:1.5,interactive:false}).addTo(pins);
-    L.circleMarker(p.point,{radius:3,color:'#264d5c',interactive:false}).addTo(pins);
+    L.polyline([p.point,end],{color:'#0B3157',weight:1.5,interactive:false}).addTo(pins);
+    L.circleMarker(p.point,{radius:3,color:'#0B3157',interactive:false}).addTo(pins);
    }
    L.marker(end,{title:name(p),alt:name(p),icon:L.divIcon({html:String(i+1),className:'marker',iconSize:[30,30]})})
     .bindTooltip(name(p)).addTo(pins).on('click',()=>show(p));
@@ -882,35 +844,29 @@ function drawMap(){
  }
  map.on('zoomend moveend',layoutPins);layoutPins();
 }
-const tabs=['旅のプラン|여행 일정|My trip','地図・施設|지도·시설|Map & facilities','保存済み|저장한 장소|Saved'];
+// Tab order on screen: today, itinerary, find, saved.
+const tabs=[[3,'calendar','今日|오늘|Today|今天'],[0,'route','日程|일정|Trip|行程'],[1,'search','探す|찾기|Find|查找'],[2,'heart','保存|저장|Saved|收藏']];
 function render(){
+ const focus=keyOf(document.activeElement);
+ const opened=new Set([...document.querySelectorAll('main details[open]>summary')].map(s=>s.textContent));
  if(map){map.remove();map=null}
  document.documentElement.lang=langs[lang];
  document.title='TABION · '+tr('子どもと楽しむ福岡|아이와 함께 후쿠오카|Fukuoka with kids');
- document.body.classList.toggle('guest',entered)
- document.body.classList.toggle('entry',!entered)
- $('header').innerHTML=`<div class="bar"><button class="logo" data-tab="3" ${entered?'':'disabled'}><img src="logo.png" alt="TABION"></button>
- ${entered?`<nav>${[3,0,1,2].map(i=>`<button data-tab="${i}" aria-pressed="${view===i}">${icon(['calendar','map','heart','home'][i])}${tr(['日程|일정|Trip','地図・施設|지도·시설|Map','保存|저장|Saved','ホーム|홈|Home'][i])}</button>`).join('')}</nav>`:''}
- <button id="net" class="net" hidden></button><label class="language">${icon('globe')}<select aria-label="Language" id="lang">${['日本語','한국어','English','简体中文'].map((l,i)=>`<option value="${i}" ${lang===i?'selected':''}>${l}</option>`).join('')}</select></label>${entered?`<button class="menubtn" data-menu aria-haspopup="dialog" aria-label="${tr('メニュー|전체 메뉴|Menu|菜单')}">${icon('menu')}</button>`:''}</div>${entered?guestBar():''}`;
- if(!entered){$('main').innerHTML=welcome();$('footer').innerHTML='<span id="network"></span>';network();return}
- const modes=`<div class="modes segments" role="group" aria-label="${tr('表示|보기|View')}">${[['plan','route','旅の計画|여행 계획|Plan'],['today','check','旅の当日|여행 당일|Trip day']].map(([k,ic,t])=>`<button data-mode="${k}" aria-pressed="${mode===k}">${icon(ic)}${tr(t)}</button>`).join('')}</div>`;
- const head=view===0?modes+dayBar():''
- $('main').innerHTML=view===5?plannerView():view===3?homeScreen():view===0&&mode==='today'?`${head}<section class="box today" id="result">${todayView()}</section>`:view===0?`${head}
- <div class="layout">${settings()}<section class="box" id="result">${results()}</section></div>`:
- view===1?explore():collection()
- mountFeature()
- const selectedDay=$('.daystrip [aria-pressed=true]')
- if(selectedDay){
-  const rail=selectedDay.parentElement
-  rail.scrollLeft=selectedDay.offsetLeft-(rail.clientWidth-selectedDay.clientWidth)/2
- }
- if(view===1||view===0&&innerWidth>760)drawMap();
- $('footer').innerHTML=`<span>${storage?tr('日程とメモはこのブラウザにのみ保存されます。|일정과 메모는 이 브라우저에만 저장돼요|Trips and notes are saved only in this browser.'):tr('保存不可|저장 불가|Storage unavailable')}</span><span id="network"></span>`;
+ document.body.classList.toggle('asking',!entered)
+ $('header').innerHTML=`<button class="logo" data-tab="3" ${entered?'':'disabled'}><img src="logo.png" alt="TABION"></button><button class="menubtn" data-menu aria-haspopup="dialog" aria-label="${tr('メニュー|전체 메뉴|Menu|菜单')}">${icon('menu')}</button>`;
+ $('nav').innerHTML=entered?tabs.map(([v,ic,t])=>`<button data-tab="${v}" ${view===v?'aria-current="page"':''}>${icon(ic)}<span>${tr(t)}</span></button>`).join(''):'';
+ $('nav').setAttribute('aria-label',tr('メイン|주요 화면|Main|主导航'));
+ $('main').dataset.view=view;
+ $('main').innerHTML='<button id="net" class="net" hidden></button>'+(entered?[tripView,explore,plannerView,todayView][view]():questions());
+ for(const s of document.querySelectorAll('main summary'))if(opened.has(s.textContent))s.parentElement.open=true;
+ if(entered&&(view===1&&(wide()||findMap)||view===0&&wide()))drawMap();
+ $('footer').innerHTML=`<p>${storage?tr('日程とメモはこのブラウザにのみ保存されます。|일정과 메모는 이 브라우저에만 저장돼요|Trips and notes are saved only in this browser.'):tr('保存不可|저장 불가|Storage unavailable')}</p><p id="network"></p>`;
  network();
+ const day=$('.daystrip [aria-pressed=true]');
+ if(day)day.parentElement.scrollLeft=day.offsetLeft-(day.parentElement.clientWidth-day.clientWidth)/2;
+ if(focus&&document.activeElement===document.body)(document.querySelector('nav '+focus)||document.querySelector('main '+focus))?.focus({preventScroll:true});
 }
 const dialog=$('dialog');
-dialog.addEventListener('cancel',e=>{if(lesson>=0){e.preventDefault();homeGuide(tourSteps.length)}})
-document.addEventListener('keydown',e=>{if(e.target.id==='guestName'&&e.key==='Enter'&&!e.isComposing)beginGuest()})
 dialog.addEventListener('close',()=>{if(kidVoice){window.speechSynthesis?.cancel();kidVoice=''}});
 let draft=null,drag=null;
 // Dialog content is rebuilt on every change. Keep keyboard focus on the same control (else the heading),
@@ -933,7 +889,7 @@ dialog.addEventListener('focusin',e=>dialogFocus=keyOf(e.target));
 dialog.addEventListener('close',()=>setTimeout(()=>{
  const a=document.activeElement;
  if(a&&a!==document.body&&a.isConnected)return;
- const el=opener&&document.querySelector(opener),t=$('main h2');
+ const el=opener&&document.querySelector(opener),t=$('main h1');
  if(el)el.focus();else if(t){t.tabIndex=-1;t.focus()}
 },0));
 function editRoute(add,append=false){
@@ -956,7 +912,7 @@ function editor(){
   .sort((a,b)=>Number(saved.has(b.id))-Number(saved.has(a.id))).map(p=>`<option value="${p.id}" ${p.id===selected?'selected':''}>${saved.has(p.id)?'♥ ':''}${name(p)}${closed(p)?tr('（通常休館）| (정기 휴관)| (usually closed)'):''}</option>`).join('');
  const oldTop=dialog.classList.contains('editor')?dialog.scrollTop:0;
  dialog.classList.add('editor');
- dialog.innerHTML=`<div class="top"><h2>${icon('route')}${tr(routeTitle)}</h2><button data-close aria-label="${tr('閉じる|닫기|Close')}">${icon('close')}</button></div>
+ dialog.innerHTML=`<div class="top"><h2>${tr(routeTitle)}</h2><button data-close aria-label="${tr('閉じる|닫기|Close')}">${icon('close')}</button></div>
  <p>${tr('上下にドラッグして並べ替えます。場所名を押すと変更できます。|손잡이를 끌어 순서를 바꾸고, 장소명을 눌러 교체하세요.|Drag the handles to reorder. Select a name to replace a stop.')}</p>
  <div class="editList">${ids.map((id,i)=>`<div class="editRow" data-row="${i}">
  <span class="handle" data-handle="${i}">⠿</span>
@@ -1092,26 +1048,23 @@ function editAction(d){
 }
 function show(p){
  if(p.type==='hotel')return showHotel(p)
- current=p;sos=null;
- const href='https://www.google.com/maps/dir/?api=1&destination='+encodeURIComponent(p.names[0]+' 福岡');
- dialog.innerHTML=`<div class="top"><h2>${name(p)}</h2><button data-close aria-label="${tr('閉じる|닫기|Close')}">${icon('close')}</button></div>
- ${lang?`<p lang="ja">${p.names[0]}</p>`:''}${picture(p,true)}${activity(p)}${familyNote(p)}
- ${p.type!=='medical'&&!custom()&&!recommend().stops.includes(p)?`<button class="wide" data-append="${p.id}">${icon('plus')}${md(plan.date)} · ${tr('今の日程に追加|현재 일정에 추가|Add to this day|加入当天行程')}</button>`:''}
- <button class="anchor" data-tips="${p.id}">${icon('heart')}${tr('旅のメモ|내 여행 메모|My travel notes')} ${icon('chevron')}</button>
- ${p.type==='medical'?'':`<div class="askRow">${[11,1,14].map(i=>`<button data-desk="${i}">${tr(deskCards[i][0])} · 日本語</button>`).join('')}</div>`}
- ${facts(p)?`<ul class="facts">${facts(p)}</ul>`:''}
- ${hoursPanel(p)}${reportButton(p)}
+ const medical=p.type==='medical',href='https://www.google.com/maps/dir/?api=1&destination='+encodeURIComponent(p.names[0]+' 福岡');
+ familyDialog(name(p),`${lang?`<p lang="ja">${p.names[0]}</p>`:''}${photo(p)}${activity(p)}${familyNote(p)}
+ ${hoursPanel(p)}${closed(p)?`<p class="warn">${tr(closedText)}</p>`:''}
+ <a class="primary" target="_blank" rel="noopener" href="${href}">${icon('route')}${tr('経路検索|길찾기|Directions')}</a>
+ <div class="tools">${medical?'':`${!custom()&&!recommend().stops.includes(p)?`<button data-append="${p.id}">${icon('plus')}${tr('今の日程に追加|현재 일정에 추가|Add to this day|加入当天行程')}</button>`:''}
+ <button data-save="${p.id}" aria-pressed="${saved.has(p.id)}">${icon('heart')}${heartTitle(p.id)}</button>`}
+ <button data-tips="${p.id}">${icon('edit')}${tr('旅のメモ|내 여행 메모|My travel notes')}</button></div>
+ <h3>${tr('設備|편의시설|Facilities|设施')}</h3><ul class="facts">${facts(p)}</ul>
  ${p.closures.note?`<p>${tr('休館の例外|휴관 예외|Closure exceptions')} · ${tr(p.closures.note)}</p>`:''}
- ${p.tags.includes('s')?`<p class="warn">${tr('年齢・体重の制限や貸出状況は施設にご確認ください。|대여 가능 연령·체중과 남은 수량은 시설에 확인하세요.|Check age, weight and availability directly with the venue.')}</p>`:''}<p>${detailText(p)}</p>${photoNote[p.id]?'<p>'+tr(photoNote[p.id])+'</p>':''}
- ${p.type==='medical'?clinicInfo():''}${foodPanel(p)}${evidencePanel(p)}
- <div class="links">${p.urls.map((url,i)=>`<a target="_blank" rel="noopener" href="${url}">${tr('参考情報|참고 자료|Source')} ${i+1}${icon('external')}</a>`).join('')}</div>
- <a class="primary" target="_blank" rel="noopener" href="${href}">${icon('route')}Google Maps · ${tr('経路検索|길찾기|Directions')}</a>
- <button class="wide" data-located="${p.id}">${icon('locate')}${tr('現在地に設定|현재 위치로 설정|Set as my location')}</button>
- ${p.type==='medical'?'':`<button class="wide" data-build="${p.id}">${icon('plus')}${custom()?tr('コースに追加・編集|내 일정에 추가·편집|Add to my route'):tr('ここからコースを作る|여기서 새 일정 시작|Start a route here')}</button>
- <button class="wide" data-focus="${p.id}">${icon('pin')}${plan.focus===p.id?tr('指定を解除|지정 해제|Unpin'):tr('ここを中心にプランを作る|이곳을 중심으로 일정 짜기|Plan around this place')}</button>
- <button class="wide" data-save="${p.id}">${icon('heart')}${heartTitle(p.id)}</button>`}`;
- openDialog();
- dialog.scrollTop=0;
+ ${p.tags.includes('s')?`<p class="warn">${tr('年齢・体重の制限や貸出状況は施設にご確認ください。|대여 가능 연령·체중과 남은 수량은 시설에 확인하세요.|Check age, weight and availability directly with the venue.')}</p>`:''}${p.info?`<p>${tr(p.info)}</p>`:''}${photoNote[p.id]?'<p>'+tr(photoNote[p.id])+'</p>':''}
+ ${medical?clinicInfo():''}${foodPanel(p)}${evidencePanel(p)}
+ <div class="tools">${p.urls.map((url,i)=>`<a class="button" target="_blank" rel="noopener" href="${url}">${tr('参考情報|참고 자료|Source')} ${i+1}${icon('external')}</a>`).join('')}</div>
+ ${medical?'':`<details class="more"><summary>${tr('日程の作り方・お願いカード|일정 짜기와 요청 카드|Plan from here and staff cards|规划行程与沟通卡')}</summary><div class="tools"><button data-located="${p.id}">${tr('現在地に設定|현재 위치로 설정|Set as my location')}</button>
+ <button data-build="${p.id}">${custom()?tr('コースに追加・編集|내 일정에 추가·편집|Add to my route'):tr('ここからコースを作る|여기서 새 일정 시작|Start a route here')}</button>
+ <button data-focus="${p.id}">${plan.focus===p.id?tr('指定を解除|지정 해제|Unpin'):tr('ここを中心にプランを作る|이곳을 중심으로 일정 짜기|Plan around this place')}</button>
+ ${[11,1,14].map(i=>`<button data-desk="${i}">${tr(deskCards[i][0])}</button>`).join('')}</div></details>`}${reportButton(p)}`)
+ current=p
 }
 // "Need it now": from where the family is, the nearest listed places with that facility,
 // using the offline distance table. Confirmed places come first, then conditional ones; unverified places are not offered.
@@ -1167,24 +1120,23 @@ function sosView(){
  const {stops}=recommend(),day=schedule(stops),cur=currentStop(stops,day),here=cur.p,base=baseOf(),need=sosNeeds[sos.need],k=need?.[2];
  const go=p=>legInfo(here,p),open=p=>!ageBlocked(p)&&!strollerBlocked(p)&&!closed(p)&&nearAvailable(p,go(p).min,k==='s'?'loan':'visit')&&(!plan.rain||rainReady(p));
  const near=list=>list.sort((a,b)=>go(a).m-go(b).m);
- const groups=k?[['設備あり|시설 확인|Listed facilities',near(Object.values(db).filter(p=>level(p,k)===2&&open(p))).slice(0,3)],
-  ['条件付き・利用条件を確認|조건부 · 이용 조건 확인|Conditional · check terms',near(Object.values(db).filter(p=>level(p,k)===1&&open(p))).slice(0,2)]]:
+ const groups=k?[['近い順|가까운 순|Nearest first|由近到远',closest(near(Object.values(db).filter(p=>level(p,k)>0&&open(p))),k,5)]]:
   sos.need==='rain'?[['屋内スポット|실내 장소|Indoor places',near(Object.values(db).filter(p=>rainReady(p)&&open(p)&&p.type!=='medical'&&(!plan.mustR||level(p,'r')===2)&&(!plan.mustN||level(p,'n')===2))).slice(0,3)]]:[];
  const row=p=>`<div class="sosRow"><button data-place="${p.id}"><b>${name(p)}</b><span>${p===here?tr('いまいる場所|지금 있는 곳|You are here'):
   `${go(p).walking?tr('徒歩|도보|Walk'):tr('交通機関|대중교통|Transit')} ${tr(about)}${go(p).min}${tr(perMin)} · ${km(go(p).m)}${go(p).line?tr('（直線推定）| (직선 추정)| (straight-line est.)'):''}`}</span></button>
-  <small>${hoursLabel(p)}</small>
-  ${k&&p.facilities[k]?.note?`<small>${tr(p.facilities[k].note)}</small>`:''}<span class="badges">${badges(p)}</span>
+  ${k?facilityUse(p,k):''}<small>${hoursLabel(p)}</small>
+  <span class="badges">${badges(p)}</span>
   <div class="sosLinks">${p===here?'':`<a target="_blank" rel="noopener" href="${directions(here,p)}">${icon('route')}${tr('経路|길찾기|Directions')} ↗</a>`}
   ${stops.includes(p)?'':`<button data-insert="${p.id}">${icon('plus')}${tr('次の行き先にする|다음 방문지로 넣기|Visit next')}</button>`}</div></div>`;
  const baseKind=lodgings.some(h=>h.id===plan.base)?tr('宿|숙소|Stay'):tr('出発・帰着地点|출발·귀가 지점|Start point');
  const home=base?(base===here?`<p>${tr('いまいる場所が出発・帰着地点です。|지금 있는 곳이 출발·귀가 지점이에요.|You are at your start point.')}</p>`:
-  `<a class="primary" target="_blank" rel="noopener" href="${directions(here,base)}">${icon('home')}${baseKind} · ${name(base)} · ${tr(about)}${go(base).min}${tr(perMin)} ↗</a><small>${legSource(go(base))}</small>`):
+  `<a class="primary" target="_blank" rel="noopener" href="${directions(here,base)}">${icon('home')}${baseKind} · ${name(base)} · ${tr(about)}${go(base).min}${tr(perMin)} ↗</a><small>${tr(estimate)}</small>`):
   `<p class="warn">${tr('出発地を設定してください|가족 설정에서 출발지를 선택하세요|Set a start point in Family settings')}</p>`;
  const rest=cur.i<0?[]:stops.slice(cur.i+1);
  const finish=cur.i<0?`<p class="warn">${tr('いまいる場所がコースにありません。コース内の場所を選んでください。|지금 있는 곳이 일정에 없어요. 일정 안의 장소를 골라 주세요.|You’re not at a stop on this route. Choose one from the route.')}</p>`:
   `<p>${rest.length?tr('この後の予定を外します：|이후 일정을 뺄게요 · |These stops will be removed: ')+rest.map(name).join('・'):tr('これが最後の訪問先です。|이곳이 마지막 방문지예요.|This is already the last stop.')}</p>
   ${rest.length?`<button class="primary" data-finish>${tr('ここで今日のコースを終える|여기서 오늘 일정 마치기|End today’s route here')}</button>`:''}`;
- dialog.innerHTML=`<div class="top"><h2>${icon('sos')}${tr(sosTitle)}</h2><button data-close aria-label="${tr('閉じる|닫기|Close')}">${icon('close')}</button></div>
+ dialog.innerHTML=`<div class="top"><h2>${tr(sosTitle)}</h2><button data-close aria-label="${tr('閉じる|닫기|Close')}">${icon('close')}</button></div>
  ${plan.date!==today?`<p class="warn">${md(plan.date)} · ${tr('今日の日程ではありません。|오늘 일정이 아니에요.|This isn’t today’s trip.')}</p>`:''}
  ${hereSelect(stops,cur)}
  ${helpLinks()}<button data-directory="medical">${tr(categories.medical)}</button><div class="sosChoices">${Object.entries(sosNeeds).map(([key,[ic,s]])=>`<button data-need="${key}" aria-pressed="${sos.need===key}">${icon(ic)}${tr(s)}</button>`).join('')}</div>
@@ -1197,7 +1149,7 @@ function sosView(){
 function sosAction(d){
  const {stops}=recommend(),ids=stops.map(p=>p.id),cur=currentStop(stops,schedule(stops));
  const done=new Set(dayProgress().done),i=cur.i>=0?cur.i:Math.max(-1,ids.findIndex(id=>!done.has(id))-1);
- const route=(manual,extra,label)=>{revise({manual,assist:false,omit:[],focus:'',area:0,...extra},{label});if(view===0)refreshResults()};
+ const route=(manual,extra,label)=>{revise({manual,assist:false,omit:[],focus:'',area:0,...extra},{label});render()};
  sos.message='';
  if('need'in d){
   sos.need=d.need;
@@ -1211,69 +1163,61 @@ function sosAction(d){
   if(ids.length>=maxManual)sos.message=tr('上限は8か所です。|최대 8곳까지 지정할 수 있어요.|Select up to eight places.');
   else{ids.splice(i+1,0,d.insert);route(ids,{},tr('次の行き先に追加|다음 방문지로 추가|Added next'));sos.message=tr('次の行き先にしました。|다음 방문지로 넣었어요.|Added as your next stop.')}
  }
- if('finish'in d&&cur.i>=0){route(ids.slice(0,cur.i+1),{},tr('ここで終了|여기서 일정 마침|Ended here'));dialog.close();goToTrip();return}
+ if('finish'in d&&cur.i>=0){route(ids.slice(0,cur.i+1),{},tr('ここで終了|여기서 일정 마침|Ended here'));dialog.close();render();return}
  sosView();
 }
-// Trip-day view: where you are, what's next, and the controls needed on the move. The full plan stays one tap away.
-const weekday=d=>new Intl.DateTimeFormat(['ja-JP','ko-KR','en-GB','zh-CN'][lang],{weekday:'short',timeZone:'UTC'}).format(new Date(d+'T00:00:00Z'));
-function dateNote(){
-
- if(plan.date===today)return '';
- return `<small class="datecontext">${plan.date} · ${tr(plan.date>today?'予定のプレビュー|여행 당일 미리보기|Trip preview':'過去の記録|지난 여행 기록|Past trip')}</small>`;
+// 오늘 (Today): the open day is today's, else the next saved one, which is shown as a preview with the packing list.
+function openToday(){
+ const next=days[today]?today:Object.keys(days).filter(d=>d>today).sort()[0]||today;
+ if(plan.date!==next){persist();plan=days[next]?restore(days[next]):{...familyOf(plan),date:today}}
+ view=3;
+}
+// Where the family is and where it goes next. Before the arrival time of a stop guessed from the clock, that stop is still ahead.
+function tripNow(){
+ const {stops}=recommend(),day=schedule(stops),done=new Set(dayProgress().done),cur=currentStop(stops,day);
+ const ahead=cur.how==='time'&&!cur.finished&&cur.i>=0&&nowJST()<day.rows[cur.i].arrive;
+ const at=ahead?stops[cur.i-1]||null:cur.p,i=ahead?cur.i-1:cur.i;
+ let n=stops.findIndex((p,j)=>j>i&&!done.has(p.id));
+ if(n<0)n=stops.findIndex((p,j)=>j!==i&&!done.has(p.id));
+ return {stops,day,done,cur,at,i,n,next:stops[n]};
+}
+function packing(){
+ const left=planner.checks.filter(c=>!c.done),list=[...left,...planner.checks.filter(c=>c.done)].slice(0,8);
+ return `<section class="packing"><h2>${tr('持ち物|준비물|Packing|行李清单')} · ${planner.checks.length-left.length}/${planner.checks.length}</h2>
+ <ul class="plChecks">${list.map(c=>`<li><label class="check"><input type="checkbox" data-pl-check="${c.id}" ${c.done?'checked':''}><span>${c.key?tr(plPacking[c.key]):escapeText(c.text)}</span></label></li>`).join('')}</ul>
+ <button data-pl-tab="pack">${tr('持ち物を編集|준비물 모두 보기|Edit packing list|编辑行李清单')}</button></section>`;
 }
 function todayView(){
- const {stops}=recommend(),day=schedule(stops),pr=dayProgress(),done=new Set(pr.done),cur=currentStop(stops,day);
- const count=stops.filter(p=>done.has(p.id)).length,row=day.rows[cur.i];
- let n=stops.findIndex((p,j)=>j>cur.i&&!done.has(p.id))
- if(n<0)n=stops.findIndex((p,j)=>j!==cur.i&&!done.has(p.id))
- const next=stops[n],nextRow=day.rows[n];
- const prev=cur.i>0?stops[cur.i-1]:baseOf();
- const leg=next&&cur.p?legInfo(cur.p,next):null;
- const ref=plan.date===today?nowJST():row?.arrive??0;
- const upcoming=day.events.filter(e=>(e.end??e.at)>=ref).slice(0,3);
- const eventLine=e=>`<li>${icon(e.type==='nap'?'moon':youngest()<2?'bottle':'food')}<b>${clock(e.at)}</b> ${e.type==='nap'?tr('お昼寝|낮잠|Nap')+` (${e.inTrip}${tr(perMin)}) · `+tr({ok:'✓|✓|✓',partial:'一部|일부|partly',clash:'要調整|조정 필요|adjust'}[e.status]||'✓'):
-  tr(youngest()<2?'授乳|수유|Feed':'食事|식사|Meal')+' · '+(e.place?name(e.place):tr('場所未確認|장소 미확인|no confirmed place'))}</li>`;
- const facilityList=p=>`<ul class="todayFacts">${plan.needs.map(k=>`<li class="${level(p,k)===2?'':'limited'}">${icon(glyph[k])}${tr(tags[k])} · ${tr(level(p,k)<0?restricted:[unmatched,condition,confirmed][level(p,k)]??unmatched)}${p.facilities[k]?.note&&level(p,k)>0?`<small>${tr(p.facilities[k].note)}</small>`:''}</li>`).join('')}</ul>`;
- return `<div class="top"><h2>${icon('calendar')}${md(plan.date)} (${weekday(plan.date)})${plan.date===today?' · '+tr('今日|오늘|Today'):''}</h2>
- <span class="count">${tr('訪問 |방문 |Visited ')}${count}/${stops.length}</span></div>
- ${dateNote()}
- <div class="positionline"><button data-location>${icon('locate')}<span><small>${tr(pr.here?'現在地|내 위치|Your location':'現在地を設定|현재 위치 설정|Set your location')}</small>${cur.p?name(cur.p):tr('選択|선택하기|Choose')}</span>${icon('chevron')}</button>
- ${next?`<button data-place="${next.id}">${icon('route')}<span><small>${tr('次の場所|다음 장소|Next stop')}</small>${name(next)}</span></button>`:''}</div>
- ${cur.i>=0||leg?`<div class="visitflow">${cur.i>=0?(done.has(cur.p.id)?`<button data-undone="${cur.p.id}">${tr('訪問済みを取り消す|방문 완료 취소|Undo visit')}</button>`:`<button class="primary" data-done="${cur.p.id}">${icon('check')}${tr('訪問完了|방문 완료|Visited')}</button>`):''}
- ${leg?`<button data-located="${next.id}">${tr('次の場所に到着|다음 장소 도착|Arrived at next stop')}</button>`:''}</div>`:''}
- <small class="how">${tr(howText[cur.how])}</small>
- ${leg?`<div class="legactions"><a class="directleg" href="${directions(cur.p,next)}" target="_blank" rel="noopener">${icon('route')}${tr(leg.walking?'徒歩|도보|Walk':'交通機関|교통편|Transit')} · ${tr(about)}${leg.min}${tr(perMin)} · ${tr('経路|길찾기|Directions')} ↗</a></div>`:''}
- <div class="quick"><button data-desk>${icon('care')}${tr('お願いカード|직원 요청 카드|Ask staff')}</button><button data-sos>${icon('sos')}${tr(sosTitle)}</button></div>
- ${!stops.length?nextChoices():cur.finished||cur.i<0?'':`<button data-delay>${tr('現在地で15分延長|현재 장소에서 15분 연장|Stay 15 min longer')}</button>`}
+ const {stops,day,done,cur,at,i,n,next}=tripNow(),base=baseOf();
+ const play=`<button data-kids="home">${tr('待ち時間に遊ぶ|기다리는 동안 놀기|Play while you wait|等候时玩一玩')}</button>`;
+ if(plan.date>today)return `<h1>${md(plan.date)}</h1><p class="lead">${tr(Object.keys(days).some(d=>d<today)?'次の旅の日です。|다음 여행 날이에요.|Your next trip day.|下一个旅行日。':'旅の初日です。|여행 첫날이에요.|The first day of your trip.|旅行的第一天。')}</p>${hotelBanner()}
+ <section><h2>${tr('この日の予定|이날 일정|Plan for the day|当天安排')}</h2><ol class="plain">${stops.map((p,j)=>`<li><b>${clock(day.rows[j].arrive)}</b><span>${name(p)}</span></li>`).join('')}</ol>${stops.length?'':nextChoices()}
+ <button class="primary" data-tab="0">${tr('日程を見る|일정 보기|View itinerary|查看行程')}</button></section>${packing()}<section>${play}</section>`;
+ const from=at||base,leg=next&&from&&from!==next?legInfo(from,next):null,row=day.rows[n];
+ const ref=plan.date===today?nowJST():day.rows[Math.max(i,0)]?.arrive??0;
+ const upcoming=day.events.filter(e=>(e.end??e.at)>=ref).sort((a,b)=>a.at-b.at).slice(0,3);
+ const care=['n','d'];
+ return `<h1>${md(plan.date)}</h1><p class="lead">${plan.date<today?tr('過去の記録|지난 여행 기록|Past trip'):tr('今日|오늘|Today')} · ${tr('訪問 |방문 |Visited ')}${stops.filter(p=>done.has(p.id)).length}/${stops.length}</p>${hotelBanner()}
  ${constraints(day).map(s=>`<p class="warn">${s}</p>`).join('')}
- ${helpLinks()}
- <progress max="${stops.length||1}" value="${count}" aria-label="${tr('進行状況|진행 상황|Progress')}"></progress>
- ${cur.finished?`<p class="done">${icon('check')}${tr('すべての訪問先を回りました。|모든 방문지를 마쳤어요.|All stops visited.')}</p>`:''}
- ${cur.finished&&baseOf()&&cur.p!==baseOf()?`<a class="primary" href="${directions(cur.p,baseOf())}" target="_blank" rel="noopener">${icon('home')} ${name(baseOf())} ↗</a>`:''}
- ${cur.p?`<section class="now"><p class="label">${tr('現在の訪問先|현재 방문지|Current stop')}</p>${picture(cur.p,true)}${activity(cur.p,true)}
- <h3>${cur.i>=0?cur.i+1+'. ':''}${name(cur.p)}${done.has(cur.p.id)?' ✓':''}</h3>
- ${row?`<p class="times">${tr('到着|도착|Arrive')} ${clock(row.arrive)} · ${tr('出発|출발|Leave')} ${clock(row.leave)}${closed(cur.p,row.date)?` · <span class="warnText">${tr(closedText)}</span>`:''}</p>`:`<p>${tr('コース外の場所です。|일정에 없는 장소예요.|Not on this route.')}</p>`}
- ${row?.meal?`<p>${name(row.meal)} · ${row.meal.floor} · 45${tr(perMin)}</p>`:''}
- <details class="more"><summary>${tr('この場所の設備|이곳의 편의시설|Facilities here')}</summary>${facilityList(cur.p)}</details>
- <div class="todayTools">
- <a target="_blank" rel="noopener" href="${prev&&prev!==cur.p?directions(prev,cur.p):'https://www.google.com/maps/dir/?api=1&destination='+encodeURIComponent(cur.p.names[0]+' 福岡')}">${icon('route')}${tr('経路|길찾기|Directions')} ↗</a>
- <button data-place="${cur.p.id}">${icon('info')}${tr('詳細|상세|Details')}</button></div>
- </section>`:''}
- ${next?`<section class="next"><p class="label">${tr('次の訪問先|다음 방문지|Next stop')}</p>${picture(next,true)}<h3>${n+1}. ${name(next)}</h3><small>${hoursLabel(next,nextRow.date)}</small>
- <p class="times">${tr('到着予定|도착 예정|Arrive')} ${clock(nextRow.arrive)} · ${tr('出発予定|출발 예정|Leave')} ${clock(nextRow.leave)}</p>
- ${leg?`<a class="leg" target="_blank" rel="noopener" href="${directions(cur.p,next)}">${icon(leg.walking?'route':'train')}<span>${leg.walking?tr('徒歩|도보|Walk')+' '+km(leg.m):leg.known?tr(leg.known.via):tr('公共交通・タクシー推奨|대중교통·택시 권장|Transit or taxi advised')} · ${tr(about)}${leg.min}${tr(perMin)} ↗<small>${legSource(leg)}</small></span></a>${walkBreak(cur.p,next,leg)}`:''}</section>`:''}
- ${stayPanel()}
- ${upcoming.length?`<section><p class="label">${tr('次の授乳・食事・お昼寝|다음 수유·식사·낮잠|Next feeds and nap')}</p><ul class="todayEvents">${upcoming.map(eventLine).join('')}</ul></section>`:''}
- <details class="more"><summary>${tr('周辺・イベント|주변 정보·행사|Nearby and events')}</summary>${shortcut()}${familyTools(stops)}</details>
- <div class="todayTools"><button data-mode="plan">${icon('route')}${tr('全体の日程|전체 일정 보기|Full itinerary')}</button>
- ${undoStack.length?`<button data-undo>${icon('reset')}${tr(undoLabel)}</button>`:''}</div>
- <ol class="todayList">${stops.map((p,j)=>`<li class="${done.has(p.id)?'visited':''} ${cur.p===p?'current':''}"><span><b>${clock(day.rows[j].arrive)}</b> ${j+1}. ${name(p)}</span>
- ${done.has(p.id)?`<button data-undone="${p.id}" aria-label="${tr('訪問済みを取り消す|방문 완료 취소|Undo visit')} · ${name(p)}">✓ ${tr('取消|취소|Undo')}</button>`:`<button data-done="${p.id}" aria-label="${tr('訪問完了|방문 완료|Visited')} · ${name(p)}">${tr('完了|완료|Done')}</button>`}</li>`).join('')}</ol>
- <small>${tr('訪問の記録は日付ごとにこの端末に保存されます。|방문 기록은 날짜별로 이 기기에 저장돼요.|Visits are saved per date on this device.')}</small>`;
+ ${next?`<section class="next"><p class="label">${tr('次の場所|다음 장소|Next stop')}</p>
+ <button class="open" data-place="${next.id}">${thumb(next)}<span class="text"><strong>${name(next)}</strong><span class="clock">${tr('到着予定|도착 예정|Arrive')} ${clock(row.arrive)}</span><small>${closed(next,row.date)?tr(shut):hoursLabel(next,row.date)}</small></span></button>
+ ${leg?`<p>${legHow(leg)} · ${tr(about)}${leg.min}${tr(perMin)} <span class="badge">${tr(estimate)}</span></p>`:''}
+ <dl class="care">${care.map(k=>`<div><dt>${tr(tags[k])}</dt><dd>${facilityUse(next,k)}</dd></div>`).join('')}</dl>
+ <div class="visitflow"><a class="primary" href="${from&&from!==next?directions(from,next):'https://www.google.com/maps/dir/?api=1&destination='+encodeURIComponent(next.names[0]+' 福岡')}" target="_blank" rel="noopener">${icon('route')}${tr('経路検索|길찾기|Directions')}</a>
+ <button data-located="${next.id}">${tr('着きました|도착했어요|We’re here|已到达')}</button></div>${thumbCredits([next])}</section>`:
+ stops.length?`<section class="next"><h2>${tr('すべての訪問先を回りました。|모든 방문지를 마쳤어요.|All stops visited.')}</h2>${base&&base!==at?`<a class="primary" href="${directions(at||stops.at(-1),base)}" target="_blank" rel="noopener">${icon('home')}${name(base)}</a>`:''}</section>`:`<section>${nextChoices()}</section>`}
+ <div class="visitflow"><button data-location>${icon('pin')}<span>${at?name(at):base?name(base):tr('現在地を設定|현재 위치 설정|Set your location')}</span></button>
+ ${at&&i>=0?done.has(at.id)?`<button data-undone="${at.id}">${tr('訪問済みを取り消す|방문 완료 취소|Undo visit')}</button>`:`<button data-done="${at.id}">${icon('check')}${tr('訪問完了|방문 완료|Visited')}</button>`:''}</div>
+ <small>${tr(howText[cur.how])}</small>
+ <div class="now"><button data-sos>${icon('sos')}${tr(sosTitle)}</button><button data-delay ${next||at?'':'disabled'}>${icon('clock')}${tr('遅れています|늦어졌어요|Running late|晚点了')}</button><button data-rain aria-pressed="${plan.rain}">${icon('rain')}${tr('雨です|비가 와요|It’s raining|下雨了')}</button></div>
+ ${upcoming.length?`<section><h2>${tr('次の授乳・食事・お昼寝|다음 수유·식사·낮잠|Next feeds and nap')}</h2><ul class="plain">${upcoming.map(e=>`<li><b>${clock(e.at)}</b><span>${e.type==='nap'?tr('お昼寝|낮잠|Nap')+' '+e.inTrip+tr(perMin)+(e.status==='clash'?' · '+tr('要調整|조정 필요|adjust'):''):tr(youngest()<2?'授乳|수유|Feed':'食事|식사|Meal')+' · '+(e.place?name(e.place):tr('場所未確認|장소 미확인|no confirmed place'))}</span></li>`).join('')}</ul></section>`:''}
+ ${stops.length?`<details class="more"><summary>${tr('今日の訪問記録|오늘 방문 기록|Today’s visits|今日到访记录')}</summary><ol class="todayList">${stops.map((p,j)=>`<li><span><b>${clock(day.rows[j].arrive)}</b> ${j+1}. ${name(p)}</span>
+ ${done.has(p.id)?`<button data-undone="${p.id}" aria-label="${tr('訪問済みを取り消す|방문 완료 취소|Undo visit')} · ${name(p)}">${tr('取消|취소|Undo')}</button>`:`<button data-done="${p.id}" aria-label="${tr('訪問完了|방문 완료|Visited')} · ${name(p)}">${tr('完了|완료|Done')}</button>`}</li>`).join('')}</ol></details>`:''}
+ <section class="tools">${play}${undoStack.length?`<button data-undo>${tr(undoLabel)}</button>`:''}</section>`;
 }
 function markVisit(id,on){
  const pr=dayProgress(),list=new Set(pr.done);
- if(on){list.add(id);award('visit')}else list.delete(id);
+ if(on)list.add(id);else list.delete(id);
  progress[plan.date]={done:[...list],here:pr.here};
  persist();
  statusMessage(on?tr('訪問完了|방문 완료|Visited')+' · '+name(db[id]):tr('訪問済みを取り消しました|방문 완료를 취소했어요|Visit undone')+' · '+name(db[id]));
@@ -1281,23 +1225,21 @@ function markVisit(id,on){
 // Saved days. Every date you plan is kept on this device; deleting asks first and can be undone.
 function dayBar(){
  const list=[...new Set([...Object.keys(days),plan.date])].sort();
- return `<div class="days">
- <button data-days>${icon('calendar')}${tr('管理|일정 관리|Manage')}</button>
- <div class="daystrip">${list.map(d=>`<button data-day="${d}" aria-pressed="${d===plan.date}" aria-label="${d}" class="${d<today?'past':''}"><b>${md(d)}</b>${d===today?tr('今日|오늘|Today'):weekday(d)}</button>`).join('')}</div>
- <button data-add-date>${icon('plus')}${tr('日付|날짜 추가|Add day')}</button></div>`;
+ return `<div class="days"><div class="daystrip" role="group" aria-label="${tr('日付|날짜|Dates|日期')}">${list.map(d=>`<button data-day="${d}" aria-pressed="${d===plan.date}">${md(d)}</button>`).join('')}</div>
+ <button data-add-date aria-label="${tr('日付を追加|날짜 추가|Add date|添加日期')}">${icon('plus')}</button><button data-days>${tr('管理|관리|Manage')}</button></div>`;
 }
 let dayPanel=null;
 function daysView(){
  const list=Object.keys(days).sort();
  const line=d=>{
   const p=restore(days[d]),stops=withPlan({...p,date:d},()=>recommend().stops),done=(progress[d]?.done||[]).filter(id=>stops.some(s=>s.id===id)).length;
-  return `<div class="dayRow ${d===plan.date?'active':''}"><b>${d} (${weekday(d)})${d===today?' · '+tr('今日|오늘|Today'):d<today?' · '+tr('過去|지난 일정|Past'):''}</b>
+  return `<div class="dayRow ${d===plan.date?'active':''}"><b>${md(d)}${d===today?' · '+tr('今日|오늘|Today'):d<today?' · '+tr('過去|지난 일정|Past'):''}</b>
   <span><b>${tr(interests[p.interest][0])}</b> · ${stops.map(name).join(' → ')||'—'}</span><small>${tr('訪問済み |방문 완료 |Visited ')}${done}/${stops.length}</small>
   ${dayPanel.confirm===d?`<p class="warn">${md(d)} ${tr('の日程と訪問記録を削除しますか？|일정과 방문 기록을 삭제할까요?|trip and visit record will be deleted. Continue?')}${list.length===1?tr(' 今日のおすすめに戻ります。| 마지막 일정을 삭제하면 오늘의 추천 일정으로 돌아가요.| Today’s suggested trip will open.') :''}</p>
   <div class="dayTools"><button data-delday="${d}" data-sure class="danger">${tr('削除する|삭제|Delete')}</button><button data-keepday>${tr('やめる|취소|Cancel')}</button></div>`:
-  `<div class="dayTools">${d===plan.date&&view!==3?`<span>${tr('表示中|보는 중|Showing')}</span>`:`<button data-day="${d}">${tr('開く|열기|Open')}</button>`}${stops.length?`<button data-copyday="${d}">${tr("複製|복사|Copy")}</button>`:""}<button data-delday="${d}">${tr('削除|삭제|Delete')}</button></div>`}</div>`;
+  `<div class="dayTools">${d===plan.date?`<span>${tr('表示中|보는 중|Showing')}</span>`:`<button data-day="${d}">${tr('開く|열기|Open')}</button>`}${stops.length?`<button data-copyday="${d}">${tr("複製|복사|Copy")}</button>`:""}<button data-delday="${d}">${tr('削除|삭제|Delete')}</button></div>`}</div>`;
  };
- dialog.innerHTML=`<div class="top"><h2>${icon('calendar')}${tr('日付別の日程|날짜별 일정|Trips by date')}</h2><button data-close aria-label="${tr('閉じる|닫기|Close')}">${icon('close')}</button></div>
+ dialog.innerHTML=`<div class="top"><h2>${tr('日付別の日程|날짜별 일정|Trips by date')}</h2><button data-close aria-label="${tr('閉じる|닫기|Close')}">${icon('close')}</button></div>
  <p>${tr('日程は日付ごとにこの端末に保存されます。過去の日程は日付を変えずに残します。|일정은 날짜별로 이 기기에 저장돼요. 지난 일정은 날짜를 바꾸지 않고 남겨 둬요.|Trips are saved per date on this device. Past trips keep their dates.')}</p>
  <button class="primary" data-add-date>${icon('plus')}${tr('日付を追加|여행 날짜 추가|Add a date')}</button>
  ${list.map(line).join('')||`<p>${tr('保存した日程はまだありません。|저장된 일정이 아직 없어요.|No saved trips yet.')}</p>`}
@@ -1321,7 +1263,7 @@ function withPlan(p,fn){const keep=plan;plan=p;try{return fn()}finally{plan=keep
 const shareKeys=['interest','mealId','until','mustR','mustN','buggy','walkOnly','pause','sibling','delays','age','needs','date','area','rain','short','manual','assist','omit','focus','start','napAt','napMin','feed','base','pick'];
 function shareInfo(){
  const base=baseOf(),stops=recommend().stops;
- dialog.innerHTML=`<div class="top"><h2>${icon('share')}${tr('コースを共有|일정 공유|Share trip')}</h2><button data-close aria-label="${tr('閉じる|닫기|Close')}">${icon('close')}</button></div>
+ dialog.innerHTML=`<div class="top"><h2>${tr('コースを共有|일정 공유|Share trip')}</h2><button data-close aria-label="${tr('閉じる|닫기|Close')}">${icon('close')}</button></div>
  <p>${tr('家族・移動条件も共有されます|가족·이동 설정도 함께 공유됩니다|Includes family and travel preferences')}</p>
  <ul class="shareList"><li>${tr('訪問日|방문일|Date')} · ${md(plan.date)}</li><li>${tr('子どもの年齢層|아이 연령대|Child’s age group')} · ${ageLabel()}${plan.sibling>=0?' + '+ages[plan.sibling]:''}</li>
  <li>${tr('出発時刻・お昼寝・授乳間隔|출발 시각·낮잠·수유 간격|Start, nap and feed times')} · ${plan.start} · ${plan.napMin?plan.napAt:tr(noneLabel)} · ${plan.feed?plan.feed/60+tr('時間|시간| h'):tr(noneLabel)}</li>
@@ -1338,7 +1280,7 @@ function shareTrip(){
  const copied=()=>{if(dialog.open)dialog.close();statusMessage(tr('リンクをコピーしました|링크를 복사했어요|Link copied'))};
  // Fallback for in-app browsers that block the clipboard: show the link to copy by hand.
  const manual=()=>{
-  dialog.innerHTML=`<div class="top"><h2>${icon('share')}${tr('コースを共有|일정 공유|Share trip')}</h2><button data-close aria-label="${tr('閉じる|닫기|Close')}">${icon('close')}</button></div>
+  dialog.innerHTML=`<div class="top"><h2>${tr('コースを共有|일정 공유|Share trip')}</h2><button data-close aria-label="${tr('閉じる|닫기|Close')}">${icon('close')}</button></div>
   <p>${tr('下のリンクをコピーして送ってください。|아래 링크를 복사해 보내 주세요.|Copy and send this link.')}</p><input class="shareUrl" readonly value="${url.replace(/"/g,'&quot;')}">`;
   openDialog();
   dialog.querySelector('input').select();
@@ -1369,11 +1311,11 @@ function readShared(){
 function sharedView(){
  const p=incoming.plan,{stops,day,age}=withPlan(p,()=>{const s=recommend().stops;return {stops:s,day:schedule(s),age:ageLabel()}});
  const base=db[p.base]||lodgings.find(h=>h.id===p.base);
- dialog.innerHTML=`<div class="top"><h2>${icon('share')}${tr('共有されたコース|공유받은 일정|Shared trip')}</h2><button data-close aria-label="${tr('閉じる|닫기|Close')}">${icon('close')}</button></div>
+ dialog.innerHTML=`<div class="top"><h2>${tr('共有されたコース|공유받은 일정|Shared trip')}</h2><button data-close aria-label="${tr('閉じる|닫기|Close')}">${icon('close')}</button></div>
  ${withPlan(p,()=>visitAlerts(day.rows))}
  ${incoming.notes.map(s=>`<p class="warn">${s}</p>`).join('')}
- <ul class="shareList"><li>${tr('訪問日|방문일|Date')} · ${md(p.date)} (${weekday(p.date)})</li><li>${tr('子どもの年齢層|아이 연령대|Child’s age group')} · ${age}</li>
- <li>${tr('出発・帰着地点|출발·귀가 지점|Start point')} · ${base?.type==='pin'?tr('指定地点は非共有|직접 지정 좌표 제외|Private point excluded'):base?name(base):tr('指定しない|지정 안 함|Not set')}</li>
+ <ul class="shareList"><li>${tr('訪問日|방문일|Date')} · ${md(p.date)}</li><li>${tr('子どもの年齢層|아이 연령대|Child’s age group')} · ${age}</li>
+ <li>${tr('出発・帰着地点|출발·귀가 지점|Start point')} · ${base?name(base):tr('指定しない|지정 안 함|Not set')}</li>
  <li>${clock(mins(p.start))} → ${withPlan(p,()=>clock(day.end))} · ${p.rain?tr('雨|비|Rain'):tr('晴れ|맑음|Dry')}</li></ul>
  <ol class="todayList">${stops.map((s,j)=>`<li><span><b>${withPlan(p,()=>clock(day.rows[j].arrive))}</b> ${name(s)}</span></li>`).join('')}</ol>
  <p>${tr('適用するまで、今の日程と保存データは変わりません。|적용하기 전에는 지금 일정과 저장 데이터가 바뀌지 않아요.|Your current trip and saved data stay unchanged until you apply.')}
@@ -1424,23 +1366,18 @@ function netDetail(s){
  return s==='partial'?tr(t)+missingFiles+tr('件)はまだ保存されていません。接続中に自動で再試行します。|개)는 아직 저장되지 않았어요. 연결되어 있을 때 다시 시도해요.|) aren’t saved yet. It retries while you’re online.'):tr(t);
 }
 function network(){
+ if(!$('#net'))return; // before the first paint
  const s=netState(),chip=$('#net');
  document.documentElement.classList?.toggle('offline',!navigator.onLine);
- if(chip){chip.hidden=!s;chip.className='net '+s;chip.innerHTML=s?icon(s.startsWith('offline')?'info':s==='preparing'?'clock':'info')+`<span>${tr(netText[s][0])}</span>`:'';chip.title=s?netDetail(s):''}
+ if(chip){chip.hidden=!s||s==='preparing';chip.className='net '+s;chip.innerHTML=s?icon(s.startsWith('offline')?'info':s==='preparing'?'clock':'info')+`<span>${tr(netText[s][0])}</span>`:'';chip.title=s?netDetail(s):''}
  $('#network').textContent=s?netDetail(s):cache==='ready'?tr('オフライン準備完了|오프라인 준비 완료|Offline ready'):'';
 }
 document.addEventListener('change',e=>{
- if(e.target.id==='bookFilter'){const k=e.target.dataset.kind;if(k==='hotel')stayFilter=e.target.value;else mealArea=e.target.value;return picks(k)}
+ if(!entered&&e.target.closest('.ask'))return answer(e.target)
  if(e.target.id==='tipAt')return travelTips(e.target.value)
- if(['homeAt','guidePlace'].includes(e.target.id)){
-  homeAt=e.target.value;render()
-  if(lesson>=0)return homeGuide(lesson+1)
-  $('#homeAt').focus({preventScroll:true});return
- }
  if(e.target.id==='category')return directory(e.target.value);
  if('here'in e.target.dataset){
   if(e.target.closest('.where'))return chooseLocation(e.target.value)
-  homeAt=''
   setHere(e.target.value);
   if(sos){sos.message='';sosView()}else render();
   statusMessage(tr('いまいる場所：|지금 있는 곳 · |You are at · ')+name(db[e.target.value]));
@@ -1457,14 +1394,14 @@ document.addEventListener('change',e=>{
  }
  if(e.target.form){
   if(e.target.form.checkValidity())applyFamily(e.target.form);
-  else{e.target.form.reportValidity();e.target.form.elements.date.value=plan.date;applyFamily(e.target.form)}
+  else e.target.form.reportValidity();
  }
  if(e.target.id==='lang'){
   lang=+e.target.value;
   if(location.protocol!=='file:'){const url=new URL(location.href);url.searchParams.set('lang',langs[lang]);history.replaceState(null,'',url)}
-  const guest=$('#guestName')?.value
-  persist();render()
-  if(guest!==undefined)$('#guestName').value=guest
+  if(entered)persist()
+  render()
+  if(menu.open){menu.innerHTML=menuView();$('#lang').focus()}
  }
 });
 // Every change to the day's plan goes through here: undo point, change summary, save.
@@ -1472,7 +1409,6 @@ document.addEventListener('change',e=>{
 let before=null;
 function remember(){
  const stops=recommend().stops,day=schedule(stops);
- previous=stops;
  before={date:plan.date,ids:stops.map(p=>p.id),times:day.rows.map(r=>r.arrive),end:day.end,start:plan.start};
 }
 function revise(update,{replace=false,label='',extra}={}){
@@ -1483,7 +1419,11 @@ function revise(update,{replace=false,label='',extra}={}){
  persist();
  statusMessage((label?label+' · ':'')+changeText(),true);
 }
-const md=d=>d.slice(5).replace('-','/');
+// 1월 14일 (목)
+const md=d=>{
+ const day=Date.parse(d+'T00:00:00Z'),week=new Intl.DateTimeFormat(['ja-JP','ko-KR','en-GB','zh-CN'][lang],{weekday:'short',timeZone:'UTC'}).format(day),[m,n]=[+d.slice(5,7),+d.slice(8)];
+ return lang===1?`${m}월 ${n}일 (${week})`:lang===2?`${week} ${n} ${new Intl.DateTimeFormat('en-GB',{month:'short',timeZone:'UTC'}).format(day)}`:`${m}月${n}日（${week}）`;
+};
 // What changed since remember(): stops added or removed, order, count, then times.
 function changeText(){
  if(!before)return '';
@@ -1502,15 +1442,8 @@ function changeText(){
  return out.join(' · ');
 }
 function summary(){
- const extras=[plan.needs.map(k=>icon(glyph[k])).join(''),plan.rain?icon('rain'):'',plan.short?tr('短め|짧게|Short'):'',plan.area?tr(areas[plan.area]):'',plan.start];
- return `${ageLabel()}${plan.sibling>=0?" + "+ages[plan.sibling]:""} · ${md(plan.date)} <span class="mini">${extras.filter(Boolean).join(' ')}</span>`;
-}
-function refreshResults(){
- if(mode==='today'||!$('#result .top')||!$('#familyInfo'))return render();
- if(map){map.remove();map=null}
- $('#result').innerHTML=results();
- $('#familyInfo').innerHTML=summary();
- if(innerWidth>760)drawMap();
+ return [ageLabel()+(plan.sibling>=0?' + '+ageText(plan.sibling):''),plan.buggy?tr('ベビーカー|유모차|Stroller|婴儿车'):'',plan.napMin?tr('お昼寝|낮잠|Nap')+' '+plan.napAt:'',
+  baseOf()?name(baseOf()):tr('宿は未定|숙소 미정|No stay yet|住宿未定'),plan.interest==='any'?'':tr(interests[plan.interest][0]),plan.area?tr(areas[plan.area]):'',plan.rain?tr('雨|비|Rain'):'',plan.short?tr('短め|짧게|Short'):'',plan.until?'→ '+plan.until:''].filter(Boolean).join(' · ');
 }
 // Open another date. A saved day comes back as it was; a new date starts from the family settings
 // with a suggested route. Nothing is deleted, and past days are never moved to today.
@@ -1523,104 +1456,58 @@ function switchDay(date,family=plan){
 }
 function applyFamily(form){
  const f=new FormData(form);
- const update={interest:f.get('interest'),until:f.get('until'),mustR:f.has('mustR'),mustN:f.has('mustN'),buggy:f.has('buggy'),walkOnly:f.has('walkOnly'),pause:f.has('pause'),sibling:+f.get('sibling'),age:+f.get('age'),area:+f.get('area'),needs:f.getAll('need'),date:f.get('date'),short:f.has('short'),
+ const nick=f.get('nick').trim().slice(0,12)
+ if(nick!==nickname){nickname=nick;writeLocal('guest.name',nick)}
+ const update={rain:f.has('rain'),interest:f.get('interest'),until:f.get('until'),mustR:f.has('mustR'),mustN:f.has('mustN'),buggy:f.has('buggy'),walkOnly:f.has('walkOnly'),pause:f.has('pause'),sibling:+f.get('sibling'),age:+f.get('age'),area:+f.get('area'),needs:f.getAll('need'),short:f.has('short'),
   start:f.get('start')||plan.start,napAt:f.get('napAt')||plan.napAt,napMin:+f.get('napMin'),feed:+f.get('feed'),base:f.get('base')};
  if(update.until&&update.until<=update.start){
   statusMessage(tr('帰着は出発より後にしてください|귀가 시각은 출발 이후로 설정하세요|Return must follow departure'))
   form.elements.until.value=plan.until;form.elements.start.value=plan.start;return
  }
- if(update.date!==plan.date){
-  if(switchDay(update.date,{...plan,...update}))render();
-  return;
- }
  if(update.area!==plan.area){update.focus='';update.manual=null}
  if(Object.keys(update).every(k=>String(update[k])===String(plan[k])))return;
- revise(update);refreshResults();
+ revise(update);render();
 }
 function goToTrip(){
- view=0;render();$('#result').scrollIntoView({block:'start'});
+ view=0;render();window.scrollTo(0,0);
 }
-matchMedia('(max-width:760px)').addEventListener('change',()=>{
- if(view===0&&$('details.box')){$('details.box').open=innerWidth>760;refreshResults()}
-});
+matchMedia('(min-width:1024px)').addEventListener('change',()=>{if(entered)render()});
 document.addEventListener('submit',e=>{
- e.preventDefault();applyFamily(e.target);goToTrip();
+ e.preventDefault();applyFamily(e.target);dialog.close();goToTrip();
 });
 document.addEventListener('click',e=>{
  const btn=e.target.closest('button');
- if(!btn){
-  const target=e.target.closest('.spotlight [data-step]')
-  if(target)homeGuide(+target.dataset.step)
-  return
- }
+ if(!btn)return;
  const d=btn.dataset;
- if(d.nextdate&&!days[d.nextdate]&&validDate(d.nextdate)){mode='plan';revise({date:d.nextdate,start:d.depart});return goToTrip()}
- if(d.laterstart||'widearea'in d){mode='plan';revise(d.laterstart?{start:d.laterstart}:{area:0});return goToTrip()}
- if('settings'in d){dialog.close();settingsOpen=true;mode='plan';goToTrip();$('details.box').scrollIntoView();return}
- if(d.preview)return previewTheme(d.preview)
- if(d.useTheme)return previewTheme(d.useTheme,true)
+ if(d.nextdate&&!days[d.nextdate]&&validDate(d.nextdate)){revise({date:d.nextdate,start:d.depart});return goToTrip()}
+ if(d.laterstart||'widearea'in d){revise(d.laterstart?{start:d.laterstart}:{area:0});return goToTrip()}
+ if('settings'in d)return settingsView()
+ if('nextQuestion'in d||'skipQuestion'in d||'backQuestion'in d||'addSibling'in d)return questionAction(d)
  if(d.copyday)return copyDay(d.copyday)
  if(d.duplicate)return copyDay(d.duplicate,$('#copyDate'))
- if('slide'in d)return rotateFeature(+d.slide)
- if('pauseSlide'in d){
-  featurePaused=!featurePaused;btn.textContent=featurePaused?'▶':'Ⅱ'
-  btn.setAttribute('aria-label',tr(featurePaused?'再生|자동 넘김 시작|Play':'停止|일시 정지|Pause'))
-  return
- }
- if(d.theme)return chooseTheme(d.theme)
- if(d.portal)return portalAction(d.portal)
- if(d.return){
-  picks(d.return)
-  const table=dialog.querySelector('.venueList details')
-  if(table)table.open=compareOpen
-  dialog.scrollTop=venueScroll
-  return
- }
- if(d.place||d.dish){
-  venueScroll=btn.closest('.venueList')?dialog.scrollTop:0
-  compareOpen=!!dialog.querySelector('.venueList details[open]')
- }
- if(d.picks)return picks(d.picks)
  if(d.dish)return mealDetails(d.dish)
  if(d.keep){
   if(bookmarks.has(d.keep))bookmarks.delete(d.keep)
-  else{bookmarks.add(d.keep);award('save')}
+  else bookmarks.add(d.keep)
   if(!writeLocal('bookmarks',[...bookmarks].join(',')))statusMessage(tr('保存できませんでした|저장을 완료하지 못했어요|Storage unavailable'))
   const item=byId(d.keep)||evidence.restaurants.find(f=>f.id===d.keep)
   document.querySelectorAll(`[data-keep="${item.id}"]`).forEach(b=>b.outerHTML=keepButton(item))
   if(view===2)render()
   return
  }
- if('resume'in d){view=0;render();window.scrollTo(0,0);$('main').scrollTop=0;return}
  if('addDate'in d){dayPanel=null;return addDate()}
  if('openDate'in d){const input=$('#tripDate');if(input.reportValidity())openDate(input.value);return}
  if('location'in d)return locationPanel()
  if('gps'in d)return locateOnce(btn)
  if('located'in d)return chooseLocation(d.located)
- if('enter'in d)return beginGuest()
- if('wallet'in d)return wallet()
- if(d.task){
-  if(d.task==='note')return travelTips(homePoint().id)
-  dialog.close()
-  if(d.task==='save')return directory('all')
-  mode='today';persist();return goToTrip()
- }
- if('local'in d)return portalAction('event')
- if('guide'in d)return startPageGuide()
- if('step'in d&&lesson>=0)return homeGuide(+d.step)
+ if('postcard'in d)return postcard()
+ if('guide'in d)return guideView()
  if(d.tips)return travelTips(d.tips)
  if(d.note){
   const value=$('#memo').value.trim()
   const ok=writeLocal('note.'+d.note,value)
-  if(ok&&value)award('note')
-   if(ok)render()
+  if(ok)render()
   $('#noteState').textContent=tr(ok?'保存しました|저장했어요|Saved':'保存できませんでした|저장할 수 없어요|Storage unavailable')
-  return
- }
- if(d.nearby){
-  homeNeed=d.nearby
-  $('#nearList').innerHTML=homeResults()
-  $('#nearList [aria-pressed=true]').focus({preventScroll:true})
   return
  }
  if('kids'in d)return kidAction(d)
@@ -1630,11 +1517,13 @@ document.addEventListener('click',e=>{
  if('setpoint'in d){
   const id='pin:'+$('#coords').textContent
   if(!privatePoint(id))return
-  dialog.close();revise({base:id});return goToTrip()
+  dialog.close()
+  if(!entered){plan.base=id;return render()}
+  revise({base:id});return goToTrip()
  }
  if(d.directory)return directory(d.directory)
- if(d.page){pageNo+=Number(d.page);render();$('main').scrollTop=0;window.scrollTo(0,0);return}
- if(d.base){homeAt='';dialog.close();mode='plan';revise({base:d.base});return goToTrip()}
+ if(d.page){pageNo+=Number(d.page);render();window.scrollTo(0,0);return}
+ if(d.base){dialog.close();revise({base:d.base});return goToTrip()}
  if('clearmeal'in d){revise({mealId:''});return render()}
  if(d.meal){
   const f=evidence.restaurants.find(x=>x.id===d.meal)
@@ -1643,16 +1532,15 @@ document.addEventListener('click',e=>{
    if(manual.length>=maxManual){dialog.querySelector('h2').textContent=tr('最大8か所|최대 8곳|Maximum 8 stops');dialog.scrollTop=0;return}
    manual.splice(Math.min(1,manual.length),0,f.parent)
   }
-  dialog.close();mode='plan';revise({manual,assist:false,mealId:f.id});return goToTrip()
+  dialog.close();revise({manual,assist:false,mealId:f.id});return goToTrip()
  }
  if('undo'in d){if(dialog.open)dialog.close();return undo()}
- if('mode'in d){mode=d.mode==='today'?'today':'plan';persist();view=0;render();window.scrollTo(0,0);$('main').scrollTop=0;if(mode==='plan'&&!btn.closest('.modes,.tripbuttons,.tripwidget'))$('.timeline')?.scrollIntoView({block:'start'});return}
  if(d.done||d.undone){
   if(d.done&&btn.closest('.visitflow')&&!dayProgress().here)setHere(d.done)
   markVisit(d.done||d.undone,!!d.done);return render()
  }
  if(dayPanel&&dialog.contains(btn)&&!('close'in d)){
-  if(d.delday&&'sure'in d){deleteDay(d.delday);dayPanel.confirm=null;homeAt='';render();return daysView()}
+  if(d.delday&&'sure'in d){deleteDay(d.delday);dayPanel.confirm=null;render();return daysView()}
   if(d.delday){dayPanel.confirm=d.delday;return daysView()}
   if('keepday'in d){dayPanel.confirm=null;return daysView()}
  }
@@ -1660,7 +1548,7 @@ document.addEventListener('click',e=>{
  if('days'in d){if(!days[plan.date])persist();dayPanel={confirm:null};return daysView()}
  if('sharego'in d)return shareTrip();
  if('sharedapply'in d&&incoming){
-  const p=incoming.plan;incoming=null;clearHash();dialog.close();mode='plan';
+  const p=incoming.plan;incoming=null;clearHash();dialog.close();entered=true;
   revise(p,{replace:true,label:tr('共有されたコースを適用しました|공유받은 일정을 적용했어요|Shared trip applied')});goToTrip();return;
  }
  if('sharedkeep'in d){dialog.close();statusMessage(tr('今の日程のままです|지금 일정을 유지했어요|Kept your trip'));return}
@@ -1670,28 +1558,43 @@ document.addEventListener('click',e=>{
  if(draft&&dialog.contains(btn)&&!('close'in d))return editAction(d);
  if(sos&&dialog.contains(btn)&&!('close'in d)&&!d.place)return sosAction(d);
  if('delay'in d){
-  const {stops}=recommend(),cur=currentStop(stops,schedule(stops))
-  if(cur.i<0||cur.finished)return statusMessage(tr('訪問先を選択|방문지를 선택하세요|Select a stop'))
-  const delay=(plan.delays[cur.p.id]||0)+15
+  const {stops,next,at,i}=tripNow()
+  // Nobody has left yet: move the start. Otherwise stay longer at the current stop.
+  if(!at&&next){
+   if(mins(plan.start)+15>=1440)return
+   revise({start:clock(mins(plan.start)+15)});return render()
+  }
+  if(!at||i<0)return statusMessage(tr('訪問先を選択|방문지를 선택하세요|Select a stop'))
+  const delay=(plan.delays[at.id]||0)+15
   if(delay>180)return statusMessage(tr('最大180分|최대 180분|Maximum 180 minutes'))
-  revise({manual:stops.map(p=>p.id),assist:false,delays:{...plan.delays,[cur.p.id]:delay}})
+  revise({manual:stops.map(p=>p.id),assist:false,delays:{...plan.delays,[at.id]:delay}})
   return render()
  }
+ if('rain'in d){
+  if(plan.rain){revise({rain:false});return render()}
+  sos={need:'',message:''};return sosAction({need:'rain'})
+ }
+ if('findmap'in d){findMap=d.findmap==='1';return render()}
+ if('stay'in d){stayFilter=stayFilter===d.stay?'':d.stay;pageNo=0;return render()}
  if('sos'in d&&!recommend().stops.length)return directory('all')
  if('sos'in d){sos={need:'',message:''};return sosView()}
  if('share'in d)return shareInfo();
  if('tab'in d||'filter'in d){
-  pageNo=0;if(!Object.hasOwn(tags,d.filter))category='all';const isMap=view===1;if(!isMap||!Object.hasOwn(tags,d.filter))searchTerm='';
+  if(dialog.open)dialog.close();
+  const facility=Object.hasOwn(tags,d.filter),isFind=view===1;
+  pageNo=0;if(!isFind||!facility){category='all';searchTerm='';stayFilter=''}
   view='tab'in d?+d.tab:1;
-  if(isMap&&Object.hasOwn(tags,d.filter)){
+  if(view===3)openToday();
+  if(isFind&&facility){
    const active=new Set(filter==='all'||filter==='course'?[]:filter);
    if(active.has(d.filter))active.delete(d.filter);else active.add(d.filter);
    filter=[...active].join('')||'all';
-  }else filter=d.filter||(view===1?'course':'all');
-  render();window.scrollTo(0,0);$('main').scrollTop=0;
+  }else if(isFind&&d.filter==='course'&&filter==='course')filter='all';
+  else{filter=d.filter||'all';if(!isFind)findMap=filter==='course'}
+  render();if(!isFind||!d.filter)window.scrollTo(0,0);
  }else if('reset'in d){
   revise({...defaults,date:plan.date},{replace:true,label:tr('初期設定に戻しました|조건을 초기화했어요|Preferences reset')});
-  settingsOpen=true;render();
+  render();if(dialog.open)settingsView();
  }
  else if('focus'in d||'unpin'in d){
   if(dialog.open)dialog.close();
@@ -1700,23 +1603,18 @@ document.addEventListener('click',e=>{
   revise({manual:null,needs:[...filter],area:0,focus:''});goToTrip();
  }else if('next'in d){
   const i=choices.findIndex(o=>o.key===plan.pick);
-  revise({pick:choices[(Math.max(0,i)+1)%choices.length].key});refreshResults();
-  $('[data-next]').focus({preventScroll:true});
- }else if('weather'in d){
-  if(plan.rain===!!+d.weather)return;
-  revise({rain:!!+d.weather});refreshResults();
-  $('[data-weather="'+d.weather+'"]').focus({preventScroll:true});
- }else if(d.place)show(byId(d.place));
+  revise({pick:choices[(Math.max(0,i)+1)%choices.length].key});render();
+  }else if(d.place)show(byId(d.place));
  else if('close'in d)dialog.close();
  else if(d.save){
   const id=d.save;
-  if(saved.has(id))saved.delete(id);else{saved.add(id);award('save')}
+  if(saved.has(id))saved.delete(id);else{saved.add(id)}
   persist();
   if(view===2)render();
   else document.querySelectorAll('main [data-save="'+id+'"]').forEach(b=>{
    b.setAttribute('aria-pressed',saved.has(id));b.setAttribute('aria-label',heartTitle(id)+' · '+name(db[id]));
   });
-  if(dialog.open)show(current);
+  if(dialog.open&&current)show(current);
  }
 });
 // Load saved data. An older tabion.v1 has only plan: it becomes that date's saved day.
@@ -1728,18 +1626,19 @@ for(const [d,v] of Object.entries(state.progress&&typeof state.progress==='objec
 undoStack=(Array.isArray(state.undo)?state.undo:[]).filter(u=>u&&typeof u.plan==='object'&&u.days&&typeof u.days==='object').slice(-10);
 plan=restore(state.plan);
 if(plan.date<today){const next=Object.keys(days).filter(d=>d>=today).sort()[0];plan=next?restore(days[next]):{...familyOf(plan),date:today}}
+if(entered)openToday();
 const requestedHotel=lodgings.find(h=>h.id===new URLSearchParams(location.search).get('hotel'))
 let pendingHotel=null
 if(requestedHotel&&!location.hash&&plan.base!==requestedHotel.id){
- if(state.plan||days[plan.date])pendingHotel=requestedHotel
+ if(entered)pendingHotel=requestedHotel
  else plan={...plan,base:requestedHotel.id}
 }
 if(location.hash.startsWith('#p=')){
  try{incoming=readShared()}
  catch{statusMessage(tr('リンクを読み込めませんでした|링크를 읽을 수 없어요|Could not read the link'));clearHash()}
 }
-render();
-if(entered&&incoming)sharedView()
+// First paint waits for planner.js and pilot.js: 오늘 shows the packing list.
+document.addEventListener('DOMContentLoaded',()=>{render();if(entered&&incoming)sharedView()});
 for(const ev of ['online','offline'])window.addEventListener(ev,()=>{
  network();
  if(!dialog.open)statusMessage(navigator.onLine?tr('インターネットに再接続しました|인터넷에 다시 연결됐어요|Back online'):netDetail(netState()));
@@ -1796,7 +1695,7 @@ if(cache!=='none'){
   const was=cache;missingFiles=e.data.missing.length;
   cache=e.data.core?'failed':missingFiles?'partial':'ready';
   network();
-  if(entered&&was==='preparing'&&!hadFirst&&cache==='ready'&&!dialog.open&&view===0&&!$('#status').textContent)statusMessage(tr('オフライン準備完了 · インターネットがなくても開けます|오프라인 준비 완료 · 인터넷 없이도 열 수 있어요|Offline ready · Opens without internet'));
+  if(entered&&was==='preparing'&&!hadFirst&&cache==='ready'&&!dialog.open&&!$('#status').textContent)statusMessage(tr('オフライン準備完了 · インターネットがなくても開けます|오프라인 준비 완료 · 인터넷 없이도 열 수 있어요|Offline ready · Opens without internet'));
  });
  const hadFirst=hadController;
  navigator.serviceWorker.addEventListener('controllerchange',()=>{

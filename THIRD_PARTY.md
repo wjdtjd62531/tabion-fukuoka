@@ -2,6 +2,8 @@
 
 TABION 자체 소스, 로고, 설명 문구에 대한 별도 공개 라이선스는 지정되지 않았습니다. 외부 재배포와 상업적 이용 전 권리자 확인이 필요합니다.
 
+파일별 출처, 조건, 해시의 원본은 [assets.json](assets.json)이며 `node research/assets.mjs`가 검사합니다. 로고, 아이콘, 마스코트의 제작 방식(생성형 AI 사용 여부)과 상업적 이용은 소유자 확인 전입니다.
+
 - Leaflet 1.9.4 · [BSD 2-Clause](licenses/Leaflet.txt)
 - TabionSans 및 TabionJP 글꼴 · [Pretendard](licenses/Pretendard.txt), [Noto Sans JP](licenses/NotoSansJP.txt) · SIL OFL 1.1. 배포 파일의 서브셋 제작 이력과 예약 글꼴명 조건을 재확인하세요.
 - 지도 및 보행망 · [OpenFreeMap](https://openfreemap.org/), [OpenMapTiles](https://openmaptiles.org/), [© OpenStreetMap contributors](https://www.openstreetmap.org/copyright) · ODbL. OSRM 보행 길이 및 추정 시간 사용. 외부 길찾기는 해당 서비스 조건 적용.

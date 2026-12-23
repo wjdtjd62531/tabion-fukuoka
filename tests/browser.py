@@ -15,19 +15,26 @@ with sync_playwright() as pw:
     b=pw.chromium.launch(executable_path=os.getenv('CHROME'))
     errors=[]
     def enter(p):
-        if p.locator('[data-enter]').is_visible():p.click('[data-enter]')
-        if not p.locator('dialog[open]').count():p.click('nav [data-tab="0"]')
+        # New visitors answer the three questions (2-3 years, defaults). Returning visitors skip them.
+        if p.locator('.ask').count():
+            p.click('.ask .segments label:nth-child(2)')
+            for _ in range(3):p.click('[data-next-question]')
+        elif not p.locator('dialog[open]').count():p.click('nav [data-tab="0"]')
 
-    def page(width,pc=False,first_visit=False):
+    def page(width,pc=False,first_visit=False,at='2026-12-16T01:00:00Z'):
         p=b.new_page(viewport=dict(width=width,height=845))
         p.set_default_timeout(8500)
         # Real calendar coverage is in recommendation.mjs. Keep the UI fixtures reproducible.
-        p.clock.set_fixed_time('2026-12-16T01:00:00Z')
+        p.clock.set_fixed_time(at)
         p.on('pageerror',lambda e:errors.append(str(e)))
         p.on('response',lambda r:errors.append(r.url) if r.status>=400 else None)
         p.goto(url+('pc.html' if pc else '')+'?lang=ko')
-        assert p.evaluate('recommend().stops.length')>0,errors
-        if not first_visit:enter(p)
+        p.wait_for_selector('.ask')
+        if pc:assert p.url.endswith('index.html?lang=ko')
+        assert not p.locator('.timeline,.stop,nav button').count() and p.evaluate("localStorage.getItem('tabion.v1')")is None
+        if not first_visit:
+            enter(p)
+            assert p.evaluate('recommend().stops.length')>0,errors
         return p
 
     p=page(375,first_visit=True)
@@ -36,41 +43,48 @@ with sync_playwright() as pw:
         try:p.locator(selector).first.click()
         except Exception as ex:
             print(selector, errors,p.locator('body').inner_text()[-220:],str(ex)[-260:]);raise SystemExit(1)
-    def guide():
-        p.wait_for_selector('dialog[open] .coach')
-        count=0
-        while p.locator('dialog[open] .coach').count():
-            if ev('tourKey')=='saved' and count==1:assert p.locator('.spotlight .venueImage').count()
-            click('.coach .primary')
-            count+=1
-            assert count<7
-        assert count>0
-    click('[data-enter]');click('[data-guide]');guide()
-    click('[data-portal=hotel]');click('.venueCard [data-keep]');click('.venueCard [data-place]');click('[data-base]');click('[data-guide]');guide()
-    assert ev('plan.base')=='okura'
+    # First questions: defaults by age, second child, back, later, dates, stay and stroller.
+    assert p.locator('[data-next-question]').is_disabled()
+    for age,nap in [(0,90),(1,90),(2,0),(3,0)]:
+        click(f'.ask .segments label:nth-child({age+1})');assert ev('plan.napMin')==nap,age
+    click('[data-add-sibling]');click('fieldset:nth-of-type(2) .segments label:nth-child(1)')
+    assert ev('plan.sibling===0&&youngest()===0&&plan.napMin===90')
+    click('[data-add-sibling]');assert ev('plan.sibling===-1&&plan.napMin===0')
+    click('.ask .check');click('[data-next-question]')
+    assert '2 / 3' in p.inner_text('.ask') and ev("localStorage.getItem('tabion.v1')")is None
+    p.fill('#tripEnd',ev('addDays(plan.date,2)'));p.select_option('#askBase','okura')
+    click('[data-next-question]');click('[data-back-question]')
+    assert p.input_value('#askBase')=='okura' and p.input_value('#tripEnd')==ev('addDays(plan.date,2)')
+    click('[data-back-question]');assert p.locator('.ask [name=age]:checked').input_value()=='3' and p.locator('[name=buggy]').is_checked()
+    click('[data-next-question]');click('[data-next-question]');click('[data-skip-question]')
+    assert ev("view===0&&plan.buggy&&plan.needs.includes('s')===defaults.needs.includes('s')&&plan.base==='okura'&&Object.keys(days).length===3&&plan.napMin===0")
+    assert ev("Object.values(days).every(d=>d.age===3&&d.buggy&&d.base==='okura')")
     click('[data-add-date]');date=p.input_value('#tripDate');click('[data-open-date]')
-    assert ev('plan.date')==date
-    click('[data-mode=today]');click('[data-guide]');guide();click('[data-location]');click('.where [data-located]')
+    assert ev('plan.date')==date and ev('Object.keys(days).length')==4
+    click('nav [data-tab="3"]')
+    assert ev('plan.date===today');click('[data-location]');click('.where [data-located]')
     assert ev('dayProgress().here')
-    click('nav [data-tab="1"]');click('[data-guide]');guide()
-    click('nav [data-tab="2"]');click('[data-guide]');guide()
-    click('.venueCard [data-place]');click('dialog [data-keep]');click('[data-close]')
+    click('nav [data-tab="1"]');p.select_option('#category','hotel');click('.place [data-keep]')
+    assert ev('bookmarks.size')==1
+    click('nav [data-tab="2"]');click('.place [data-place]');click('dialog [data-keep]');click('[data-close]')
     assert not ev('bookmarks.size')
-    click('nav [data-tab="3"]');click('[data-portal=food]');click('.venueCard [data-dish]');click('[data-meal]')
+    click('nav [data-tab="1"]');p.select_option('#category','food');p.fill('#findPlace','Soup Stock');click('.place .open');click('dialog .food summary');click('[data-meal]')
     assert ev('plan.mealId')=='hakata-soupstocktokyo'
     p.reload()
-    assert p.locator('.continueDay').is_visible() and ev('plan.date')==date and ev('plan.mealId')=='hakata-soupstocktokyo'
+    assert not p.locator('.ask').count() and ev("view===3&&plan.mealId==='hakata-soupstocktokyo'")
     p.close()
     assert not errors
+    # Before the trip: the first day's plan and the packing list.
     p=page(360,first_visit=True)
     ev=p.evaluate
-    p.select_option('#lang','3')
-    click('[data-enter]')
+    click('[data-menu]');p.select_option('#lang','3');click('[data-menu-close]')
     assert ev('lang===3') and '福冈' in p.title()
-    click('[data-theme=art]');click('[data-preview]')
-    assert p.locator('.themePreview').is_visible()
-    click('[data-use-theme]')
-    assert ev("plan.interest==='art'&&recommend().stops.some(likes)")
+    click('.ask .segments label:nth-child(2)');click('[data-next-question]')
+    first=ev('addDays(today,5)');p.fill('#tripStart',first);p.fill('#tripEnd',first)
+    click('[data-next-question]');click('[data-next-question]');click('nav [data-tab="3"]')
+    assert ev('plan.date')==first and p.locator('.packing [data-pl-check]').count() and not p.locator('.next,.now').count()
+    p.locator('.packing [data-pl-check]').first.check();assert ev('planner.checks[0].done')
+    click('nav [data-tab="0"]')
     click('[data-days]');click('[data-copyday]')
     original=ev('plan.date')
     p.fill('#copyDate',original);click('[data-duplicate]')
@@ -80,24 +94,25 @@ with sync_playwright() as pw:
         click('[data-duplicate]')
         if not p.locator('#copyDate').is_visible():break
     assert ev('plan.date')!=original
-    click('.sequence [data-place]');click('[data-tips]')
+    click('.timeline [data-place]');click('[data-tips]')
     p.fill('#memo','10:00 <b>集合</b>');click('[data-note]');click('[data-close]')
-    click('[data-mode=today]');click('.todayList [data-done]')
+    ev("revise({date:today});openToday();render()")
+    click('.more:has(.todayList) summary');click('.todayList [data-done]')
+    assert p.locator('.todayList').is_visible()
     p.reload()
     assert ev('lang===3&&dayProgress().done.length===1')
-    click('nav [data-tab="2"]')
+    click('nav [data-tab="2"]');click('[data-pl-tab=note]')
     assert '<b>集合</b>' in p.inner_text('.tripNote')
-    click('.tripNote');click('dialog [data-place]');click('[data-desk="11"]')
+    click('.tripNote');click('dialog [data-place]');click('dialog .more:has([data-desk="11"]) summary');click('[data-desk="11"]')
     assert '何歳' in p.inner_text('.deskcard p')
     click('[data-desk-return]');click('[data-close]')
-    click('nav [data-tab="3"]');click('[data-portal=food]')
-    click('[data-dish]');click('[data-desk="8"]')
+    ev("mealDetails(evidence.restaurants[0].id)");click('[data-desk="8"]')
     assert '離乳食' in p.inner_text('.deskcard p')
     click('[data-desk-return]')
     assert p.locator('dialog [data-meal]').is_visible()
     p.close()
     assert not errors,errors
-    print("Chinese, theme preview, reuse by date, notes, staff cards and return navigation OK")
+    print("First questions, pre-trip view, Chinese, reuse by date, notes, staff cards and return navigation OK")
     p=page(375)
     ev=p.evaluate
     click=lambda s:p.locator(s).first.click()
@@ -119,17 +134,17 @@ with sync_playwright() as pw:
     assert ev("closed(db.higashiplay,'2026-12-18')&&!closed(db.higashiplay,'2026-12-16')")
     assert ev("withPlan({...defaults,age:3},()=>ageBlocked(db.seinanplay))")
     assert ev("level(db.canal,'s')===0")
-    click('details.box summary')
-    click('.more summary')
+    click('[data-settings]')
     p.select_option('[name=sibling]','0')
     p.check('[name=buggy]')
     click('details.more:has(>label [name=mustN]) > summary');p.check('[name=mustN]')
     p.select_option('[name=base]','okura')
     assert ev("youngest()===0&&recommend().stops.length<=2&&!!schedule(recommend().stops).home")
-    click('.stay summary')
-    assert '18개월' in p.inner_text('.stay')
-    click('[data-weather="1"]')
-    assert ev('plan.rain')
+    p.fill('[name=nick]','Mina');click('form .primary')
+    assert ev("readLocal('guest.name')==='Mina'&&view===0")
+    ev("show(byId('okura'))");assert '18개월' in p.inner_text('dialog:not(#menu)');click('[data-close]')
+    click('nav [data-tab="3"]');click('[data-rain]');assert ev('plan.rain');click('[data-close]')
+    assert p.locator('[data-rain][aria-pressed=true]').count();click('nav [data-tab="0"]')
     click('[data-edit]')
     p.select_option('[data-add]','airport')
     click('[data-apply]')
@@ -142,23 +157,27 @@ with sync_playwright() as pw:
     click('[data-sharego]')
     link=p.locator('.shareUrl').input_value()
     q=b.new_page()
-    q.goto(link);enter(q)
+    q.goto(link);q.click('.ask .segments label:nth-child(2)');q.click('[data-next-question]')
     q.click('[data-sharedapply]')
+    assert not q.locator('.ask').count()
     assert q.evaluate('plan.manual')==ev('plan.manual')
     q.close()
     click("[data-close]")
-    click('[data-mode=today]')
+    click('nav [data-tab="3"]')
     end=ev('schedule(recommend().stops).end')
     click('[data-delay]')
     assert ev('schedule(recommend().stops).end')==end+15
-    click('[data-done]')
+    ev("setHere(recommend().stops[0].id);render()")
+    click('[data-delay]')
+    assert ev('Object.values(plan.delays).some(v=>v>=15)')
+    click('.visitflow [data-done]')
     assert ev('dayProgress().done.length')==1
     click('[data-sos]')
     for k in ['n','d','r','rain','home']:
         click('[data-need='+k+']')
     assert p.locator('dialog a[href*="google"]').count()
     click('[data-close]')
-    click('[data-tab="1"]')
+    click('nav [data-tab="1"]')
     p.fill('#findPlace','zzzz')
     assert not p.locator('article').count()
     p.fill('#findPlace','福岡空港 国内線')
@@ -167,16 +186,15 @@ with sync_playwright() as pw:
     assert '국내선' in p.inner_text('dialog')
     click('[data-close]')
     for i,l in enumerate(['ja','ko','en','zh']):
-        p.select_option('#lang',str(i))
+        click('[data-menu]');p.select_option('#lang',str(i));click('[data-menu-close]')
         assert ev('document.documentElement.lang')==l
-        for t in [0,1,2]:
+        for t in [0,1,2,3]:
             click('nav [data-tab="'+str(t)+'"]')
             assert ev('document.documentElement.scrollWidth<=innerWidth'),(l,t)
     p.wait_for_function("cache==='ready'")
     p.context.set_offline(True)
     p.reload();enter(p)
     assert ev('plan.manual.includes("airport")&&!navigator.onLine')
-    click('[data-mode=plan]')
     click('[data-auto]')
     assert ev('recommend().stops.length')
     assert ev("Array.from(document.querySelectorAll('a[target=_blank]')).some(a=>!a.dispatchEvent(new MouseEvent('click',{bubbles:true,cancelable:true})))")
@@ -188,7 +206,7 @@ with sync_playwright() as pw:
     old['plan']['date']=ev('today')
     old['plan']['manual']=['hakata','art']
     ev("o=>localStorage.setItem('tabion.v1',JSON.stringify(o))",old)
-    p.reload();enter(p)
+    p.reload();assert not p.locator('.ask').count();enter(p)
     assert ev("recommend().key==='hakata,art'&&plan.until===''")
     ev("plan.manual=null;plan.until='09:31';render()")
     assert not ev('recommend().stops.length')
@@ -201,7 +219,7 @@ with sync_playwright() as pw:
     print('PC, legacy, empty, no hotels, all details OK')
     p=page(390)
     ev=p.evaluate
-    click('details.box summary')
+    click('[data-settings]')
     click('[data-pickbase]')
     ev('picker.panBy([35,45],{animate:false})')
     coords=p.inner_text('#coords')
@@ -227,22 +245,21 @@ with sync_playwright() as pw:
             assert ev('document.documentElement.scrollWidth<=innerWidth'),(scenario,p.url)
             assert 'undefined' not in p.inner_text('body'), [l for l in p.inner_text('body').splitlines() if 'undefined' in l]
             assert not errors,errors
-        p.select_option('#lang',str(language))
+        ev('i=>{lang=i;persist();render()}',language)
         check()
-        click('details.box summary')
-        click(f'input[name=age][value="{age}"]')
+        click('[data-settings]')
+        click(f'label:has(>input[name=age][value="{age}"])')
         if base:p.select_option('[name=base]',base)
         if i==0:click('details.more:has(>label [name=mustN]) > summary');p.check('[name=mustN]')
-        if i in (3,4,9):
-            click('.more summary')
-            if i==3:p.select_option('[name=sibling]','0')
-            if i==4:p.check('[name=buggy]')
-            if i==9:p.fill('[name=until]','16:30')
-        if i==6:p.select_option('[name=area]','4')
+        if i==3:p.select_option('[name=sibling]','0')
+        if i==4:p.check('[name=buggy]')
+        if i==9:p.fill('[name=until]','16:30')
+        if i==6:
+            click('details.more:has([name=area]) > summary')
+            p.select_option('[name=area]','4');p.check('[name=rain]')
         check()
         click('form .primary')
         if i==6:
-            click('[data-weather="1"]')
             # The only indoor stop opens at 10 in winter. Require a valid, user-approved change.
             assert ev("plan.start==='09:30'&&!recommend().stops.length")
             click('[data-laterstart="10:00"]')
@@ -261,45 +278,126 @@ with sync_playwright() as pw:
         check()
         click('[data-close]')
         if i==5:
-            click('details:has(>.quick)>summary');click('[data-directory=hotel]')
+            click('nav [data-tab="1"]');p.select_option('#category','hotel')
             p.fill('#findPlace','Okura')
             click('.list .open')
             click('[data-base=okura]')
             assert ev("plan.base==='okura'")
         if i==7:
-            click('details:has(>.quick)>summary');click('[data-directory=food]')
+            click('nav [data-tab="1"]');p.select_option('#category','food')
             p.fill('#findPlace','Soup Stock')
             click('.list .open')
             click('dialog .food summary')
             click('[data-meal]')
             assert ev("schedule(recommend().stops).rows.some(r=>r.meal)")
+        click('nav [data-tab="0"]')
         click('[data-filter=course]')
         p.wait_for_selector('.marker')
         assert ev("document.querySelectorAll('.marker').length===document.querySelectorAll('.list .open').length")
         check()
-        click('nav [data-tab="0"]')
-        click('[data-mode=today]')
+        click('nav [data-tab="3"]')
         check()
         click('[data-sos]')
         click('[data-need=n]')
         check()
         click('[data-close]')
+        start=ev('mins(plan.start)')
         click('[data-delay]')
-        assert ev('Object.values(plan.delays).includes(15)')
+        assert ev('Object.values(plan.delays).includes(15)') or ev('mins(plan.start)')==start+15
+        click('.more:has(.todayList) summary')
         for stop in ev('recommend().stops.map(p=>p.id)'):
             click('.todayList [data-done="'+stop+'"]')
-        p.reload();enter(p)
-        assert ev('recommend().stops.every(p=>dayProgress().done.includes(p.id))')
-        assert p.locator('.done').count()
+        p.reload()
+        assert ev('view===3&&recommend().stops.every(p=>dayProgress().done.includes(p.id))')
+        assert p.locator('[data-undone]').count()
         check()
         print(scenario,'OK')
         p.close()
 
+    # Nearby facilities: nearest first, conditional rooms included, state written out. 12:00 JST.
+    p=page(390,at='2027-01-14T03:00:00Z')
+    ev=p.evaluate
+    p.click('nav [data-tab="1"]')
+    p.click('.chips [data-filter=n]')
+    for base,first in [('tower','tower'),('solaria','solaria'),('momochi','tower')]:
+        ev("id=>{setHere(id);render()}",base)
+        assert p.locator('.place .open').first.get_attribute('data-place')==first,base
+        rows=ev("""[...document.querySelectorAll('.place .open')].map(r=>{
+          const q=byId(r.dataset.place),state=[...r.querySelectorAll('.badges')].find(x=>x.previousElementSibling?.textContent===tr(tags.n))
+          return {d:distance(q,homePoint()),label:state.querySelector('.badge').textContent,cond:level(q,'n')===1,
+            women:r.innerText.includes('여성 전용'),only:q.facilities.n.access==='women_only',
+            note:!q.facilities.n.note||state.nextElementSibling.textContent===tr(q.facilities.n.note)}})""")
+        assert len(rows)==12 and any(not r['cond'] for r in rows) and any(r['cond'] for r in rows)
+        assert [r['d'] for r in rows]==sorted(r['d'] for r in rows)
+        for r in rows:assert r['label']==('조건 있음' if r['cond'] else '이용 가능') and r['note'] and (r['women'] or not r['only']),r
+        ev("id=>{setHere(id);sos={need:'n',message:''};sosView()}",base)
+        found=p.locator('.sosRow>[data-place]').evaluate_all('l=>l.map(b=>b.dataset.place)')
+        assert found[0]==first,(base,found)
+        assert len(found) in (5,6) and ev("ids=>ids.some(id=>level(db[id],'n')===2)",found),found
+        assert ev("ids=>ids.map(id=>legInfo(db[homePoint().id],db[id]).m).every((m,i,a)=>!i||a[i-1]<=m)",found)
+        assert p.locator('.sosRow .badges:first-of-type .badge:first-child').first.inner_text() in ('조건 있음','이용 가능')
+        if first=='tower':assert '여성 전용' in p.locator('.sosRow').first.inner_text()
+        assert ev('document.documentElement.scrollWidth<=innerWidth')
+        p.click('[data-close]')
+    for i,label in enumerate(['女性専用','여성 전용','Women only','仅限女性']):
+        ev("i=>{lang=i;setHere('tower');render()}",i)
+        assert label in p.locator('.place .open').first.inner_text()
+        assert ev('document.documentElement.scrollWidth<=innerWidth'),i
+    ev('lang=1;render()')
+    p.select_option('#category','hotel')
+    offsets=ev("[...document.querySelectorAll('.place .thumb')].map(i=>i.getBoundingClientRect().left-i.closest('.place').getBoundingClientRect().left)")
+    assert len(offsets)>10 and max(offsets)-min(offsets)<=1,offsets
+    assert not errors,errors
+    p.close()
+    print('nearest conditional facilities, access labels and hotel card alignment OK')
+
+    # City photos: nothing on top and no tint, on every screen that shows them. Places without a photo get an icon tile.
+    for width,pc in [(390,False),(1280,False),(1280,True)]:
+        p=page(width,pc)
+        ev=p.evaluate
+        clear="""async()=>{
+          let n=0;const bad=[]
+          for(const img of (dialog.open?dialog:document).querySelectorAll('.cityPhoto img')){
+           if(!img.checkVisibility()||menu.contains(img))continue
+           img.loading='eager';await img.decode();img.scrollIntoView({block:'center',behavior:'instant'})
+           await new Promise(r=>setTimeout(r,20))
+           const b=img.getBoundingClientRect();n++
+           for(const x of [.04,.25,.5,.75,.96])for(const y of [.04,.25,.5,.75,.96]){
+            const top=document.elementFromPoint(b.left+b.width*x,b.top+b.height*y)
+            if(top!==img)bad.push([img.getAttribute('src'),x,y,top&&(top.className||top.tagName)])
+           }
+           for(let e=img;e;e=e.parentElement){const c=getComputedStyle(e);if(c.filter!=='none'||c.mixBlendMode!=='normal'||(e===img&&c.objectFit!=='contain')||(e===img&&c.opacity!=='1'))bad.push([img.getAttribute('src'),'tint'])}
+          }
+          return {n,bad}}"""
+        p.wait_for_timeout(450)
+        for key in ['tower','art','noko']:
+            ev("id=>{plan={...plan,manual:['hakata',id]};setHere('hakata');view=3;render()}",key);r=ev(clear);assert r['n'] and not r['bad'],(key,r)
+            ev("view=0;render()");r=ev(clear);assert r['n'] and not r['bad'],(key,r)
+        ev("setHere('tower');view=1;render()");r=ev(clear);assert r['n']>=2 and not r['bad'],r
+        ev("saved=new Set(['noko','abura','island','imazu']);view=2;render()")
+        r=ev(clear);assert r['n'] and not r['bad'],r
+        assert p.locator('.open[data-place=imazu] .thumb svg').count()==1 and not p.locator('.open[data-place=imazu] img').count()
+        for i in ['noko','abura','umi','kushida']:
+            ev('i=>show(db[i])',i);r=ev(clear);assert r['n'] and not r['bad'],(i,r)
+        ev('show(db.imazu)');assert p.locator('dialog>.tile svg').is_visible()
+        assert ev("Object.values(db).filter(q=>!photos[q.id]&&!commons[q.id]).every(q=>/<(path|rect)/.test(photo(q)))")
+        p.click('[data-close]')
+        for l in range(4):
+            ev('l=>{lang=l;render()}',l)
+            p.click('[data-menu]');p.click('#menu [data-credits]');p.wait_for_selector('.assetCredits article')
+            assert p.locator('.assetCredits article').count()==len(json.load(open('assets.json',encoding='utf-8')))+7
+            text=p.inner_text('.assetCredits');assert text.count('写真提供：福岡市')==14 and 'OSRM' in text and 'undefined' not in text and 'unknown' not in text,text
+            assert ev('document.documentElement.scrollWidth<=innerWidth&&dialog.scrollWidth<=dialog.clientWidth'),l
+            p.click('[data-close]')
+        assert not errors,errors
+        p.close()
+    print('uncovered city photos, icon tiles and credits page OK')
+
     # Right drawer opens every section; the planner keeps per-date plans and a packing list across reloads.
     p=page(390)
     click=lambda s:p.locator(s).first.click()
-    click('[data-menu]');assert p.locator('#menu[open] .drawerPlanner').is_visible()
-    click('#menu [data-planner]');assert p.evaluate('view')==5 and not p.locator('#menu[open]').count()
+    click('[data-menu]');assert p.locator('#menu[open] [data-planner]').is_visible()
+    click('#menu [data-planner]');assert p.evaluate("view===2&&plTab==='day'") and not p.locator('#menu[open]').count()
     p.fill('#plTime','10:00');p.fill('#plTitle','B');click('[data-pl-add]')
     p.fill('#plTime','08:30');p.fill('#plTitle','A');p.keyboard.press('Enter')
     assert p.locator('.plBody b').all_inner_texts()==['A','B']
@@ -309,8 +407,7 @@ with sync_playwright() as pw:
     p.reload();click('[data-menu]');click('#menu [data-planner]')
     assert p.locator('.plList li').count()>=2 and p.locator('.plList li.done').count()==1
     click('[data-pl-tab="pack"]');assert '선크림' in p.inner_text('.plChecks') and p.locator('.plChecks li.done').count()==1
-    click('[data-menu]');click('#menu [data-tab="1"]');assert p.evaluate('view')==1
-    click('[data-menu]');click('#menu [data-logout]');assert p.locator('[data-enter]').is_visible()
+    click('[data-menu]');click('#menu [data-directory=medical]');assert p.evaluate("view===1&&category==='medical'")
     assert not errors,errors
     print('menu drawer, planner and packing list OK')
     p.close()
@@ -327,10 +424,10 @@ with sync_playwright() as pw:
     ev("show(db.testspot)")
     assert '입구' in p.inner_text('dialog') and 'TEST-01' in p.inner_text('dialog')
     click('[data-close]')
-    click('details:has(>.quick)>summary');click('[data-directory=hotel]')
+    ev("directory('hotel')")
     click('[data-page="1"]')
     assert ev("pageNo===1")
-    click('.marker')
+    click('[data-findmap="1"]');click('.marker')
     assert p.locator('dialog:not(#menu)').is_visible()
     click('[data-close]')
     ev("directory('medical')")

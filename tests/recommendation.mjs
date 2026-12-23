@@ -1,9 +1,12 @@
 import assert from 'node:assert/strict'
 import {engine,matrix} from './engine.mjs'
 import fs from 'node:fs'
+import {createHash} from 'node:crypto'
 const run=engine()
 const start=performance.now(),cases=matrix(run)
 assert.equal(cases.length,240)
+// Exact output of all 240 cases. Update only when a change to recommendations or their data is intended.
+assert.equal(createHash('sha256').update(JSON.stringify(cases)).digest('hex'),'6c34e7c21d5e76136f0033ae901cc777c695bd619a2fe9f100a3cc873db3b912')
 const visits=cases.flatMap(c=>c.rows)
 const alts=cases.flatMap(c=>c.options)
 for(const c of cases){

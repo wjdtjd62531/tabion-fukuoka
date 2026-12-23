@@ -62,7 +62,7 @@ function parseBackup(raw){
   else if(key.startsWith('tabion.note.')){
    const id=key.slice(12)
    check(str(v,360)&&(ident(id)&&byId(id)||b.personal&&privatePoint(id)))
-  }else if(key.startsWith('tabion.reward.'))check(v==='1'&&Object.hasOwn(missions,key.slice(14)))
+  }else if(key.startsWith('tabion.reward.'))check(v==='1'&&['save','note','visit'].includes(key.slice(14)))
   else check(key.startsWith('tabion.stars.')&&list(JSON.parse(v),150,place))
   safe[key]=v
  }
@@ -96,17 +96,50 @@ function toolsView(){
  <div role="status" id="fileStatus"></div>
  <button class="danger" data-clearask>${tr('この端末のデータを削除|이 기기의 TABION 데이터 삭제|Delete local TABION data|删除本机 TABION 数据')}</button></div>`)
 }
+// Built from assets.json, the same list the rights gate checks (research/assets.mjs).
+const creditsTitle='出典と利用条件|출처와 이용 조건|Sources & terms|来源与使用条件'
+const creditText={
+ photo:'写真|사진|Photos|照片',map:'地図画像|지도 이미지|Map images|地图图片',logo:'ロゴ|로고|Logo|标志',icon:'アイコン|아이콘|Icons|图标',illustration:'イラスト・案内画像|그림·안내 이미지|Artwork|插图',font:'書体|글꼴|Fonts|字体',
+ no_overlay:'重ね表示なし|위에 겹치지 않기|No overlay|不叠加内容',no_text:'文字入れなし|글자 넣지 않기|No added text|不添加文字',no_recolor:'色補正なし|색 바꾸지 않기|No recolouring|不调整颜色',
+ ask:'商用利用は要確認|상업적 이용은 확인 필요|Ask before commercial use|商业使用须确认',unknown:'商用利用の可否は未確認|상업적 이용 가능 여부 미확인|Commercial use not confirmed|商业使用未确认',
+ ai:'生成AIの使用は未確認|생성형 AI 사용 여부 미확인|Use of generative AI not confirmed|是否使用生成式 AI 未确认',
+ '앱에 쓰는 글자만 남김':'アプリで使う文字のみ収録|앱에 쓰는 글자만 남김|Subset to the characters used here|仅保留应用所用字符',
+ 'research/og.py로 로고와 문구를 합성':'ロゴと文字から作成|로고와 글자로 만듦|Made from the logo and text|由标志和文字制作',
+ 'WebP로 변환·크기 조정':'WebPに変換・サイズ変更|WebP로 변환·크기 조정|Converted to WebP and resized|转换为 WebP 并调整尺寸'
+}
+async function creditsView(){
+ familyDialog(tr(creditsTitle),`<div class="dataTools assetCredits"><p role="status">${tr('読み込み中です。|불러오는 중이에요.|Loading.|正在加载。')}</p></div>`)
+ const box=dialog.querySelector('.assetCredits')
+ const known=v=>v&&v!=='unknown',link=(url,text)=>known(url)?`<a href="${escapeText(url)}" target="_blank" rel="noopener">${escapeText(text)}</a>`:escapeText(text)
+ let list
+ try{const r=await fetch('assets.json');if(!r.ok)throw Error(r.status);list=await r.json()}
+ catch{box.innerHTML=`<p role="status">${tr('読み込めませんでした。接続後にもう一度開いてください。|불러오지 못했어요. 인터넷에 연결한 뒤 다시 열어 주세요.|Could not load. Connect to the internet and open this again.|加载失败，请联网后重新打开。')}</p>`;return}
+ const row=a=>`<article><b>${a.kind==='photo'?name(byId(a.place)):escapeText(a.title)}</b>
+ <p>${link(a.source_url,known(a.credit)?a.credit:known(a.author)?a.author:tr(unmatched))} · ${link(a.license_url,known(a.license)?a.license:tr('利用条件|이용 조건|Terms|使用条件')+' '+tr(unmatched))}</p>
+ <small>${[known(a.changes)&&a.changes!=='none'&&(creditText[a.changes]?tr(creditText[a.changes]):escapeText(a.changes)),...a.restrictions.map(r=>tr(creditText[r])),a.commercial!=='ok'&&tr(creditText[a.commercial]),a.ai_generated==='unknown'&&tr(creditText.ai)].filter(Boolean).join(' · ')}</small></article>`
+ const hosts=[...new Set(evidence.added.map(p=>new URL(p.geo).hostname))].sort()
+ const osm=link('https://www.openstreetmap.org/copyright','© OpenStreetMap contributors · ODbL')
+ box.innerHTML=['photo','map','font','logo','icon','illustration'].map(k=>`<h3>${tr(creditText[k])}</h3>${list.filter(a=>a.kind===k).map(row).join('')}`).join('')+
+ `<h3>${tr('地図と経路|지도와 길찾기|Maps and routing|地图与路线')}</h3>
+ <article><b>${tr('地図データ|지도 데이터|Map data|地图数据')}</b><p>${link('https://openfreemap.org/','OpenFreeMap')} · ${link('https://openmaptiles.org/','© OpenMapTiles')} · ${osm}</p></article>
+ <article><b>${tr('徒歩の距離と時間|도보 거리와 시간|Walking distance and time|步行距离与时间')}</b><p>${link('https://project-osrm.org/','OSRM')} · ${osm}</p></article>
+ <article><b>${tr('外部の経路案内|외부 길찾기|External directions|外部导航')}</b><p>${link('https://www.google.com/maps','Google Maps')}</p></article>
+ <article><b>${tr('地図の表示|지도 표시 도구|Map viewer|地图显示工具')}</b><p>${link('https://leafletjs.com/','Leaflet 1.9.4')} · BSD 2-Clause</p></article>
+ <h3>${tr('場所の情報|장소 정보|Place data|地点信息')}</h3>
+ <article><b>${tr('設備・営業時間|시설·운영시간|Facilities and hours|设施与营业时间')}</b><p>${tr('各施設の公式・公開情報です。出典と確認日は詳細にあります。|각 시설의 공식·공개 안내예요. 출처와 확인일은 장소 상세에 있어요.|From official and public pages. Each place lists its source and check date.|来自各设施的官方和公开信息，来源与确认日期见详情。')}</p></article>
+ <article><b>${tr('祝日|공휴일|Public holidays|节假日')}</b><p>${link(evidence.calendar.holidays.source,new URL(evidence.calendar.holidays.source).hostname)}</p></article>
+ <article><b>${tr('追加した場所の座標|추가 장소의 좌표|Coordinates of added places|新增地点的坐标')}</b><p>${hosts.map(escapeText).join(' · ')}</p></article>`
+}
 function confirmLocal(data){
  const restoring=!!data
  const x=restoring?JSON.parse(data['tabion.v1']):null
  const description=restoring?tr('このブラウザの全旅程・メモ・設定を置換します。|이 브라우저의 기존 일정·메모·설정을 모두 교체합니다. 백업에서 제외한 항목도 지워집니다.|Replace all local TABION data, including items omitted from the backup.|将替换全部本机数据，包括未备份的项目。'):tr('全旅程・メモ・設定・スタンプを削除します。地図キャッシュは残ります。|이 브라우저의 TABION 일정·플래너·메모·설정·스탬프를 삭제합니다. 오프라인 앱과 지도 캐시는 유지됩니다.|Delete TABION plans, planner, notes, settings and stars. Offline assets remain.|删除行程、计划、笔记、设置和星星，保留离线资源。')
- familyDialog(tr(toolTitle),`<div class="dataTools"><p>${description}</p>${x?`<b>${x.plan.date} · ${Object.keys(x.days).length} ${tr('日分|일분|days|天')} · ${x.saved.length} ${tr('保存場所|저장 장소|saved places|个收藏')}</b>`:''}
+ familyDialog(tr(toolTitle),`<div class="dataTools"><p>${description}</p>${x?`<b>${md(x.plan.date)} · ${Object.keys(x.days).length} ${tr('日分|일분|days|天')} · ${x.saved.length} ${tr('保存場所|저장 장소|saved places|个收藏')}</b>`:''}
  <p>${tr('他のタブを閉じてください。元に戻せません。|다른 탭을 닫고 진행하세요. 되돌릴 수 없습니다.|Close other tabs first. This cannot be undone.|请先关闭其他标签页，此操作无法撤销。')}</p>
  <button data-tools>${tr('取消|취소|Cancel|取消')}</button><button class="danger" id="confirmLocal">${tr(restoring?'置換して復元|교체 및 복원|Replace and restore|替换并恢复':'削除|삭제|Delete|删除')}</button><div role="status"></div></div>`)
  $('#confirmLocal').onclick=()=>{
   try{
    replaceLocal(data||{})
-   try{sessionStorage.removeItem('tabion.entered')}catch{}
    location.replace(location.pathname+'?lang='+(x?.lang||langs[lang]))
    // A same-document URL may not trigger navigation.
    setTimeout(()=>location.reload(),300)
@@ -115,11 +148,11 @@ function confirmLocal(data){
 }
 function correction(p){
  const labels=['営業時間|운영시간|Hours|营业时间','休館|휴관|Closure|休馆',tags.n,tags.d,tags.s,labelsAccess,tags.r,labelsMeal,'位置|위치|Location|位置','その他|기타|Other|其他']
- familyDialog(name(p),`<div class="dataTools"><p>${tr('コピーのみ。個人情報は入力しないでください。|복사만 지원합니다. 개인정보를 적지 마세요. 운영 담당자에게 직접 전달해 주세요.|Copy only. Omit personal details and send to the organizer yourself.|仅复制，请勿填写个人信息，请自行交给负责人。')}</p>
+ familyDialog(name(p),`<div class="dataTools"><p>${tr('送り先はまだありません。今は文面のコピーだけできます。自動では送信されません。個人情報は書かないでください。|아직 신고를 받는 곳이 없어요. 지금은 문구만 복사할 수 있어요. 자동으로 보내지 않아요. 개인정보는 적지 마세요.|There is nowhere to send reports yet. For now you can only copy the text. Nothing is sent. Leave out personal details.|目前还没有接收反馈的渠道。现在只能复制文字。不会自动发送。请勿填写个人信息。')}</p>
  <label>${tr('項目|항목|Issue|项目')}<select id="reason">${labels.map(k=>'<option>'+tr(k)+'</option>').join('')}</select></label>
  <label>${tr('確認日|확인일|Observed|确认日期')}<input type="date" id="observed" value="${today}" max="${today}"></label>
  <label>${tr('内容|내용|Details|详情')}<textarea maxlength="500" id="correction"></textarea></label>
- <button id="copyCorrection">${tr('文面をコピー|신고 문구 복사|Copy report|复制反馈')}</button><div role="status"></div></div>`)
+ <button id="copyCorrection">${tr(copyReport)}</button><div role="status"></div></div>`)
  $('#copyCorrection').onclick=async()=>{
   const d=$('#observed'),output=dialog.querySelector('[role=status]')
   d.required=true
@@ -146,6 +179,7 @@ document.addEventListener('click',e=>{
  if(!b)return
  const d=b.dataset
  if('tools'in d)return toolsView()
+ if('credits'in d)return creditsView()
  if('clearask'in d)return confirmLocal(null)
  if('export'in d){
   try{
@@ -156,13 +190,8 @@ document.addEventListener('click',e=>{
    a.download='TABION-'+today+'.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),60000)
   }catch{$('#fileStatus').textContent=tr(fileError)}
  }
- if('layout'in d){
-  const url=new URL(pcPage?'index.html':'pc.html',location.href)
-  url.search=location.search;url.searchParams.set('lang',langs[lang]);url.hash=location.hash
-  location.assign(url.href)
- }
  if('usehotel'in d||'stayput'in d){
-  if('usehotel'in d&&pendingHotel){homeAt='';revise({base:pendingHotel.id})}
+  if('usehotel'in d&&pendingHotel){revise({base:pendingHotel.id})}
   pendingHotel=null
   const url=new URL(location.href);url.searchParams.delete('hotel')
   if(location.protocol!=='file:')history.replaceState(null,'',url)

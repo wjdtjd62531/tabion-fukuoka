@@ -1,5 +1,6 @@
 import fs from 'node:fs'
 import vm from 'node:vm'
+import {check} from './assets.mjs'
 import {pathToFileURL} from 'node:url'
 import {createHash} from 'node:crypto'
 export const digest=list=>createHash('sha256').update(JSON.stringify(list)).digest('hex')
@@ -11,10 +12,13 @@ const date=s=>calendar(s)&&s<=new Date(Date.now()+9*3600000).toISOString().slice
 const url=s=>clean(s)&&/^https:\/\/[\w.-]+\.[a-z]+\/[\w./?=#%_-]*$/i.test(s)
 const multi=s=>clean(s)&&s.split('|').length===3&&s.split('|').every(clean)
 const fields='n s f r d crib bath rail toilet lift steps stairs stroller heat chair family booking fees hours crowd age meal water indoor rain route guide closed care amenities extension'.split(' ')
+const accesses=['private','shared','women_only','ask_staff','unknown']
+const validAccess=(key,v)=>v===undefined||key==='n'&&accesses.includes(v)
 const validHours=v=>typeof v==='string'&&/^([01]\d|2[0-3]):[0-5]\d-([01]\d|2[0-3]):[0-5]\d$/.test(v)&&v.slice(0,5)<v.slice(6)
 export function compile(pub,field=[],food=[],reviews={}){
  const places=JSON.parse(base),added=[],records=[],rejected=[],history={},seen=new Set()
  for(const [id,p] of Object.entries(places))for(const [key,f] of Object.entries(p.facilities)){
+  if(!validAccess(key,f.access))rejected.push('data:'+id+'.'+key)
   history[id+'.'+key]=[{id,key,...f,source:f.u||p.urls[0],kind:'legacy'}]
  }
  for(const [local,rows] of [[false,pub],[true,field]]){
@@ -23,7 +27,7 @@ export function compile(pub,field=[],food=[],reviews={}){
    const fail=()=>rejected.push((local?'field':'public')+'#'+(i+1))
    if(!r||typeof r!=='object'){fail();continue}
    const {id,key,s,kind,source,at,survey,note,value,names,point,address,geo,type}=r
-   const allowed='id key kind source at survey approved s note value names point address geo type to title photo'.split(' ')
+   const allowed='id key kind source at survey approved s note value names point address geo type to title photo access'.split(' ')
    if(Object.keys(r).some(k=>!allowed.includes(k))||typeof id!=='string'||!/^[a-z][a-z0-9_-]{1,35}$/.test(id)||id in Object.prototype||!date(at)||
       !(local?r.approved===true&&date(survey)&&survey<=at&&['observation','interview'].includes(kind)&&typeof source==='string'&&/^[A-Z0-9-]{3,32}$/.test(source):['official','public','estimate'].includes(kind)&&url(source))){fail();continue}
    if(typeof key!=='string'||(r.to!==undefined&&typeof r.to!=='string')){fail();continue}
@@ -37,12 +41,12 @@ export function compile(pub,field=[],food=[],reviews={}){
     added.push(places[id]={id,names,point,address,geo,type,at,source,kind,survey,urls:local?[]:[source],facilities:{},closures:{},tags:''})
    }else{
     if(!Object.hasOwn(places,id)||(!fields.includes(key)&&!extra)||
-       (extra&&!multi(r.title))||(r.photo!==undefined&&(!local||typeof r.photo!=='string'||!/^PH-[0-9A-Z-]{1,25}$/.test(r.photo)))||!['yes','no','cond','unknown','na'].includes(s)||!multi(note)||
+       (extra&&!multi(r.title))||(r.photo!==undefined&&(!local||typeof r.photo!=='string'||!/^PH-[0-9A-Z-]{1,25}$/.test(r.photo)))||!['yes','no','cond','unknown','na'].includes(s)||!multi(note)||!validAccess(key,r.access)||
        (key==='age'&&s==='cond'&&value!==undefined?value!=='preschool':
         key==='closed'&&s==='yes'&&value!==undefined?!(calendar(value)||typeof value==='string'&&/^weekly:[0-6](,[0-6])*$/.test(value)):
         key==='hours'&&s==='yes'?!validHours(value):route?!(kind==='observation'&&typeof r.to==='string'&&Object.hasOwn(places,r.to)&&r.to!==id&&Number.isInteger(value)&&value>0&&value<=240):value!==undefined)||
        (kind==='estimate'&&s!=='unknown')){fail();continue}
-    const f={id,key,s,kind,source,at,survey,note,value,title:extra?r.title:undefined,to:route?r.to:undefined,photo:r.photo}
+    const f={id,key,s,kind,source,at,survey,note,value,title:extra?r.title:undefined,to:route?r.to:undefined,photo:r.photo,access:r.access}
     records.push(f)
     ;(history[path]??=[]).push(f)
    }
@@ -59,7 +63,7 @@ export function compile(pub,field=[],food=[],reviews={}){
  for(const [path,list] of Object.entries(history)){
   const facts=list.filter(f=>f.s!=='unknown')
   const f=facts[0]||list[0]
-  const conflict=facts.some(x=>x.s!==f.s||x.value!==f.value||x.note!==f.note)
+  const conflict=facts.some(x=>x.s!==f.s||x.value!==f.value||x.note!==f.note||x.access!==f.access)
   const decision=reviews[path]
   if(conflict&&decision&&Number.isInteger(decision.index)&&date(decision.at)&&clean(decision.reason)&&decision.digest===digest(list)&&facts[decision.index]){
    effective[path]=facts[decision.index];resolved.push(path);continue
@@ -99,6 +103,8 @@ export function validateCalendar(c,out){
  return c
 }
 if(process.argv[1]&&import.meta.url===pathToFileURL(process.argv[1]).href){
+ const rights=check().errors
+ if(rights.length)throw Error('Asset rights\n'+rights.join('\n'))
  const json=f=>JSON.parse(read('research/'+f+'.json'))
  const reviews=json('reviews'),out=compile(json('public'),loadField('research/field.json'),json('food'),reviews)
  console.log({places:out.added.length,facts:out.records.length,conflicts:out.conflicts,rejected:out.rejected})

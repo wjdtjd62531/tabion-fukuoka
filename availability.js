@@ -77,7 +77,7 @@ function hoursPanel(p){
  const info=dayInfo(p,plan.date)
  const source=info.source
  const label=f=>f?.source?.startsWith('https:')?`<a target="_blank" rel="noopener" href="${f.source}">${tr('出典|출처|Source|来源')} · ${f.at}</a>`:''
- return `<div class="dayHours"><strong>${plan.date} · ${hoursLabel(p)}</strong> ${label(source)}
+ return `<div class="dayHours"><strong>${md(plan.date)} · ${hoursLabel(p)}</strong> ${label(source)}
  ${['food','loan','kuten'].map(k=>{
   const x=dayInfo(p,plan.date,k)
   if(!x.windows.length&&!ruleFor(p,plan.date,k))return ''
@@ -115,7 +115,7 @@ function nextChoices(){
    const start=clock(Math.min(mins(plan.start)+30,1439))
    const p=check({date})||check({date,start})
    const departure=p&&check({date})?plan.start:start
-   if(p){options.push(`<button data-nextdate="${date}" data-depart="${departure}">${date} ${departure} ${tr('新しい日程|새 일정|New day|新行程')} · ${name(p)}</button>`);break}
+   if(p){options.push(`<button data-nextdate="${date}" data-depart="${departure}">${md(date)} ${departure} ${tr('新しい日程|새 일정|New day|新行程')} · ${name(p)}</button>`);break}
   }
  }
  return '<p class="warn">'+[md(plan.date),plan.walkOnly?tr('徒歩のみ|도보만|Walking only|仅步行'):'' ,plan.start,tr(areas[plan.area]),plan.rain?tr('屋内|실내|Indoors|室内'):'',plan.mustN?tr(tags.n):'',plan.mustR?tr(tags.r):'',plan.until,plan.focus&&db[plan.focus]?hoursLabel(db[plan.focus]):'',tr('条件を満たすコースがありません|조건과 운영시간을 충족하는 코스가 없어요|No matching route at this time|当前条件下无可用路线')].filter(Boolean).join(' · ')+'</p>'+options.join(' ')
@@ -137,10 +137,11 @@ function breakAvailable(p,leg){
  const at=(leg.start??(plan.date===today?nowJST():mins(plan.start)))+Math.ceil(leg.min/2)
  return !resolveAvailability(p,addDays(plan.date,Math.floor(at/1440)),at,at+10).blocked
 }
-function hotelBanner(welcome=false){
- const h=pendingHotel||lodgings.find(x=>x.id===plan.base)
- if(!h||welcome&&!requestedHotel)return ''
- return `<div class="dayHours">${tr('出発地|출발 기준|Starting point|出发地')} · <b>${name(h)}</b>
- ${pendingHotel?(welcome?tr('変更には確認が必要です|입장 후 변경 여부를 선택하세요|Confirm after entry|进入后确认'):`<button data-usehotel>${tr('変更する|출발지 변경|Change start|修改出发地')}</button> <button data-stayput>${tr('今のまま|기존 일정 유지|Keep mine|保留原行程')}</button>`):''}</div>`
+// A ?hotel= link never overwrites a saved trip. It asks first.
+function hotelBanner(){
+ return pendingHotel?`<div class="notice"><p>${tr('出発地|출발 기준|Starting point|出发地')} · <b>${name(pendingHotel)}</b></p>
+ <div class="tools"><button data-usehotel>${tr('変更する|출발지 변경|Change start|修改出发地')}</button><button data-stayput>${tr('今のまま|기존 일정 유지|Keep mine|保留原行程')}</button></div></div>`:''
 }
-function reportButton(p){return `<button data-report="${p.id}">${tr('情報の訂正|정보가 달라요|Report a correction|反馈有误信息')}</button>`}
+// No inbox exists yet, so both buttons promise only what they do: copy text.
+const copyReport='訂正文をコピー|신고 문구 복사|Copy report|复制反馈'
+function reportButton(p){return `<button data-report="${p.id}">${tr(copyReport)}</button>`}
