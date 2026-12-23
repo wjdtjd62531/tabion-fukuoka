@@ -70,6 +70,7 @@ const guide = {
 // s: yes | cond (check terms) | no (checked, not available) | unknown. A missing key means unknown.
 // by: field (on-site check) | report (visitor report); omitted means official/public info.
 // at: check date YYYY-MM-DD (official items default to checkedOn). u: source URL when not the place's first link.
+// access (n only): private | shared | women_only | ask_staff | unknown. Set only when the note says so; a missing key means unknown.
 // ages: eligible age groups (0 0–1, 1 2–3, 2 4–6, 3 7+). note (ja|ko|en) is shown in the place detail.
 const checkedOn='2026-12-13';
 const art_bf='https://www.fukuoka-art-museum.jp/guide/barrierfree/', sci='https://www.fukuokacity-kagakukan.jp/use/faq.html';
@@ -85,16 +86,16 @@ const facilities = {
   s:{s:'cond',ages:[0,1],note:'センターウォーク1階総合案内。生後1か月〜3歳未満・20kg以下。写真付き身分証、なければ預り金1,000円。|센터워크 1층 종합안내. 생후 1개월~만 3세 미만·20kg 이하. 사진 신분증, 없으면 보증금 1,000엔.|Center Walk 1F. Ages 1 month to under 3, up to 20 kg. Photo ID or a ¥1,000 deposit.'},
   r:{s:'cond',note:'ノースビル地下1階 ippuku-room（7:00〜24:00、非喫煙者は無料）。|노스빌딩 지하 1층 ippuku-room(7:00~24:00, 비흡연자 무료).|ippuku-room, North Building B1F (7:00–24:00, free for non-smokers).'}},
  ohori:{s:{s:'cond',u:'https://www.ohorikouen.jp/guide/',note:'駐車場で1台のみ。係員に申し出るか電話で予約。|주차장에서 1대만 빌려요. 관리원에게 요청하거나 전화 예약.|One stroller at the car park. Ask the attendant or reserve by phone.'}},
- tower:{n:{s:'cond',note:'1階エントランスホールの女性用トイレ内です。|1층 엔트런스 홀 여성 화장실 안에 있어요.|Inside the women’s restroom in the 1F entrance hall.'},
+ tower:{n:{s:'cond',access:'women_only',note:'1階エントランスホールの女性用トイレ内です。|1층 엔트런스 홀 여성 화장실 안에 있어요.|Inside the women’s restroom in the 1F entrance hall.'},
   s:{s:'yes',note:'無料。チケットカウンターで申し出ます。|무료. 매표소에 요청하세요.|Free. Ask at the ticket counter.'},
   f:{s:'no',note:'展望室への飲食物の持ち込みは控えるよう案内されています。|전망실에는 음식 반입을 삼가 달라고 안내해요.|Please don’t bring food to the observation deck.'},
   r:{s:'cond',u:'https://www.fukuokatower.co.jp/floor/1f.php',note:'1階ファミリーマートのイートインスペース。|1층 패밀리마트 이트인 공간.|Eat-in space at the 1F FamilyMart.'}},
- art:{n:{s:'yes',note:'2階キッズスペース「森のたね」。男性保護者も使える休憩室と女性専用室。|2층 키즈 공간 「모리노타네」. 남성 보호자도 쓰는 휴게실과 여성 전용실.|2F kids space: a room open to fathers and a women-only room.'},
+ art:{n:{s:'yes',access:'shared',note:'2階キッズスペース「森のたね」。男性保護者も使える休憩室と女性専用室。|2층 키즈 공간 「모리노타네」. 남성 보호자도 쓰는 휴게실과 여성 전용실.|2F kids space: a room open to fathers and a women-only room.'},
   d:{s:'yes',u:art_bf,note:'館内すべてのトイレエリアでおむつ交換ができます。2階チケット売場裏のみんなのトイレにベビーシート。|관내 모든 화장실 구역에서 기저귀를 갈 수 있어요. 2층 매표소 뒤 모두의 화장실에 베이비시트.|Nappy changing in every restroom area. Baby seat in the 2F all-gender restroom behind the ticket desk.'},
   s:{s:'yes',u:art_bf,note:'無料。1階総合案内。|무료. 1층 종합안내.|Free at 1F information.'},
   f:{s:'no',u:'https://www.fukuoka-art-museum.jp/guide/',note:'飲食はカフェ・レストランのみ。キッズスペースも飲食不可。|음식은 카페·레스토랑에서만. 키즈 공간도 음식 금지.|Eat only in the café or restaurant, not in the kids space.'},
   r:{s:'yes',note:'2階「森のたね」（畳・絵本）。保護者の付き添いが必要です。|2층 「모리노타네」(다다미·그림책). 보호자가 함께해야 해요.|2F kids space with tatami and picture books. A guardian must stay.'}},
- museum:{n:{s:'cond',note:'1階。利用時は1階総合案内に申し出ます。|1층. 이용하려면 1층 종합안내에 요청하세요.|1F. Ask at 1F information to use it.'},
+ museum:{n:{s:'cond',access:'ask_staff',note:'1階。利用時は1階総合案内に申し出ます。|1층. 이용하려면 1층 종합안내에 요청하세요.|1F. Ask at 1F information to use it.'},
   d:{s:'yes',note:'1階女性トイレ、2階男女トイレ、ガーデンテラスのトイレ。|1층 여성 화장실, 2층 남녀 화장실, 가든 테라스 화장실.|1F women’s, 2F men’s and women’s, and garden-terrace restrooms.'},
   s:{s:'yes',note:'無料。1階総合案内。|무료. 1층 종합안내.|Free at 1F information.'},
   f:{s:'yes',u:'https://museum.city.fukuoka.jp/about/information.html',note:'2階喫茶・談話室で持ち込み飲食ができます。1階はふた付き飲料のみ。|2층 담화실에서 가져온 음식을 먹을 수 있어요. 1층은 뚜껑 있는 음료만.|Bring your own food to the 2F lounge. Lidded drinks only on 1F.'},
@@ -106,15 +107,15 @@ const facilities = {
  marine:{n:{s:'yes',note:'館内1か所。ミルク用のお湯があります。|관내 1곳. 분유용 온수가 있어요.|One room, with hot water for formula.'},
   s:{s:'cond',note:'無料・台数限定。保証金500円（返却時に返金）。|무료·수량 한정. 보증금 500엔(반납 시 환불).|Free but limited. ¥500 deposit, refunded on return.'},
   f:{s:'cond',note:'ショーのない時間のショープール観覧席、晴天時の芝生広場。|공연 없는 시간의 쇼풀 관람석, 맑은 날 잔디광장.|Show-pool stands when no show is on, or the lawn in fair weather.'}},
- umi:{n:{s:'cond',u:uminaka,note:'「赤ちゃんの駅」6か所。授乳室は女性専用です。|「아기 쉼터」 6곳. 수유실은 여성 전용이에요.|Six baby stations. Nursing rooms are for women only.'},
+ umi:{n:{s:'cond',access:'women_only',u:uminaka,note:'「赤ちゃんの駅」6か所。授乳室は女性専用です。|「아기 쉼터」 6곳. 수유실은 여성 전용이에요.|Six baby stations. Nursing rooms are for women only.'},
   d:{s:'cond',u:uminaka,note:'ベビーシートがない駅もあり、その場合は最寄りのトイレへ。|베이비시트가 없는 곳은 가까운 화장실을 이용해요.|Some stations lack a baby seat; use the nearest restroom.'},
   s:{s:'cond',ages:[0],u:uminaka,note:'各ゲートで無料・50台・先着順。生後2か月〜1歳（座るタイプは7か月〜）。|각 게이트에서 무료·50대·선착순. 생후 2개월~1세(앉는 형은 7개월~).|Free at each gate, 50 units, first come. Ages 2 months to 1 year (seated type from 7 months).'}},
  island:{d:{s:'yes',u:icPark,note:'公園マップの凡例に表示。場所の記載はありません。|공원 지도 범례에 표시. 위치 안내는 없어요.|Shown in the park map legend; location not described.'},
   r:{s:'yes',u:icPark,note:'フォリー（休憩所として利用可）。|폴리(휴게소로 이용 가능).|Follies, usable as rest shelters.'}},
- imazu:{n:{s:'cond',ages:[0,1,2],u:imazuBaby,note:'「赤ちゃんの駅」の個室。体育館入口の管理事務所で申し込み。6歳まで・保護者同伴。|「아기 쉼터」 개별실. 체육관 입구 관리사무소에 신청. 6세까지·보호자 동반.|Private baby-station room. Apply at the office by the gym. Up to age 6, with a guardian.'},
+ imazu:{n:{s:'cond',access:'ask_staff',ages:[0,1,2],u:imazuBaby,note:'「赤ちゃんの駅」の個室。体育館入口の管理事務所で申し込み。6歳まで・保護者同伴。|「아기 쉼터」 개별실. 체육관 입구 관리사무소에 신청. 6세까지·보호자 동반.|Private baby-station room. Apply at the office by the gym. Up to age 6, with a guardian.'},
   d:{s:'cond',ages:[0,1,2],u:imazuBaby,note:'同じ個室でおむつ替えができます。|같은 개별실에서 기저귀를 갈 수 있어요.|Nappy changing in the same room.'}},
  zoo:{s:{s:'cond',ages:[0],u:'https://zoo.city.fukuoka.lg.jp/general/',note:'2歳未満用ベビーカー330円・台数限定。|만 2세 미만용 유모차 330엔·수량 한정.|Strollers for under-2s, ¥330, limited.'}},
- aikuru:{n:{s:'yes',ages:[0,1,2],note:'5階。授乳コーナーは職員に声をかけて利用します。|5층. 수유 코너는 직원에게 말하고 이용해요.|5F. Ask staff to use the nursing corner.'},d:{s:'yes',ages:[0,1,2]},
+ aikuru:{n:{s:'yes',access:'ask_staff',ages:[0,1,2],note:'5階。授乳コーナーは職員に声をかけて利用します。|5층. 수유 코너는 직원에게 말하고 이용해요.|5F. Ask staff to use the nursing corner.'},d:{s:'yes',ages:[0,1,2]},
   r:{s:'yes',ages:[0,1,2],note:'乳幼児と保護者向けの遊び場・飲食スペース。持ち込み飲食の可否は記載なし。|영유아·보호자용 놀이 공간과 음식 공간. 지참 음식 가능 여부는 안내 없음.|Play and eating space for under-7s with a guardian. Outside food not addressed.'}},
  lalaport:{n:{s:'yes',u:lala+'baby.html',note:'モール棟1〜3階のベビー休憩室。調乳用給湯器あり。|몰동 1~3층 아기 휴게실. 조유용 온수기 있음.|Baby rooms on Mall 1F–3F, with hot water for formula.'},
   d:{s:'yes',u:lala+'diaper.html',note:'ベビー休憩室のほか、1〜4階に7か所のおむつ交換室。|아기 휴게실 외에 1~4층 기저귀 교환실 7곳.|Baby rooms plus seven changing rooms on 1F–4F.'},
@@ -152,6 +153,34 @@ const appeal = {
  ohori:[['dry',8]], tower:[['dry',4],['rain',-18]], hakata:[['first',12]],
  science:[['age2',4],['age3',12]], aikuru:[['age0',7],['age1',7],['age2',-6],['age3',-6]],
  art:[['age0',4],['age1',4],['age2',4]], marine:[['rain f',-8]], canal:[['d',4]]
+};
+// Design assumptions for the nap-centred day and for fact freshness. Change them here only.
+const rules={
+ nap:{
+  ok:.8,          // share of the nap window that allows sleep: at or above this the nap is fine
+  partial:.5,     // at or above this it is short; below it is hard
+  winter:[12,1,2],// months with no outdoor stroller nap
+  hotelMin:60,    // shortest nap worth going back to the hotel for
+  roundTrip:40,   // longest trip from the previous stop to the hotel and back, minutes
+  homeBuffer:30,  // without a stay: a day this long before the nap leaves time to get back
+  afternoon:[1,2,2,2] // most stops after the nap, by age group
+ },
+ breaks:{
+  min:30,         // minutes for a meal, and for free play at a playground
+  reach:.35,      // farthest playground from a stop, km in a straight line
+  lunch:[660,810],// a meal is given its own time only between 11:00 and 13:30
+  dusk:[1020,1080],// outdoor play ends by 17:00 from November to February, 18:00 otherwise
+  seat:.1         // most extra distance to a bench on the way, km
+ },
+ // Assumptions, not facts: nobody has timed these and airlines set their own deadlines. Minutes.
+ flight:{
+  toStay:90,      // from landing at Fukuoka to reaching the stay
+  leaveBy:180,    // back at the stay this long before take-off
+  minDay:120,     // with less usable time than this it is a travel day without stops
+  dayEnd:1080,    // where the usable time of a day without a return time ends, 18:00
+  night:300       // a landing before 05:00 counts as after midnight and is not planned
+ },
+ fresh:{field:90,official:180} // days a check stays current: seen on site, or published by the venue
 };
 // Minutes per visit. Design estimates shown as such until timed on site.
 const stay = {hakata:40,canal:60,ohori:60,tower:50,art:70,museum:70,shika:90,noko:120,umi:120,marine:120,island:60,odo:50,

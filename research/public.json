@@ -3940,5 +3940,42 @@
   "at": "2026-12-16",
   "note": "主なショップ。一部店舗を除く|주요 상점 기준, 일부 점포 제외|Main shops, individual hours vary",
   "kind": "official"
+ },
+ {
+  "key": "place",
+  "id": "hakatagreen",
+  "type": "hotel",
+  "names": [
+   "博多グリーンホテル1号館",
+   "하카타 그린 호텔 1호관",
+   "Hakata Green Hotel No.1"
+  ],
+  "address": "福岡市博多区博多駅中央街4-4",
+  "point": [
+   33.59181,
+   130.42213
+  ],
+  "geo": "https://www.openstreetmap.org/node/792896162",
+  "source": "https://www.hakata-green.co.jp/hakata1/",
+  "at": "2026-12-23",
+  "kind": "official"
+ },
+ {
+  "id": "hakatagreen",
+  "key": "age",
+  "s": "cond",
+  "note": "未就学児は添い寝無料、小学生から大人料金|미취학 아동은 침대 공유 무료, 초등학생부터 성인 요금|Sharing a bed is free before school age. Adult rate from elementary school",
+  "source": "https://www.hakata-green.co.jp/faq/",
+  "at": "2026-12-23",
+  "kind": "official"
+ },
+ {
+  "id": "hakatagreen",
+  "key": "water",
+  "s": "cond",
+  "note": "全客室に電気ケトル|전 객실에 전기 주전자|Electric kettle in every room",
+  "source": "https://www.hakata-green.co.jp/faq/",
+  "at": "2026-12-23",
+  "kind": "official"
  }
 ]

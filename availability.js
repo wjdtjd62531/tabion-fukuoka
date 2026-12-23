@@ -45,7 +45,7 @@ function dayInfo(p,date,scope='visit'){
  const visit=scope==='visit'
  const windows=rule?.windows?.map(parse)??(visit?(policy.winter&&[12,1,2].includes(+date.slice(5,7))?[parse(policy.winter)]:normal?[normal]:[]):policy[scope]?[parse(policy[scope])]:[])
  const holidayGap=['solaria','stage','aeonk','itoaeon','markis','praliva','daimyo','bayside'].includes(p.id)&&['12-31','01-01','01-02'].includes(date.slice(5))
- const stale=!rule&&(policy.through&&date>policy.through||holidayGap||policy.shift&&date>calendarData.holidays.to||p.extra?.hours?.at&&date>addDays(p.extra.hours.at,180))
+ const stale=!rule&&(policy.through&&date>policy.through||holidayGap||policy.shift&&date>calendarData.holidays.to||p.extra?.hours?.at&&date>addDays(p.extra.hours.at,rules.fresh.official))
  const blocked=rule?.status==='partial'?'partial':rule?.status==='closed'||(!rule&&closed(p,date))?'closed':''
  const status=blocked||(stale?'stale':windows.length?'scheduled':'unknown')
  const info={status,blocked:!!blocked,windows,last:visit?policy.last:0,source:rule||(!visit?policy:p.extra?.hours)||policy}
@@ -77,7 +77,7 @@ function hoursPanel(p){
  const info=dayInfo(p,plan.date)
  const source=info.source
  const label=f=>f?.source?.startsWith('https:')?`<a target="_blank" rel="noopener" href="${f.source}">${tr('出典|출처|Source|来源')} · ${f.at}</a>`:''
- return `<div class="dayHours"><strong>${plan.date} · ${hoursLabel(p)}</strong> ${label(source)}
+ return `<div class="dayHours"><strong>${md(plan.date)} · ${hoursLabel(p)}</strong> ${label(source)}
  ${['food','loan','kuten'].map(k=>{
   const x=dayInfo(p,plan.date,k)
   if(!x.windows.length&&!ruleFor(p,plan.date,k))return ''
@@ -94,6 +94,7 @@ function visitAlerts(rows){
  }).join('')
 }
 function nextChoices(){
+ if(moving())return `<p class="lead"><span class="badge cond">${tr(movingLabel)}</span></p><p>${tr('使える時間が2時間より短いため、行き先は入れていません。|쓸 수 있는 시간이 2시간보다 짧아 방문지를 넣지 않았어요.|Less than two hours are free, so no stops are planned.|可用时间不足2小时，因此没有安排地点。')}</p>`
  const options=[]
  const check=update=>withPlan({...plan,pick:'',...update},()=>{
   const trip=recommend()
@@ -115,13 +116,27 @@ function nextChoices(){
    const start=clock(Math.min(mins(plan.start)+30,1439))
    const p=check({date})||check({date,start})
    const departure=p&&check({date})?plan.start:start
-   if(p){options.push(`<button data-nextdate="${date}" data-depart="${departure}">${date} ${departure} ${tr('新しい日程|새 일정|New day|新行程')} · ${name(p)}</button>`);break}
+   if(p){options.push(`<button data-nextdate="${date}" data-depart="${departure}">${md(date)} ${departure} ${tr('新しい日程|새 일정|New day|新行程')} · ${name(p)}</button>`);break}
   }
  }
  return '<p class="warn">'+[md(plan.date),plan.walkOnly?tr('徒歩のみ|도보만|Walking only|仅步行'):'' ,plan.start,tr(areas[plan.area]),plan.rain?tr('屋内|실내|Indoors|室内'):'',plan.mustN?tr(tags.n):'',plan.mustR?tr(tags.r):'',plan.until,plan.focus&&db[plan.focus]?hoursLabel(db[plan.focus]):'',tr('条件を満たすコースがありません|조건과 운영시간을 충족하는 코스가 없어요|No matching route at this time|当前条件下无可用路线')].filter(Boolean).join(' · ')+'</p>'+options.join(' ')
 }
+// Confidence in one fact on a visit date. A: seen on site, B: venue publication,
+// C: out of date or conditions unclear (shown as 확인 필요), D: no source or conflicting (never used automatically).
+function grade(p,key,date){
+ const facility=p.facilities?.[key],f=facility||p.extra?.[key]
+ if(!f)return 'D'
+ const source=facility?f.u||p.urls?.[0]:f.source
+ if(!source||!f.at||f.conflict||f.by==='conflict'||evidence.conflicts.includes(p.id+'.'+key))return 'D'
+ const field=['field','observation','interview'].includes(facility?f.by:f.kind)
+ if(date>addDays(f.at,rules.fresh[field?'field':'official'])||f.s==='unknown'||f.s==='cond'&&!f.note)return 'C'
+ return field?'A':'B'
+}
+const factKeys=['hours','n','d','meal']
+const doubtful=(p,date)=>factKeys.filter(k=>(p.facilities?.[k]||p.extra?.[k])&&['C','D'].includes(grade(p,k,date)))
 function autoVisit(p,date){
  const x=dayInfo(p,date)
+ if(p.extra?.hours&&grade(p,'hours',date)==='D')return false
  if(x.blocked||x.status==='stale'&&['science','umi'].includes(p.id))return false
  if(['12-31','01-01','01-02'].includes(date.slice(5))&&x.status==='stale')return false
  // Unknown exhibition or shop hours cannot justify a timed booking.
@@ -137,10 +152,11 @@ function breakAvailable(p,leg){
  const at=(leg.start??(plan.date===today?nowJST():mins(plan.start)))+Math.ceil(leg.min/2)
  return !resolveAvailability(p,addDays(plan.date,Math.floor(at/1440)),at,at+10).blocked
 }
-function hotelBanner(welcome=false){
- const h=pendingHotel||lodgings.find(x=>x.id===plan.base)
- if(!h||welcome&&!requestedHotel)return ''
- return `<div class="dayHours">${tr('出発地|출발 기준|Starting point|出发地')} · <b>${name(h)}</b>
- ${pendingHotel?(welcome?tr('変更には確認が必要です|입장 후 변경 여부를 선택하세요|Confirm after entry|进入后确认'):`<button data-usehotel>${tr('変更する|출발지 변경|Change start|修改出发地')}</button> <button data-stayput>${tr('今のまま|기존 일정 유지|Keep mine|保留原行程')}</button>`):''}</div>`
+// A ?hotel= link never overwrites a saved trip. It asks first.
+function hotelBanner(){
+ return pendingHotel?`<div class="notice"><p>${tr('出発地|출발 기준|Starting point|出发地')} · <b>${name(pendingHotel)}</b></p>
+ <div class="tools"><button data-usehotel>${tr('変更する|출발지 변경|Change start|修改出发地')}</button><button data-stayput>${tr('今のまま|기존 일정 유지|Keep mine|保留原行程')}</button></div></div>`:''
 }
-function reportButton(p){return `<button data-report="${p.id}">${tr('情報の訂正|정보가 달라요|Report a correction|反馈有误信息')}</button>`}
+// No inbox exists yet, so both buttons promise only what they do: copy text.
+const copyReport='訂正文をコピー|신고 문구 복사|Copy report|复制反馈'
+function reportButton(p){return `<button data-report="${p.id}">${tr(copyReport)}</button>`}

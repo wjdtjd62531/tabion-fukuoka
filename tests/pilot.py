@@ -32,9 +32,12 @@ with sync_playwright() as pw:
     def fit():
         assert ev('document.documentElement.scrollWidth<=innerWidth && !document.body.innerText.includes("undefined")'),ev('innerWidth')
     assert ev("today==='2026-12-16' && plan.base==='hilton' && homePoint().id==='hilton'")
-    click('[data-enter]')
-    assert p.input_value('#homeAt')=='hilton'
-    click('[data-tips=hilton]');p.fill('#memo','lobby');click('[data-note]');click('[data-close]')
+    if os.getenv('AXE'):p.wait_for_timeout(100)
+    scan('question 1');click('.ask .segments label:nth-child(2)');click('[data-next-question]')
+    assert p.input_value('#askBase')=='hilton'
+    scan('question 2');click('[data-next-question]');scan('question 3');click('[data-next-question]')
+    assert ev("plan.base==='hilton'&&days[today].base==='hilton'")
+    click('nav [data-tab="2"]');click('[data-pl-tab=note]');click('[data-tips=hilton]');p.fill('#memo','lobby');click('[data-note]');click('[data-close]')
     assert ev("readLocal('note.hilton')==='lobby'")
     ev("""()=>{localStorage.setItem('other.sample','kept');nickname='Family';writeLocal('guest.name',nickname);saved.add('tower');revise({base:'pin:33.58980,130.42060'});render();planner.checks[0].done=true;plSave()}""")
     assert ev("homePoint().type==='pin' && !JSON.stringify(makeBackup()).includes('33.58980') && !JSON.stringify(makeBackup()).includes('guest.name')")
@@ -47,38 +50,46 @@ with sync_playwright() as pw:
     p.set_input_files('#restoreFile',{'name':'backup.json','mimeType':'application/json','buffer':raw.encode()})
     p.wait_for_selector('#confirmLocal')
     assert ev("baseOf().type==='pin'")
-    click('#confirmLocal');p.wait_for_selector('[data-enter]');click('[data-enter]')
+    p.evaluate('window.beforeRestore=1');click('#confirmLocal');p.wait_for_function('!window.beforeRestore');p.wait_for_selector('nav button')
+    assert not p.locator('.ask').count()
     assert ev("plan.base===''&&saved.has('tower')&&planner.checks[0].done&&readLocal('note.hilton')==='lobby'")
     p.goto(url+'?lang=ko&hotel=hilton')
     assert ev("!plan.base")
     click('[data-usehotel]')
     assert ev("baseOf().id==='hilton'&&homePoint().id==='hilton'")
-    click('[data-menu]');click('[data-layout]');p.wait_for_url('**/pc.html*')
-    assert ev("pcPage&&plan.base==='hilton'")
+    # The old PC address redirects and keeps both the query and the shared trip.
+    p.goto(url+'pc.html?lang=en&hotel=okura#p=broken');p.wait_for_url('**/index.html?lang=en&hotel=okura*');p.wait_for_selector('nav button')
+    assert ev("lang===2&&plan.base==='hilton'")
+    link=ev("'#p='+encodeURIComponent(JSON.stringify({...snapshot(plan),age:0,stops:['ohori']}))")
+    p.goto(url+'pc.html?lang=ko'+link);p.wait_for_selector('[data-sharedapply]')
+    assert ev("location.search==='?lang=ko'&&location.hash.startsWith('#p=')&&incoming.plan.age===0")
+    click('[data-sharedkeep]');p.wait_for_function('!incoming&&!location.hash')
+    assert ev("plan.age===1&&plan.base==='hilton'"),ev('plan.age')
     p.goto(url+'?lang=ko&hotel=missing')
     assert ev("plan.base==='hilton'&&!pendingHotel")
     for width in [320,360,375,390,412,430,768,1024,1280,1440,1920]:
         p.set_viewport_size({'width':width,'height':845})
-        if width==1024:p.goto(url+'pc.html?lang=ko')
         for language in range(4):
             ev('(l)=>{lang=l;view=3;render()}',language);fit()
-            ev('view=0;mode="plan";render()');fit()
+            for view in (0,1,2):ev('v=>{view=v;render()}',view);fit()
         if width in (375,1280):
-            for view in [3,0,1,2,5]:
+            for view in [3,0,1,2]:
                 ev('(i)=>{lang=1;view=i;render()}',view)
                 scan(str(width)+'-'+str(view))
-            ev('view=0;mode="today";render()');scan('today')
+            for tab in ['note','day','pack']:ev('t=>{plTab=t;render()}',tab);scan(tab)
+            ev("category='event';view=1;render()");scan('events');ev("category='all';view=3;render()")
             ev('show(db.abura)')
             assert ev("""getComputedStyle(document.querySelector('dialog .cityPhoto img')).objectFit==='contain'""")
             scan('details')
-            click('[data-report]');scan('correction');p.fill('#correction','updated')
+            assert p.locator('[data-report]').first.inner_text()=='신고 문구 복사'
+            click('[data-report]');assert '아직 신고를 받는 곳이 없어요' in p.inner_text('.dataTools');scan('correction');p.fill('#correction','updated')
             click('#copyCorrection')
             assert 'abura' in p.inner_text('.dataTools [role=status]') and 'hilton' not in p.inner_text('.dataTools [role=status]')
             click('[data-close]');click('[data-menu]');click('[data-tools]');scan('help')
             click('[data-close]')
         print('PASS',engine,width)
     click('[data-menu]');click('[data-tools]');click('[data-clearask]');click('#confirmLocal')
-    p.wait_for_selector('[data-enter]')
+    p.wait_for_selector('.ask')
     assert ev("localStorage.getItem('other.sample')==='kept'&&!Object.keys(localStorage).some(portableKey)")
     assert not errors,errors
     assert not violations,violations
