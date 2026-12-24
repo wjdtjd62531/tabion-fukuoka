@@ -386,8 +386,8 @@ const tours={
 let tourAt=-1
 const tourSteps=()=>tours[pageKey()].filter(([s])=>$(s)?.checkVisibility())
 function tipCard(){
- return seen.has(pageKey())?'':`<aside class="tip">${view===3?icon('info'):mascot()}<p>${tr('はじめての画面ですか？|이 화면은 처음이죠?|New to this screen?|第一次来这里吗？')}</p>
- <button data-guide>${tr('見てみる|둘러보기|Show me|看看')}</button><button data-tip-close aria-label="${tr('閉じる|닫기|Close')}">${icon('close')}</button></aside>`
+ return seen.has(pageKey())?'':`<div class="tip">${view===3?icon('info'):mascot()}<p>${tr('はじめての画面ですか？|이 화면은 처음이죠?|New to this screen?|第一次来这里吗？')}</p>
+ <button data-guide>${tr('見てみる|둘러보기|Show me|看看')}</button><button data-tip-close aria-label="${tr('閉じる|닫기|Close')}">${icon('close')}</button></div>`
 }
 function showTour(i){
  const box=$('#tour'),steps=tourSteps()
@@ -418,8 +418,8 @@ const installLabel='ホーム画面に追加|홈 화면에 추가|Add to home sc
 window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();installEvent=e;if(entered&&view===3&&!document.querySelector('dialog[open]'))render()})
 window.addEventListener('appinstalled',()=>{installEvent=null;markSeen('install');if(entered)render()})
 function installCard(){
- return installed()||seen.has('install')||!installEvent&&!iPhone()?'':`<aside class="tip">${icon('home')}<p>${tr('ホーム画面に置くと、旅先ですぐ開けます。|홈 화면에 두면 여행 중에 바로 열 수 있어요.|Keep it on your home screen and open it quickly on the trip.|安装后，旅途中可以立即打开。')}</p>
- <button data-install>${tr('追加|추가|Add|添加')}</button><button data-install-close aria-label="${tr('閉じる|닫기|Close')}">${icon('close')}</button></aside>`
+ return installed()||seen.has('install')||!installEvent&&!iPhone()?'':`<div class="tip">${icon('home')}<p>${tr('ホーム画面に置くと、旅先ですぐ開けます。|홈 화면에 두면 여행 중에 바로 열 수 있어요.|Keep it on your home screen and open it quickly on the trip.|安装后，旅途中可以立即打开。')}</p>
+ <button data-install>${tr('追加|추가|Add|添加')}</button><button data-install-close aria-label="${tr('閉じる|닫기|Close')}">${icon('close')}</button></div>`
 }
 function install(){
  if(installEvent){const e=installEvent;installEvent=null;e.prompt();return e.userChoice.then(({outcome})=>{if(outcome==='accepted')markSeen('install');if(entered)render()})}
