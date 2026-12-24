@@ -14,6 +14,11 @@ url=f'http://127.0.0.1:{server.server_port}/tabion-fukuoka/'
 with sync_playwright() as pw:
     b=pw.chromium.launch(executable_path=os.getenv('CHROME'))
     errors=[]
+    def reload(p):
+        # Closing a layer rewinds history. Reloading in the middle of that aborts the reload.
+        p.wait_for_function('!settling&&depth()===layers()')
+        p.reload()
+
     def enter(p):
         # New visitors answer the three questions (2-3 years, defaults). Returning visitors skip them.
         if p.locator('.welcome').count():p.click('[data-start]')
@@ -73,7 +78,7 @@ with sync_playwright() as pw:
     assert not ev('bookmarks.size')
     click('nav [data-tab="1"]');p.select_option('#category','food');p.fill('#findPlace','Soup Stock');click('.place .open[data-place="hakata"]');click('dialog .food summary');click('[data-meal]')
     assert ev('plan.mealId')=='hakata-soupstocktokyo'
-    p.reload()
+    reload(p)
     assert not p.locator('.ask').count() and ev("view===3&&plan.mealId==='hakata-soupstocktokyo'")
     p.close()
     assert not errors
@@ -102,7 +107,7 @@ with sync_playwright() as pw:
     ev("revise({date:today});openToday();render()")
     click('.more:has(.todayList) summary');click('.todayList [data-done]')
     assert p.locator('.todayList').is_visible()
-    p.reload()
+    reload(p)
     assert ev('lang===3&&dayProgress().done.length===1')
     click('nav [data-tab="2"]');click('[data-pl-tab=note]')
     assert '<b>集合</b>' in p.inner_text('.tripNote')
@@ -153,7 +158,7 @@ with sync_playwright() as pw:
     click('[data-apply]')
     if p.locator('[data-apply]').is_visible():click('[data-apply]')
     assert ev('plan.manual.includes("airport")')
-    p.reload();enter(p)
+    reload(p);enter(p)
     assert ev('plan.manual.includes("airport")&&plan.buggy')
     ev("Object.defineProperty(navigator,'clipboard',{value:undefined})")
     click('[data-share]')
@@ -196,7 +201,7 @@ with sync_playwright() as pw:
             assert ev('document.documentElement.scrollWidth<=innerWidth'),(l,t)
     p.wait_for_function("cache==='ready'")
     p.context.set_offline(True)
-    p.reload();enter(p)
+    reload(p);enter(p)
     assert ev('plan.manual.includes("airport")&&!navigator.onLine')
     click('[data-auto]')
     assert ev('recommend().stops.length')
@@ -209,7 +214,7 @@ with sync_playwright() as pw:
     old['plan']['date']=ev('today')
     old['plan']['manual']=['hakata','art']
     ev("o=>localStorage.setItem('tabion.v1',JSON.stringify(o))",old)
-    p.reload();assert not p.locator('.ask').count();enter(p)
+    reload(p);assert not p.locator('.ask').count();enter(p)
     assert ev("recommend().key==='hakata,art'&&plan.until===''")
     ev("plan.manual=null;plan.until='09:31';render()")
     assert not ev('recommend().stops.length')
@@ -227,7 +232,7 @@ with sync_playwright() as pw:
     ev('picker.panBy([35,45],{animate:false})')
     coords=p.inner_text('#coords')
     click('[data-setpoint]')
-    p.reload();enter(p)
+    reload(p);enter(p)
     assert ev('plan.base')=='pin:'+coords and ev('!!schedule(recommend().stops).home')
     ev("Object.defineProperty(navigator,'clipboard',{value:undefined})")
     click('[data-share]')
@@ -270,7 +275,7 @@ with sync_playwright() as pw:
         if i==8:
             p.wait_for_function("cache==='ready'")
             p.context.set_offline(True)
-            p.reload();enter(p)
+            reload(p);enter(p)
         assert ev('recommend().stops.length') and ev('plan.age')==age
         if i==0:assert ev("recommend().stops.every(p=>level(p,'n')===2)")
         if i==3:assert ev('youngest()===0')
@@ -310,7 +315,7 @@ with sync_playwright() as pw:
         click('.more:has(.todayList) summary')
         for stop in ev('recommend().stops.map(p=>p.id)'):
             click('.todayList [data-done="'+stop+'"]')
-        p.reload()
+        reload(p)
         assert ev('view===3&&recommend().stops.every(p=>dayProgress().done.includes(p.id))')
         assert p.locator('[data-undone]').count()
         check()
@@ -419,7 +424,7 @@ with sync_playwright() as pw:
     click('[data-pl-done]');click('[data-pl-del] >> nth=1');click('[data-pl-restore]')
     if p.locator('[data-pl-import]').count():click('[data-pl-import]')
     click('[data-pl-tab="pack"]');p.fill('#plItem','선크림');p.keyboard.press('Enter');p.locator('[data-pl-check]').first.check()
-    p.reload();click('[data-menu]');click('#menu [data-planner]')
+    reload(p);click('[data-menu]');click('#menu [data-planner]')
     assert p.locator('.plList li').count()>=2 and p.locator('.plList li.done').count()==1
     click('[data-pl-tab="pack"]');assert '선크림' in p.inner_text('.plChecks') and p.locator('.plChecks li.done').count()==1
     click('[data-menu]');click('#menu [data-directory=medical]');assert p.evaluate("view===1&&category==='medical'")

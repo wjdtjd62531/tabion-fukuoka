@@ -33,7 +33,7 @@ with tempfile.TemporaryDirectory() as temp, sync_playwright() as pw:
     p.wait_for_function("reg&&reg.active")
     root=Path.cwd()
     p.evaluate("reg.update().then(()=>true)")
-    p.click('[data-update=ready]')
+    with p.expect_navigation():p.click('[data-update=ready]')  # the old page is ready too; wait for the new one
     p.wait_for_function("typeof evidence!=='undefined'&&cache==='ready'")
     assert p.evaluate("plan.age===1&&saved.has('art')&&recommend().key==='hakata,canal'")
     versions=p.evaluate("caches.keys()")
