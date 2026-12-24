@@ -1045,7 +1045,7 @@
   "id": "solaria",
   "key": "water",
   "s": "yes",
-  "note": "ソラリアプラザ · 調乳用のお湯|분유용 온수|Hot water for formula",
+  "note": "ソラリアプラザ · 調乳用のお湯|솔라리아 플라자 · 분유용 온수|Solaria Plaza · Hot water for formula",
   "source": "https://www.city.fukuoka.lg.jp/kodomo-mirai/jigyo-tyosei/child/baby-station.html",
   "at": "2026-12-14",
   "kind": "official"
@@ -1063,7 +1063,7 @@
   "id": "art",
   "key": "water",
   "s": "yes",
-  "note": "福岡市美術館 · 調乳用のお湯|분유용 온수|Hot water for formula",
+  "note": "福岡市美術館 · 調乳用のお湯|후쿠오카시 미술관 · 분유용 온수|Fukuoka Art Museum · Hot water for formula",
   "source": "https://www.city.fukuoka.lg.jp/kodomo-mirai/jigyo-tyosei/child/baby-station.html",
   "at": "2026-12-14",
   "kind": "official"
@@ -1072,7 +1072,7 @@
   "id": "faam",
   "key": "water",
   "s": "yes",
-  "note": "福岡アジア美術館 · 調乳用のお湯|분유용 온수|Hot water for formula",
+  "note": "福岡アジア美術館 · 調乳用のお湯|후쿠오카 아시아미술관 · 분유용 온수|Fukuoka Asian Art Museum · Hot water for formula",
   "source": "https://www.city.fukuoka.lg.jp/kodomo-mirai/jigyo-tyosei/child/baby-station.html",
   "at": "2026-12-14",
   "kind": "official"
@@ -1081,7 +1081,7 @@
   "id": "museum",
   "key": "water",
   "s": "yes",
-  "note": "福岡市博物館 · 調乳用のお湯|분유용 온수|Hot water for formula",
+  "note": "福岡市博物館 · 調乳用のお湯|후쿠오카시 박물관 · 분유용 온수|Fukuoka City Museum · Hot water for formula",
   "source": "https://www.city.fukuoka.lg.jp/kodomo-mirai/jigyo-tyosei/child/baby-station.html",
   "at": "2026-12-14",
   "kind": "official"
@@ -1117,7 +1117,7 @@
   "id": "ohori",
   "key": "d",
   "s": "yes",
-  "note": "大濠公園（１号トイレ） · 利用条件は現地で確認|이용 조건은 현장 확인|Check conditions on site",
+  "note": "大濠公園（１号トイレ） · 利用条件は現地で確認|1호 화장실 · 이용 조건은 현장 확인|Toilet no. 1 · Check conditions on site",
   "source": "https://www.city.fukuoka.lg.jp/kodomo-mirai/jigyo-tyosei/child/baby-station.html",
   "at": "2026-12-14",
   "kind": "official"
@@ -1126,7 +1126,7 @@
   "id": "momochi",
   "key": "d",
   "s": "yes",
-  "note": "シーサイドももち海浜公園（中央プラザ） · 利用条件は現地で確認|이용 조건은 현장 확인|Check conditions on site",
+  "note": "シーサイドももち海浜公園（中央プラザ） · 利用条件は現地で確認|중앙 플라자 · 이용 조건은 현장 확인|Central plaza · Check conditions on site",
   "source": "https://www.city.fukuoka.lg.jp/kodomo-mirai/jigyo-tyosei/child/baby-station.html",
   "at": "2026-12-14",
   "kind": "official"
@@ -1144,7 +1144,7 @@
   "id": "abura",
   "key": "d",
   "s": "yes",
-  "note": "ABURAYAMA　FUKUOKA（油山牧場） · 利用条件は現地で確認|이용 조건은 현장 확인|Check conditions on site",
+  "note": "ABURAYAMA　FUKUOKA（油山牧場） · 利用条件は現地で確認|아부라야마 목장 · 이용 조건은 현장 확인|Aburayama Farm · Check conditions on site",
   "source": "https://www.city.fukuoka.lg.jp/kodomo-mirai/jigyo-tyosei/child/baby-station.html",
   "at": "2026-12-14",
   "kind": "official"
@@ -1153,7 +1153,7 @@
   "id": "abura",
   "key": "water",
   "s": "yes",
-  "note": "ABURAYAMA　FUKUOKA（油山牧場） · 調乳用のお湯|분유용 온수|Hot water for formula",
+  "note": "ABURAYAMA　FUKUOKA（油山牧場） · 調乳用のお湯|아부라야마 목장 · 분유용 온수|Aburayama Farm · Hot water for formula",
   "source": "https://www.city.fukuoka.lg.jp/kodomo-mirai/jigyo-tyosei/child/baby-station.html",
   "at": "2026-12-14",
   "kind": "official"
@@ -1180,7 +1180,7 @@
   "id": "hibaru",
   "key": "water",
   "s": "yes",
-  "note": "桧原運動公園 · 調乳用のお湯|분유용 온수|Hot water for formula",
+  "note": "桧原運動公園 · 調乳用のお湯|히바루 운동공원 · 분유용 온수|Hibaru Sports Park · Hot water for formula",
   "source": "https://www.city.fukuoka.lg.jp/kodomo-mirai/jigyo-tyosei/child/baby-station.html",
   "at": "2026-12-14",
   "kind": "official"
@@ -1207,7 +1207,7 @@
   "id": "odo",
   "key": "water",
   "s": "yes",
-  "note": "小戸公園 · 調乳用のお湯|분유용 온수|Hot water for formula",
+  "note": "小戸公園 · 調乳用のお湯|오도공원 · 분유용 온수|Odo Park · Hot water for formula",
   "source": "https://www.city.fukuoka.lg.jp/kodomo-mirai/jigyo-tyosei/child/baby-station.html",
   "at": "2026-12-14",
   "kind": "official"
@@ -1216,7 +1216,7 @@
   "id": "seinan",
   "key": "n",
   "s": "cond",
-  "note": "西南杜の湖畔公園管理事務所 · 利用条件は現地で確認|이용 조건은 현장 확인|Check conditions on site",
+  "note": "西南杜の湖畔公園管理事務所 · 利用条件は現地で確認|공원 관리사무소 · 이용 조건은 현장 확인|Park office · Check conditions on site",
   "source": "https://www.city.fukuoka.lg.jp/kodomo-mirai/jigyo-tyosei/child/baby-station.html",
   "at": "2026-12-14",
   "kind": "official"
@@ -1225,7 +1225,7 @@
   "id": "seinan",
   "key": "d",
   "s": "cond",
-  "note": "西南杜の湖畔公園管理事務所 · 利用条件は現地で確認|이용 조건은 현장 확인|Check conditions on site",
+  "note": "西南杜の湖畔公園管理事務所 · 利用条件は現地で確認|공원 관리사무소 · 이용 조건은 현장 확인|Park office · Check conditions on site",
   "source": "https://www.city.fukuoka.lg.jp/kodomo-mirai/jigyo-tyosei/child/baby-station.html",
   "at": "2026-12-14",
   "kind": "official"
@@ -1234,7 +1234,7 @@
   "id": "seinan",
   "key": "water",
   "s": "cond",
-  "note": "西南杜の湖畔公園管理事務所 · 調乳用のお湯|분유용 온수|Hot water for formula",
+  "note": "西南杜の湖畔公園管理事務所 · 調乳用のお湯|공원 관리사무소 · 분유용 온수|Park office · Hot water for formula",
   "source": "https://www.city.fukuoka.lg.jp/kodomo-mirai/jigyo-tyosei/child/baby-station.html",
   "at": "2026-12-14",
   "kind": "official"
@@ -1243,7 +1243,7 @@
   "id": "hakata",
   "key": "water",
   "s": "yes",
-  "note": "アミュプラザ博多 · 調乳用のお湯|분유용 온수|Hot water for formula",
+  "note": "アミュプラザ博多 · 調乳用のお湯|아뮤플라자 하카타 · 분유용 온수|AMU Plaza Hakata · Hot water for formula",
   "source": "https://www.city.fukuoka.lg.jp/kodomo-mirai/jigyo-tyosei/child/baby-station.html",
   "at": "2026-12-14",
   "kind": "official"
@@ -1735,7 +1735,7 @@
   "id": "gannosu",
   "key": "water",
   "s": "yes",
-  "note": "雁の巣レクリエーションセンター · 調乳用のお湯|분유용 온수|Hot water for formula",
+  "note": "雁の巣レクリエーションセンター · 調乳用のお湯|간노스 레크리에이션센터 · 분유용 온수|Gannosu Recreation Center · Hot water for formula",
   "source": "https://www.city.fukuoka.lg.jp/kodomo-mirai/jigyo-tyosei/child/baby-station.html",
   "at": "2026-12-14",
   "kind": "official"
@@ -1781,7 +1781,7 @@
   "id": "rakusui",
   "key": "water",
   "s": "yes",
-  "note": "楽水園 · 調乳用のお湯|분유용 온수|Hot water for formula",
+  "note": "楽水園 · 調乳用のお湯|라쿠스이엔 · 분유용 온수|Rakusuien · Hot water for formula",
   "source": "https://www.city.fukuoka.lg.jp/kodomo-mirai/jigyo-tyosei/child/baby-station.html",
   "at": "2026-12-14",
   "kind": "official"
@@ -1827,7 +1827,7 @@
   "id": "international",
   "key": "water",
   "s": "yes",
-  "note": "福岡空港（国際線ターミナルビル) · 調乳用のお湯|분유용 온수|Hot water for formula",
+  "note": "福岡空港（国際線ターミナルビル) · 調乳用のお湯|국제선 터미널 · 분유용 온수|International terminal · Hot water for formula",
   "source": "https://www.city.fukuoka.lg.jp/kodomo-mirai/jigyo-tyosei/child/baby-station.html",
   "at": "2026-12-14",
   "kind": "official"
@@ -1910,7 +1910,7 @@
   "id": "hassen",
   "key": "water",
   "s": "yes",
-  "note": "八仙閣 · 調乳用のお湯|분유용 온수|Hot water for formula",
+  "note": "八仙閣 · 調乳用のお湯|핫센카쿠 · 분유용 온수|Hassenkaku · Hot water for formula",
   "source": "https://www.city.fukuoka.lg.jp/kodomo-mirai/jigyo-tyosei/child/baby-station.html",
   "at": "2026-12-14",
   "kind": "official"
@@ -2021,7 +2021,7 @@
   "id": "mitsukoshi",
   "key": "water",
   "s": "yes",
-  "note": "福岡三越 · 調乳用のお湯|분유용 온수|Hot water for formula",
+  "note": "福岡三越 · 調乳用のお湯|후쿠오카 미쓰코시 · 분유용 온수|Fukuoka Mitsukoshi · Hot water for formula",
   "source": "https://www.city.fukuoka.lg.jp/kodomo-mirai/jigyo-tyosei/child/baby-station.html",
   "at": "2026-12-14",
   "kind": "official"
@@ -2058,7 +2058,7 @@
   "id": "makoichi",
   "key": "water",
   "s": "yes",
-  "note": "五島食堂 MAKOICHI · 調乳用のお湯|분유용 온수|Hot water for formula",
+  "note": "五島食堂 MAKOICHI · 調乳用のお湯|고토식당 마코이치 · 분유용 온수|Goto Shokudo Makoichi · Hot water for formula",
   "source": "https://www.city.fukuoka.lg.jp/kodomo-mirai/jigyo-tyosei/child/baby-station.html",
   "at": "2026-12-14",
   "kind": "official"
@@ -2086,7 +2086,7 @@
   "id": "nishi",
   "key": "d",
   "s": "cond",
-  "note": "西公園（２号トイレ） · 利用条件は現地で確認|이용 조건은 현장 확인|Check conditions on site",
+  "note": "西公園（２号トイレ） · 利用条件は現地で確認|2호 화장실 · 이용 조건은 현장 확인|Toilet no. 2 · Check conditions on site",
   "source": "https://www.city.fukuoka.lg.jp/kodomo-mirai/jigyo-tyosei/child/baby-station.html",
   "at": "2026-12-14",
   "kind": "official"
@@ -2132,7 +2132,7 @@
   "id": "yusen",
   "key": "water",
   "s": "yes",
-  "note": "友泉亭公園 · 調乳用のお湯|분유용 온수|Hot water for formula",
+  "note": "友泉亭公園 · 調乳用のお湯|유센테이 공원 · 분유용 온수|Yusentei Park · Hot water for formula",
   "source": "https://www.city.fukuoka.lg.jp/kodomo-mirai/jigyo-tyosei/child/baby-station.html",
   "at": "2026-12-14",
   "kind": "official"
@@ -2280,7 +2280,7 @@
   "id": "pippi",
   "key": "water",
   "s": "yes",
-  "note": "cafe Pippi · 調乳用のお湯|분유용 온수|Hot water for formula",
+  "note": "cafe Pippi · 調乳用のお湯|카페 피피 · 분유용 온수|Cafe Pippi · Hot water for formula",
   "source": "https://www.city.fukuoka.lg.jp/kodomo-mirai/jigyo-tyosei/child/baby-station.html",
   "at": "2026-12-14",
   "kind": "official"
@@ -2326,7 +2326,7 @@
   "id": "praliva",
   "key": "water",
   "s": "yes",
-  "note": "PRALIVA · 調乳用のお湯|분유용 온수|Hot water for formula",
+  "note": "PRALIVA · 調乳用のお湯|프랄리바 · 분유용 온수|Praliva · Hot water for formula",
   "source": "https://www.city.fukuoka.lg.jp/kodomo-mirai/jigyo-tyosei/child/baby-station.html",
   "at": "2026-12-14",
   "kind": "official"
@@ -2372,7 +2372,7 @@
   "id": "baobab",
   "key": "water",
   "s": "yes",
-  "note": "親子カフェ　bao・bab · 調乳用のお湯|분유용 온수|Hot water for formula",
+  "note": "親子カフェ　bao・bab · 調乳用のお湯|부모와 아이 카페 바오밥 · 분유용 온수|Bao Bab Family Cafe · Hot water for formula",
   "source": "https://www.city.fukuoka.lg.jp/kodomo-mirai/jigyo-tyosei/child/baby-station.html",
   "at": "2026-12-14",
   "kind": "official"
@@ -2418,7 +2418,7 @@
   "id": "seibu",
   "key": "water",
   "s": "yes",
-  "note": "西部運動公園 · 調乳用のお湯|분유용 온수|Hot water for formula",
+  "note": "西部運動公園 · 調乳用のお湯|세이부 운동공원 · 분유용 온수|Seibu Sports Park · Hot water for formula",
   "source": "https://www.city.fukuoka.lg.jp/kodomo-mirai/jigyo-tyosei/child/baby-station.html",
   "at": "2026-12-14",
   "kind": "official"
@@ -2464,7 +2464,7 @@
   "id": "kanatake",
   "key": "water",
   "s": "yes",
-  "note": "かなたけの里公園 · 調乳用のお湯|분유용 온수|Hot water for formula",
+  "note": "かなたけの里公園 · 調乳用のお湯|가나타케노사토 공원 · 분유용 온수|Kanatake no Sato Park · Hot water for formula",
   "source": "https://www.city.fukuoka.lg.jp/kodomo-mirai/jigyo-tyosei/child/baby-station.html",
   "at": "2026-12-14",
   "kind": "official"
@@ -2510,7 +2510,7 @@
   "id": "itoaeon",
   "key": "water",
   "s": "yes",
-  "note": "イオン九州株式会社　イオン福岡伊都店 · 調乳用のお湯|분유용 온수|Hot water for formula",
+  "note": "イオン九州株式会社　イオン福岡伊都店 · 調乳用のお湯|이온몰 후쿠오카 이토 · 분유용 온수|Aeon Fukuoka Ito · Hot water for formula",
   "source": "https://www.city.fukuoka.lg.jp/kodomo-mirai/jigyo-tyosei/child/baby-station.html",
   "at": "2026-12-14",
   "kind": "official"
@@ -2785,7 +2785,7 @@
   "id": "maizuru",
   "key": "n",
   "s": "cond",
-  "note": "舞鶴公園平和台陸上競技場内（１号トイレ） · 利用条件は現地で確認|이용 조건은 현장 확인|Check conditions on site",
+  "note": "舞鶴公園平和台陸上競技場内（１号トイレ） · 利用条件は現地で確認|헤이와다이 육상경기장 안 1호 화장실 · 이용 조건은 현장 확인|Toilet no. 1, Heiwadai athletics stadium · Check conditions on site",
   "source": "https://www.city.fukuoka.lg.jp/kodomo-mirai/jigyo-tyosei/child/baby-station.html",
   "at": "2026-12-14",
   "kind": "official"
@@ -2794,7 +2794,7 @@
   "id": "maizuru",
   "key": "d",
   "s": "cond",
-  "note": "舞鶴公園平和台陸上競技場内（１号トイレ） · 利用条件は現地で確認|이용 조건은 현장 확인|Check conditions on site",
+  "note": "舞鶴公園平和台陸上競技場内（１号トイレ） · 利用条件は現地で確認|헤이와다이 육상경기장 안 1호 화장실 · 이용 조건은 현장 확인|Toilet no. 1, Heiwadai athletics stadium · Check conditions on site",
   "source": "https://www.city.fukuoka.lg.jp/kodomo-mirai/jigyo-tyosei/child/baby-station.html",
   "at": "2026-12-14",
   "kind": "official"
@@ -2803,7 +2803,7 @@
   "id": "island",
   "key": "n",
   "s": "cond",
-  "note": "体験学習施設ぐりんぐりん · 利用条件は現地で確認|이용 조건은 현장 확인|Check conditions on site",
+  "note": "体験学習施設ぐりんぐりん · 利用条件は現地で確認|체험학습시설 구린구린 · 이용 조건은 현장 확인|Grin Grin learning centre · Check conditions on site",
   "source": "https://www.city.fukuoka.lg.jp/kodomo-mirai/jigyo-tyosei/child/baby-station.html",
   "at": "2026-12-14",
   "kind": "official"
@@ -2812,7 +2812,7 @@
   "id": "island",
   "key": "water",
   "s": "cond",
-  "note": "体験学習施設ぐりんぐりん · 調乳用のお湯|분유용 온수|Hot water for formula",
+  "note": "体験学習施設ぐりんぐりん · 調乳用のお湯|체험학습시설 구린구린 · 분유용 온수|Grin Grin learning centre · Hot water for formula",
   "source": "https://www.city.fukuoka.lg.jp/kodomo-mirai/jigyo-tyosei/child/baby-station.html",
   "at": "2026-12-14",
   "kind": "official"

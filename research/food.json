@@ -417,6 +417,7 @@
  },
  {
   "id": "aikuru-corner",
+  "bring": true,
   "parent": "aikuru",
   "names": [
    "飲食・談話コーナー",
@@ -430,6 +431,7 @@
  },
  {
   "id": "museum-lounge",
+  "bring": true,
   "parent": "museum",
   "names": [
    "喫茶・談話室",

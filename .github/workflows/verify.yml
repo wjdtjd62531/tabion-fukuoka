@@ -52,6 +52,7 @@ jobs:
       - run: python tests/browser.py
       - run: python tests/stays.py
       - run: python tests/home.py
+      - run: python tests/find.py
       - run: python tests/today.py
       - run: ENGINE=webkit python tests/home.py
       - run: AXE=/tmp/tabion/node_modules/axe-core/axe.min.js python tests/layout.py

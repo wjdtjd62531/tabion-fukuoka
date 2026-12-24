@@ -191,7 +191,7 @@ function menuView(){
  return `<div class="drawerIn"><div class="top"><h2 id="menuTitle">${tr('メニュー|전체 메뉴|Menu|菜单')}</h2><button data-menu-close aria-label="${tr('閉じる|닫기|Close|关闭')}">${icon('close')}</button></div>
  <label class="field">${tr('言語|언어|Language|语言')}<select id="lang">${langNames.map((l,i)=>`<option value="${i}" ${lang===i?'selected':''}>${l}</option>`).join('')}</select></label>
  <div class="drawerList">${entered?item('data-settings','sliders','旅の条件|여행 조건|Trip settings|行程条件')+item('data-days','calendar','日付ごとの日程|날짜별 일정 관리|Trips by date|按日期管理')+item('data-planner','planner','マイプランナー|내 플래너|My planner|我的计划')+item('data-postcard','heart','旅の絵はがき|여행 엽서|Trip postcard|旅行明信片'):''}
- ${item('data-desk','care','お願いカード|직원 요청 카드|Ask staff|求助卡')}${entered?item('data-directory="medical"','sos','医療案内|진료 안내|Medical help|医疗信息'):''}
+ ${item('data-sos','bottle',sosTitle)}${item('data-desk','care','お願いカード|직원 요청 카드|Ask staff|求助卡')}${item('data-directory="medical"','sos','医療案内|진료 안내|Medical help|医疗信息')}
  ${entered?item('data-guide','info','この画面の使い方|이 화면 사용법|Guide to this screen|本页使用说明'):''}${installed()?'':item('data-install','home',installLabel)}${item('data-tools','info','利用案内・データ管理|이용 안내 및 데이터 관리|Help & local data|使用说明与数据管理')}${item('data-credits','info',creditsTitle)}</div></div>`
 }
 function openMenu(){menu.innerHTML=menuView();menu.showModal();syncLayers();menu.querySelector('h2').tabIndex=-1;menu.querySelector('h2').focus()}

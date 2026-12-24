@@ -45,6 +45,7 @@ python -m playwright install chromium webkit firefox
 npm install --prefix /tmp/tabion axe-core@4.10.3 --ignore-scripts
 python tests/browser.py
 python tests/home.py
+python tests/find.py
 AXE=/tmp/tabion/node_modules/axe-core/axe.min.js SHOTS=review python tests/layout.py
 AXE=/tmp/tabion/node_modules/axe-core/axe.min.js python tests/pilot.py
 ENGINE=webkit python tests/pilot.py

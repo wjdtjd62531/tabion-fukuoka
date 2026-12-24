@@ -102,11 +102,11 @@ export function validateCalendar(c,out){
  }
  return c
 }
-// Playgrounds and seats from research/nearby.mjs: [lat, lon, OSM id, optional names].
+// Playgrounds, seats and toilets from research/nearby.mjs: [lat, lon, OSM id, optional names].
 export function validateNearby(n){
  const ids=new Set()
  if(!date(n.at)||!url(n.source))throw Error('nearby: source')
- for(const k of ['play','seats'])for(const [lat,lon,osm,names,...rest] of n[k]){
+ for(const k of ['play','seats','toilets'])for(const [lat,lon,osm,names,...rest] of n[k]){
   if(!(lat>33.428&&lat<33.738&&lon>130.12&&lon<130.576)||!/^(node|way|relation)\/\d+$/.test(osm)||ids.has(osm)||rest.length||names!==undefined&&!(k==='play'&&names.length===3&&names.every(clean)))throw Error('nearby: '+osm)
   ids.add(osm)
  }

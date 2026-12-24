@@ -56,7 +56,7 @@ function walkBreak(a,b,leg){
  ${p||seat?'':`<small>${tr('途中の休憩所は未確認です。|중간에 쉴 수 있는 곳은 확인되지 않았어요.|No verified rest stop midway.')}</small>`}</details>`
 }
 function eventList(){
- const stops=recommend().stops,events=seasonList(plan.date)
+ const stops=tripStops(),events=seasonList(plan.date)
  return `<div class="events"><p>${md(plan.date)} · ${tr('期間のみ照合。時間・中止は公式情報で確認。|등록된 행사 기간만 비교해요. 시간과 취소 여부는 공식 안내에서 확인하세요.|Date matches only. Check hours and cancellations.')}</p>
  ${events.map(([id,start,end,title,url])=>`<article class="fest"><h2>${tr(title)}</h2><p>${md(start)} – ${md(end)}</p><div class="tools"><a class="button" target="_blank" rel="noopener" href="${url}">${tr('開催案内|행사 안내|Details')}${icon('external')}</a><button data-place="${id}">${name(db[id])} · ${tr(stops.includes(db[id])?'コース内|일정에 있음|On route':'場所を見る|장소 보기|View place')}</button></div></article>`).join('')||`<p>${tr('この日の登録行事はありません。|이날 등록된 행사가 없어요.|No listed events on this day.|当天没有收录的活动。')}</p>`}
  <div class="tools"><a class="button" target="_blank" rel="noopener" href="https://yokanavi.com/events">${tr('福岡のイベント一覧|후쿠오카 전체 행사|Fukuoka calendar')}${icon('external')}</a><a class="button" target="_blank" rel="noopener" href="https://www.crossroadfukuoka.jp/event">${tr('県内のまつり・地域イベント|후쿠오카현 소도시 행사·축제|Festivals across Fukuoka Prefecture')}${icon('external')}</a></div></div>`
@@ -219,7 +219,8 @@ function lostText(){
 }
 const soloCards=[16,17,18,19,2,6]
 function desk(i=0){
- const list=plan.kids?[...deskCards.keys()]:soloCards
+ // Someone without children may still be asked to buy nappies: the baby food cards open when they are chosen.
+ const list=plan.kids?[...deskCards.keys()]:[8,10].includes(i)?[i,...soloCards]:soloCards
  if(!list.includes(i))i=list[0]
  familyDialog(tr('スタッフへのお願い|직원에게 보여주세요|Show staff'),
  (i===lostCard?'<div class="showcard" lang="ja"><p>'+lostText()+'</p></div>'+(baseOf()?.type==='hotel'?'':'<small>'+tr('宿を選ぶと、宿の名前も入ります。|숙소를 정하면 숙소 이름도 들어가요.|Choose a stay and its name goes in too.|确定住处后会加上住处名称。')+'</small>'):'<div class="deskcard"><small>日本語</small><p lang="ja">'+deskCards[i][1]+'</p></div>')+'<div class="deskgrid">'+list.map(j=>'<button data-desk="'+j+'" aria-pressed="'+(i===j)+'">'+tr(deskCards[j][0])+'</button>').join('')+'</div><small>'+tr('対応の可否は施設ごとに異なります。|시설마다 제공 여부가 달라요. 요청이나 예약이 전송되지는 않아요.|Availability varies. No request or booking is sent.')+'</small>')
@@ -259,6 +260,7 @@ function welcome(){
  <div class="pair"><label class="field">${tr('ニックネーム（任意）|닉네임 (선택)|Nickname (optional)')}<input id="guestName" value="${escapeText(nickname)}" maxlength="12" autocomplete="off" placeholder="${tr('例：ジウ家|예: 지우네|e.g. The Kims|例如：小雨一家')}"></label>
  <label class="field">${tr('言語|언어|Language|语言')}<select id="startLang">${langNames.map((l,i)=>`<option value="${i}" ${lang===i?'selected':''}>${l}</option>`).join('')}</select></label></div>
  <div class="askfoot"><button class="primary" data-start>${tr('旅を始める|여행 시작하기|Start planning')}${icon('chevron')}</button>
+ <button data-sos>${icon('sos')}${tr('授乳室・おむつ・病院をすぐ探す|수유실·기저귀·병원 바로 찾기|Find nursing, diapers or a doctor|马上找哺乳室、尿布、医院')}</button>
  <small>${tr('このブラウザにのみ保存されます。|여행 기록은 이 브라우저에만 저장돼요.|Your trips stay in this browser.')}</small></div></section>`
 }
 function questions(){
@@ -531,7 +533,7 @@ function locateOnce(button){
  const output=$('#candidates')
  const fail=()=>{
   button.disabled=false
-  output.textContent=tr('位置を確認できません。下の一覧から選べます。|위치를 확인할 수 없어요. 아래 목록에서 직접 선택해 주세요.|Location unavailable. Choose a place below.')
+  output.textContent=tr('位置を確認できません。一覧から選べます。|위치를 확인할 수 없어요. 목록에서 직접 선택해 주세요.|Location unavailable. Choose a place from the list.|无法确认位置，请从列表中选择。')
  }
  if(!navigator.geolocation)return fail()
  button.disabled=true
@@ -539,6 +541,12 @@ function locateOnce(button){
  navigator.geolocation.getCurrentPosition(({coords})=>{
   if(!output.isConnected||!dialog.open)return
   button.disabled=false
+  if(button.dataset.gps){
+   const id='pin:'+coords.latitude.toFixed(5)+','+coords.longitude.toFixed(5)
+   if(privatePoint(id))return setNear(id)
+   output.textContent=tr('地図の範囲外です。一覧から選んでください。|지도 범위를 벗어난 위치예요. 목록에서 골라 주세요.|You are outside the map area. Choose from the list.|当前位置超出地图范围，请从列表中选择。')
+   return
+  }
   const ref={point:[coords.latitude,coords.longitude]}
   const near=Object.values(db).map(p=>({p,m:Math.round(distance(p,ref)*1000)})).filter(x=>x.m<=1500).sort((a,b)=>a.m-b.m).slice(0,3)
   output.innerHTML=near.length?`<b>${tr('近くの場所を選択（直線距離）|가까운 곳을 선택하세요 · 직선거리|Pick a nearby place · straight line')}</b>${near.map(({p,m})=>`<button data-located="${p.id}">${name(p)} · ${m} m</button>`).join('')}`:tr('1.5 km以内に登録地点がありません。|1.5km 안에 등록된 장소가 없어요.|No listed places within 1.5 km.')
@@ -546,6 +554,7 @@ function locateOnce(button){
 }
 function chooseLocation(id){
  setHere(id)
+ keepNear('')
  if(dialog.open)dialog.close()
  render()
  statusMessage(id?tr('現在地 · |현재 위치 · |Location · ')+name(db[id]):tr('指定を解除しました|위치 지정을 해제했어요|Location cleared'))
@@ -562,6 +571,7 @@ const snippets={
  science:'親子で実験気分|호기심 가득 과학 놀이|Little discoveries'
 }
 function loveButton(p){
+ if(!entered)return ''
  return `<button class="heart" data-save="${p.id}" aria-pressed="${saved.has(p.id)}" aria-label="${heartTitle(p.id)} · ${name(p)}">${icon('heart')}</button>`
 }
 const bookmarks=new Set(readLocal('bookmarks').split(',').filter(Boolean))
@@ -582,7 +592,7 @@ function venueHead(item){
 }
 function bookLine(item){
  const menu=plan.kids&&juniorMenus[item.id]
- return `<div class="venueCard"><button class="open" data-dish="${item.id}"><span class="thumb">${placeIcon(item)}</span><span class="text"><strong>${name(item)}</strong><small>${name(byId(item.parent))} · ${item.floor}</small>
+ return `<div class="venueCard"><button class="open" data-dish="${item.id}"><span class="thumb">${placeIcon(item)}</span><span class="text"><strong>${name(item)}</strong><small>${[name(byId(item.parent)),item.floor].filter(Boolean).join(' · ')}</small>${item.bring?`<small>${tr(item.note)}</small>`:''}
  ${menu?`<small>${tr('キッズ|어린이 메뉴|Kids meal')} · ¥${menu[1]}</small>`:''}</span></button>${keepButton(item)}</div>`
 }
 function mealDetails(id){
@@ -591,7 +601,7 @@ function mealDetails(id){
  familyDialog(name(f),`<div data-restaurant="${id}">${venueHead(f)}<div class="bookline"><button data-place="${p.id}">${name(p)} · ${f.floor} ↗</button>${keepButton(f)}</div>
  <p lang="ja">${f.names[0]}</p>${showButton(f.id)}<p>${tr(f.note)}</p><small>${tr('価格・対象年齢・アレルギーは店舗でご確認ください。|가격·대상 연령·알레르기는 매장에 확인하세요.|Check prices, ages and allergens with the venue.')}<br><a href="${f.source}" target="_blank" rel="noopener">${tr(originLabels.official)} ↗</a> · ${f.at}</small>
  ${plan.kids?`<button data-desk="8">${tr(deskCards[8][0])} · 日本語</button><button data-desk="15">${tr('子ども用の椅子を聞く|아동 의자 문의 카드|Ask about high chairs')}</button>`:''}
- ${p.type==='hotel'?'':`<button class="primary" data-meal="${f.id}">${md(plan.date)} · ${tr('食事を追加（45分）|식사 추가 (45분)|Add meal (45 min)')}</button>`}
+ ${p.type==='hotel'||!entered?'':`<button class="primary" data-meal="${f.id}">${md(plan.date)} · ${tr('食事を追加（45分）|식사 추가 (45분)|Add meal (45 min)')}</button>`}
  </div>`)
 }
 function collection(){

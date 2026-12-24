@@ -1,4 +1,4 @@
-// Public playgrounds and seats near listed places, from OpenStreetMap (ODbL).
+// Public playgrounds, seats and toilets near listed places, from OpenStreetMap (ODbL).
 // Refresh: node research/nearby.mjs && node research/build.mjs
 // Playgrounds and seats inside schools, nurseries and other closed grounds, or tagged private, are left out.
 import fs from 'node:fs'
@@ -15,6 +15,10 @@ out center tags;
 (node["amenity"="bench"]${shut};nwr["amenity"="shelter"]["shelter_type"~"^(picnic_shelter|gazebo|weather_shelter|pavilion|sun_shelter)$"]${shut};)->.seats;
 nwr.seats(area.closed)->.y;
 (.seats; - .y;);
+out center tags;
+nwr["amenity"="toilets"]${shut}->.wc;
+nwr.wc(area.closed)->.z;
+(.wc; - .z;);
 out center tags;`
 const res=await fetch('https://overpass-api.de/api/interpreter',{method:'POST',body:new URLSearchParams({data:query}),headers:{'User-Agent':'park-amenity-lookup/1.0',Accept:'application/json'}})
 if(!res.ok)throw Error('Overpass '+res.status)
@@ -24,15 +28,15 @@ const run=engine()
 const places=JSON.parse(run('JSON.stringify([...Object.values(db),...lodgings].map(p=>p.point))'))
 const km=(a,b)=>Math.hypot((a[0]-b[0])*111.2,(a[1]-b[1])*92.6)
 const plain=s=>typeof s==='string'&&s.trim()&&s.length<=60&&!/[<>&"\x00-\x1f]/.test(s)?s.trim():''
-const out={at:new Date(Date.now()+9*36e5).toISOString().slice(0,10),source:'https://www.openstreetmap.org/copyright',play:[],seats:[]}
+const out={at:new Date(Date.now()+9*36e5).toISOString().slice(0,10),source:'https://www.openstreetmap.org/copyright',play:[],seats:[],toilets:[]}
 for(const e of raw.elements){
  const point=[e.lat??e.center.lat,e.lon??e.center.lon].map(x=>+x.toFixed(5)),t=e.tags,osm=e.type+'/'+e.id
  if(!places.some(p=>km(p,point)<=1))continue
  if(t.leisure==='playground'){
   const ja=plain(t.name)
   out.play.push(ja?[...point,osm,[ja,plain(t['name:ko'])||ja,plain(t['name:en'])||ja]]:[...point,osm])
- }else out.seats.push([...point,osm])
+ }else out[t.amenity==='toilets'?'toilets':'seats'].push([...point,osm])
 }
-for(const k of ['play','seats'])out[k].sort((a,b)=>a[2]<b[2]?-1:1)
+for(const k of ['play','seats','toilets'])out[k].sort((a,b)=>a[2]<b[2]?-1:1)
 fs.writeFileSync('research/nearby.json',JSON.stringify(out).replace(/\],\[/g,'],\n[')+'\n')
-console.log(out.at,'playgrounds',out.play.length,'seats',out.seats.length)
+console.log(out.at,'playgrounds',out.play.length,'seats',out.seats.length,'toilets',out.toilets.length)

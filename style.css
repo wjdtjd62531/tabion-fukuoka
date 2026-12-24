@@ -225,7 +225,8 @@ svg.art[aria-hidden=true],.portal svg[aria-hidden=true]{width:32px;height:32px}
 .chips{display:flex;flex-wrap:wrap;gap:8px}
 .chips button,.daystrip button,.plDates button{border-radius:var(--round);padding:8px 12px}
 .from{display:flex;gap:12px;align-items:center;justify-content:space-between}
-.list{display:grid;min-width:0}
+.list,.found,.found>section{display:grid;min-width:0}
+.found,.found>section{gap:8px}
 .place,.venueCard,.fest{display:flex;gap:8px;align-items:flex-start;padding:16px 0;border-top:1px solid var(--line)}
 .fest{display:grid}
 .events{display:grid;gap:12px}
@@ -240,6 +241,9 @@ svg.art[aria-hidden=true],.portal svg[aria-hidden=true]{width:32px;height:32px}
 .showmap .list{display:none}
 #map{width:100%;height:60dvh;min-height:320px;border-radius:var(--r2);z-index:0;background:var(--bg)}
 .leaflet-container{font-family:inherit}
+/* The point that will be used is the middle of the map. */
+#pickMap{position:relative;width:100%;height:45dvh;min-height:240px;border-radius:var(--r2);z-index:0;background:var(--bg)}
+#pickMap::after{content:'';position:absolute;top:50%;left:50%;width:24px;height:24px;transform:translate(-50%,-50%);border:4px solid var(--danger);border-radius:var(--round);z-index:450;pointer-events:none}
 #map.loading::after{content:attr(data-loading);position:absolute;inset:0;display:grid;place-items:center;z-index:450;background:var(--bg);color:var(--sub);pointer-events:none}
 .marker{display:grid;place-items:center;border-radius:var(--round);border:2px solid var(--surface);background:var(--navy);color:var(--surface);font-size:var(--xs);font-weight:700}
 .help{display:flex;flex-wrap:wrap;gap:4px 16px;align-items:center}
