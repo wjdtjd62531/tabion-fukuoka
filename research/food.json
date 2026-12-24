@@ -375,5 +375,70 @@
   "source": "https://marine-world.jp/cms/wp-content/themes/marine-world/assets/pdf/2612_Reilly_foodmenu.pdf",
   "at": "2026-12-14",
   "note": "館内。キッズメニューあり。通常フード10:30–16:15、12–2月は15:45まで|수족관 안. 어린이 메뉴. 통상 음식 주문 10:30~16:15, 12~2월은 15:45까지|Inside aquarium. Kids menu. Usual food orders 10:30–16:15, until 15:45 Dec–Feb"
+ },
+ {
+  "id": "tenchika-starbucks",
+  "parent": "tenchika",
+  "names": [
+   "スターバックス コーヒー",
+   "스타벅스",
+   "Starbucks"
+  ],
+  "floor": "11番街",
+  "source": "https://www.tenchika.com/service/child/",
+  "note": "子供用椅子あり|어린이 의자 있음|Child chair available",
+  "at": "2026-12-23"
+ },
+ {
+  "id": "tenchika-soupstock",
+  "parent": "tenchika",
+  "names": [
+   "スープストックトーキョー",
+   "수프스톡도쿄",
+   "Soup Stock Tokyo"
+  ],
+  "floor": "11番街",
+  "source": "https://www.tenchika.com/service/child/",
+  "note": "子供用椅子あり|어린이 의자 있음|Child chair available",
+  "at": "2026-12-23"
+ },
+ {
+  "id": "tenchika-fukujuen",
+  "parent": "tenchika",
+  "names": [
+   "京都福寿園",
+   "교토 후쿠주엔",
+   "Fukujuen"
+  ],
+  "floor": "東6番街",
+  "source": "https://www.tenchika.com/service/child/",
+  "note": "子供用椅子あり|어린이 의자 있음|Child chair available",
+  "at": "2026-12-23"
+ },
+ {
+  "id": "aikuru-corner",
+  "parent": "aikuru",
+  "names": [
+   "飲食・談話コーナー",
+   "식사·담화 코너",
+   "Eating corner"
+  ],
+  "floor": "6F",
+  "source": "https://jidoukaikan-aikuru.or.jp/floor_6f/",
+  "note": "ランチ・休憩に自由利用。電子レンジあり|점심·휴식에 자유 이용, 전자레인지 있음|Free to use for lunch. Microwave available",
+  "at": "2026-12-23"
+ },
+ {
+  "id": "museum-lounge",
+  "parent": "museum",
+  "names": [
+   "喫茶・談話室",
+   "다실·담화실",
+   "Lounge"
+  ],
+  "floor": "2F",
+  "source": "https://museum.city.fukuoka.jp/about/information.html",
+  "note": "持ち込みの飲食可|음식 반입 가능|Bring your own food",
+  "at": "2026-12-23"
  }
 ]

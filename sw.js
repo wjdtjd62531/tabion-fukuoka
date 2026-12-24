@@ -1,4 +1,4 @@
-const version='tabion-fukuoka-20-0b35680ca469';
+const version='tabion-fukuoka-20-704d4f5301dd';
 // Core: without these the app can't open offline. If one fails, this version doesn't install and the previous one keeps serving.
 const core=['./','place-abura.webp','index.html','pc.html','style.css','app.js','family.js','availability.js','pilot.js','planner.js','data.js','evidence.js','leaflet.css','leaflet.js','logo.png','TabionSans.woff2','TabionJP.woff2','manifest.webmanifest'];
 // Extras: maps, photos and icons. A failed one doesn't block the version; the previous copy is reused if there is one,

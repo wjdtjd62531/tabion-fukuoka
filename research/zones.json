@@ -1,0 +1,16 @@
+{
+ "note": "Design assumptions. pilot: fail when one of these zones misses a minimum; other zones are printed only. off: zones switched off for automatic plans, kept empty on purpose: ohori holds the science museum and city art museum that are suggested most, umi holds Marine World, so switching a zone off would remove its main places.",
+ "pilot": ["hakata","tenjin","momochi"],
+ "off": [],
+ "radius": 1.5,
+ "min": {"indoor": 2, "nursing": 1, "changing": 1, "meals": 3, "buildings": 2, "shops": 2, "water": 1},
+ "zones": {
+  "hakata": [33.5898, 130.4206],
+  "tenjin": [33.5902, 130.3988],
+  "ohori": [33.5860, 130.3780],
+  "momochi": [33.5933, 130.3540],
+  "umi": [33.6630, 130.3590],
+  "lalaport": [33.5657, 130.4430],
+  "noko": [33.6317, 130.3017]
+ }
+}

@@ -1,10 +1,27 @@
 import {engine,matrix} from '../tests/engine.mjs'
 const run=engine()
 const {today,db,seasons,lodgings,evidence}=run('({today,db,seasons,lodgings,evidence})')
-const next=run("addDays(today,31)")
+const {fresh}=run('rules'),soon=run('addDays(today,rules.fresh.warn)')
 const count=new Map()
 for(const c of matrix(run))for(const v of c.rows)count.set(v.id,(count.get(v.id)||0)+1)
 console.log('# TABION 점검 · '+today+' JST')
+// First, because a place drops out of the suggestions the day its hours end.
+console.log('\n## 먼저 볼 것: 끝났거나 '+fresh.warn+'일 안에 끝나는 자료 ('+soon+'까지)')
+const {calendar}=evidence,ends=[]
+for(const [id,from,to] of seasons)ends.push([to,'행사',id])
+for(const [id,r] of Object.entries(calendar.policies)){
+ if(r.through)ends.push([r.through,'운영 규칙',id])
+ ends.push([run(`addDays('${r.at}',rules.fresh.official)`),'운영 규칙 확인 기한',id])
+}
+// A past exception is only history; one still to end is news.
+for(const r of calendar.exceptions)if(r.to>=today)ends.push([r.to,'특별 운영',r.id+(r.scope?'('+r.scope+')':'')])
+ends.push([calendar.holidays.to,'공휴일 목록','전체'])
+for(const p of [...Object.values(db),...lodgings])for(const [k,f] of [...Object.entries(p.facilities),...Object.entries(p.extra||{})])
+ if(f?.at)ends.push([run(`addDays('${f.at}',${['field','observation','interview'].includes(f.by||f.kind)?fresh.field:fresh.official})`),'시설 정보',p.id+'.'+k])
+const due=ends.filter(([to])=>to<=soon).sort((a,b)=>a[0]<b[0]?-1:a[0]>b[0]?1:0)
+for(const [to,kind,id] of due)console.log('-',to,to<today?'만료':'임박',kind,id)
+if(!due.length)console.log('없음')
+console.log()
 console.log('전체 장소 '+(Object.keys(db).length+lodgings.length)+' · 숙소 '+lodgings.length+' · 시간 등록 '+Object.values(db).filter(p=>p.extra?.hours?.value).length)
 console.log('충돌',evidence.conflicts.join(', ')||'없음')
 console.log('\n## 기본 240개 회귀 사례의 방문 빈도와 점검 대상')
@@ -25,8 +42,5 @@ for(const [id,n] of [...count].sort((a,b)=>b[1]-a[1])){
  }).sort((a,b)=>a.order-b.order||(a.at<b.at?-1:a.at>b.at?1:0))
  for(const r of rows)console.log('   '+(r.order<3?'[먼저] ':'')+r.label+': '+(r.order===1?'미등록':r.g+(r.at?' · 마지막 확인 '+r.at:'')))
 }
-console.log('\n## 종료되었거나 31일 안에 종료되는 자료')
-const list=[...seasons.map(([id,from,to])=>[id+' 행사',to]),...Object.entries(evidence.calendar.policies).map(([id,r])=>[id,r.through]),['공휴일',evidence.calendar.holidays.to]]
-for(const [id,to] of list)if(to&&to<=next)console.log('-',id,to,to<today?'만료':'임박')
 console.log('날짜별 특별 운영',evidence.calendar.exceptions.length,'건 중 종료',evidence.calendar.exceptions.filter(r=>r.to<today).length,'건')
 console.log('공식 링크의 내용과 특례 연장은 담당자가 별도 확인합니다.')

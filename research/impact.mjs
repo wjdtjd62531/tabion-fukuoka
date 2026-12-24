@@ -5,6 +5,8 @@ const json=f=>JSON.parse(readFileSync('research/'+f+'.json'))
 const field=loadField('research/field.json')
 const before=compile(json('public'),[],json('food'),json('reviews'))
 before.calendar=json('calendar')
+const fit=json('fit')
+before.fit=fit.approved?Object.fromEntries(Object.entries(fit.places).map(([id,x])=>[id,x.fit])):{}
 const a=matrix(engine('.','const evidence='+JSON.stringify(before)+';\n'+readFileSync('research/apply.txt','utf8')))
 const b=matrix(engine())
 const summary=c=>c.rows.map(v=>v.id+'@'+v.arrival).join(', ')+' / '+c.end

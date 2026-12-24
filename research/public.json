@@ -3977,5 +3977,805 @@
   "source": "https://www.hakata-green.co.jp/faq/",
   "at": "2026-12-23",
   "kind": "official"
+ },
+ {
+  "id": "faam",
+  "key": "age",
+  "kind": "official",
+  "at": "2026-12-23",
+  "source": "https://faam.city.fukuoka.lg.jp/guidance/guide/",
+  "s": "yes",
+  "note": "中学生以下は無料|중학생 이하 무료|Free through junior high school"
+ },
+ {
+  "id": "faam",
+  "key": "meal",
+  "kind": "official",
+  "at": "2026-12-23",
+  "source": "https://faam.city.fukuoka.lg.jp/guidance/guide/",
+  "s": "yes",
+  "note": "館内カフェあり。指定場所以外は飲食不可|관내 카페 있음. 지정 장소 밖 음식 섭취 불가|Cafe on site. No food outside set areas"
+ },
+ {
+  "id": "hakata",
+  "key": "age",
+  "kind": "official",
+  "at": "2026-12-23",
+  "source": "https://www.jrhakatacity.com/information/service/",
+  "s": "unknown",
+  "note": "公式案内に記載なし|공식 안내에 없음|Not stated in official info"
+ },
+ {
+  "id": "hakata",
+  "key": "meal",
+  "kind": "official",
+  "at": "2026-12-23",
+  "source": "https://www.jrhakatacity.com/information/service/",
+  "s": "yes",
+  "note": "飲食店多数|식당 여러 곳|Many restaurants"
+ },
+ {
+  "id": "canal",
+  "key": "age",
+  "kind": "official",
+  "at": "2026-12-23",
+  "source": "https://canalcity.co.jp/service",
+  "s": "unknown",
+  "note": "公式案内に記載なし|공식 안내에 없음|Not stated in official info"
+ },
+ {
+  "id": "aikuru",
+  "key": "age",
+  "kind": "official",
+  "at": "2026-12-23",
+  "source": "https://jidoukaikan-aikuru.or.jp/ch_index/",
+  "s": "yes",
+  "note": "0歳から利用可。乳幼児は保護者同伴|0세부터 이용. 영유아는 보호자 동반|From age 0. Infants need an adult"
+ },
+ {
+  "id": "aikuru",
+  "key": "meal",
+  "kind": "official",
+  "at": "2026-12-23",
+  "source": "https://jidoukaikan-aikuru.or.jp/floor_6f/",
+  "s": "yes",
+  "note": "6階の飲食・談話コーナー。電子レンジあり|6층 식사·담화 코너, 전자레인지 있음|Eating corner on 6F with microwave"
+ },
+ {
+  "id": "art",
+  "key": "age",
+  "kind": "official",
+  "at": "2026-12-23",
+  "source": "https://www.fukuoka-art-museum.jp/guide/",
+  "s": "yes",
+  "note": "中学生以下は無料|중학생 이하 무료|Free through junior high school"
+ },
+ {
+  "id": "art",
+  "key": "meal",
+  "kind": "official",
+  "at": "2026-12-23",
+  "source": "https://www.fukuoka-art-museum.jp/guide/",
+  "s": "yes",
+  "note": "カフェ・レストランあり。指定場所以外は飲食不可|카페·레스토랑 있음. 지정 장소 밖 음식 섭취 불가|Cafe and restaurant. No food elsewhere"
+ },
+ {
+  "id": "science",
+  "key": "age",
+  "kind": "official",
+  "at": "2026-12-23",
+  "source": "https://www.fukuokacity-kagakukan.jp/use/",
+  "s": "yes",
+  "note": "未就学児は無料、保護者同伴|미취학 아동 무료, 보호자 동반|Preschoolers free with an adult"
+ },
+ {
+  "id": "science",
+  "key": "meal",
+  "kind": "official",
+  "at": "2026-12-23",
+  "source": "https://www.fukuokacity-kagakukan.jp/use/",
+  "s": "unknown",
+  "note": "公式案内に記載なし|공식 안내에 없음|Not stated in official info"
+ },
+ {
+  "id": "museum",
+  "key": "age",
+  "kind": "official",
+  "at": "2026-12-23",
+  "source": "https://museum.city.fukuoka.jp/about/information.html",
+  "s": "yes",
+  "note": "中学生以下は無料|중학생 이하 무료|Free through junior high school"
+ },
+ {
+  "id": "museum",
+  "key": "meal",
+  "kind": "official",
+  "at": "2026-12-23",
+  "source": "https://museum.city.fukuoka.jp/about/information.html",
+  "s": "yes",
+  "note": "2階喫茶・談話室は持ち込み飲食可。レストランは営業終了|2층 다실·담화실에 음식 반입 가능. 식당은 영업 종료|Bring your own food to the 2F lounge. No restaurant"
+ },
+ {
+  "id": "tower",
+  "key": "age",
+  "kind": "official",
+  "at": "2026-12-23",
+  "source": "https://www.fukuokatower.co.jp/charge/",
+  "s": "yes",
+  "note": "4歳以上は200円。4歳未満の料金は記載なし|4세 이상 200엔. 4세 미만 요금은 안내에 없음|From age 4: 200 yen. Under 4 not stated"
+ },
+ {
+  "id": "marine",
+  "key": "age",
+  "kind": "official",
+  "at": "2026-12-23",
+  "source": "https://marine-world.jp/general-guide/regular-fees/",
+  "s": "yes",
+  "note": "3歳から未就学児は700円|3세~미취학 700엔|Ages 3 to preschool: 700 yen"
+ },
+ {
+  "id": "marine",
+  "key": "d",
+  "kind": "official",
+  "at": "2026-12-23",
+  "source": "https://marine-world.jp/facility-info/maps/",
+  "s": "unknown",
+  "note": "公式案内に記載なし|공식 안내에 없음|Not stated in official info"
+ },
+ {
+  "id": "marine",
+  "key": "closed",
+  "kind": "official",
+  "at": "2026-12-23",
+  "source": "https://marine-world.jp/general-guide/hours/",
+  "s": "yes",
+  "note": "2027年1月18日～21日は休館|2027년 1월 18~21일 휴관|Closed 18-21 January 2027"
+ },
+ {
+  "id": "umi",
+  "key": "age",
+  "kind": "official",
+  "at": "2026-12-23",
+  "source": "https://uminaka-park.jp/guide/open-hour/",
+  "s": "yes",
+  "note": "中学生以下は無料|중학생 이하 무료|Free through junior high school"
+ },
+ {
+  "id": "anpan",
+  "key": "age",
+  "kind": "official",
+  "at": "2026-12-23",
+  "source": "https://www.fukuoka-anpanman.jp/qa/",
+  "s": "yes",
+  "note": "小学生以下は保護者同伴|초등학생 이하는 보호자 동반|Primary age and under need an adult"
+ },
+ {
+  "id": "anpan",
+  "key": "meal",
+  "kind": "official",
+  "at": "2026-12-23",
+  "source": "https://www.fukuoka-anpanman.jp/qa/",
+  "s": "cond",
+  "note": "持ち込みは離乳食・アレルギー対応食のみ。電子レンジあり|음식 반입은 이유식·알레르기식만. 전자레인지 있음|Only baby or allergy food may be brought. Microwave available"
+ },
+ {
+  "id": "anpan",
+  "key": "n",
+  "kind": "official",
+  "at": "2026-12-23",
+  "source": "https://www.fukuoka-anpanman.jp/qa/",
+  "s": "cond",
+  "note": "授乳室は女性のみ|수유실은 여성만 이용|Nursing room for women only",
+  "access": "women_only"
+ },
+ {
+  "id": "anpan",
+  "key": "d",
+  "kind": "official",
+  "at": "2026-12-23",
+  "source": "https://www.fukuoka-anpanman.jp/qa/",
+  "s": "yes",
+  "note": "おむつ交換エリアは男性も利用可|기저귀 교환 구역은 남성도 이용 가능|Changing area open to men"
+ },
+ {
+  "id": "anpan",
+  "key": "closed",
+  "kind": "official",
+  "at": "2026-12-23",
+  "source": "https://www.fukuoka-anpanman.jp/qa/",
+  "s": "yes",
+  "note": "12月31日と元日は休館。臨時休業あり|12월 31일·1월 1일 휴관, 임시 휴관 있음|Closed 31 Dec, 1 Jan and for maintenance"
+ },
+ {
+  "id": "kihin",
+  "key": "age",
+  "kind": "official",
+  "at": "2026-12-23",
+  "source": "https://www.fukuokaken-kihinkan.jp/hall.html",
+  "s": "yes",
+  "note": "6歳未満は無料|6세 미만 무료|Under 6 free"
+ },
+ {
+  "id": "kihin",
+  "key": "meal",
+  "kind": "official",
+  "at": "2026-12-23",
+  "source": "https://www.fukuokaken-kihinkan.jp/hall.html",
+  "s": "yes",
+  "note": "貴賓館カフェあり。他の場所は飲食不可|귀빈관 카페 있음. 그 밖에서는 음식 섭취 불가|Cafe on site. No food elsewhere"
+ },
+ {
+  "id": "kihin",
+  "key": "closed",
+  "kind": "official",
+  "at": "2026-12-23",
+  "source": "https://www.fukuokaken-kihinkan.jp/hall.html",
+  "s": "yes",
+  "note": "月曜と12月29日～1月3日は休館|월요일과 12월 29일~1월 3일 휴관|Closed Mondays and 29 Dec to 3 Jan",
+  "value": "weekly:1"
+ },
+ {
+  "id": "kihin",
+  "key": "n",
+  "kind": "official",
+  "at": "2026-12-23",
+  "source": "https://www.fukuokaken-kihinkan.jp/hall.html",
+  "s": "unknown",
+  "note": "公式案内に記載なし|공식 안내에 없음|Not stated in official info"
+ },
+ {
+  "id": "kihin",
+  "key": "d",
+  "kind": "official",
+  "at": "2026-12-23",
+  "source": "https://www.fukuokaken-kihinkan.jp/hall.html",
+  "s": "unknown",
+  "note": "公式案内に記載なし|공식 안내에 없음|Not stated in official info"
+ },
+ {
+  "id": "zoo",
+  "key": "age",
+  "kind": "official",
+  "at": "2026-12-23",
+  "source": "https://zoo.city.fukuoka.lg.jp/general/",
+  "s": "yes",
+  "note": "中学生以下は無料|중학생 이하 무료|Free through junior high school"
+ },
+ {
+  "id": "zoo",
+  "key": "meal",
+  "kind": "official",
+  "at": "2026-12-23",
+  "source": "https://zoo.city.fukuoka.lg.jp/general/",
+  "s": "unknown",
+  "note": "公式案内に記載なし|공식 안내에 없음|Not stated in official info"
+ },
+ {
+  "id": "disaster",
+  "key": "age",
+  "kind": "official",
+  "at": "2026-12-23",
+  "source": "https://www.city.fukuoka.lg.jp/syobo/bousai_suishin/bousaicenter/centerinfo4.html",
+  "s": "yes",
+  "note": "入館無料|입장 무료|Free entry"
+ },
+ {
+  "id": "disaster",
+  "key": "closed",
+  "kind": "official",
+  "at": "2026-12-23",
+  "source": "https://www.city.fukuoka.lg.jp/syobo/bousai_suishin/bousaicenter/centerinfo4.html",
+  "s": "yes",
+  "note": "月曜・毎月最終火曜と年末年始は休館（夏休みを除く）|월요일·매월 마지막 화요일·연말연시 휴관(여름방학 제외)|Closed Mondays, last Tuesdays and New Year, except summer",
+  "value": "weekly:1"
+ },
+ {
+  "id": "disaster",
+  "key": "meal",
+  "kind": "official",
+  "at": "2026-12-23",
+  "source": "https://www.city.fukuoka.lg.jp/syobo/bousai_suishin/bousaicenter/centerinfo4.html",
+  "s": "unknown",
+  "note": "公式案内に記載なし|공식 안내에 없음|Not stated in official info"
+ },
+ {
+  "id": "sannoplay",
+  "key": "meal",
+  "kind": "official",
+  "at": "2026-12-23",
+  "source": "https://kodomo.city.fukuoka.lg.jp/outing/9617/",
+  "s": "unknown",
+  "note": "公式案内に記載なし|공식 안내에 없음|Not stated in official info"
+ },
+ {
+  "id": "seinanplay",
+  "key": "meal",
+  "kind": "official",
+  "at": "2026-12-23",
+  "source": "https://kodomo.city.fukuoka.lg.jp/outing/9629/",
+  "s": "unknown",
+  "note": "公式案内に記載なし|공식 안내에 없음|Not stated in official info"
+ },
+ {
+  "id": "solaria",
+  "key": "age",
+  "kind": "official",
+  "at": "2026-12-23",
+  "source": "https://solariaplaza.com/info/index.html",
+  "s": "unknown",
+  "note": "公式案内に記載なし|공식 안내에 없음|Not stated in official info"
+ },
+ {
+  "id": "solaria",
+  "key": "closed",
+  "kind": "official",
+  "at": "2026-12-23",
+  "source": "https://solariaplaza.com/info/index.html",
+  "s": "unknown",
+  "note": "公式案内に記載なし|공식 안내에 없음|Not stated in official info"
+ },
+ {
+  "id": "mitsukoshi",
+  "key": "age",
+  "kind": "official",
+  "at": "2026-12-23",
+  "source": "https://www.iwataya-mitsukoshi.mistore.jp/mitsukoshi.html",
+  "s": "unknown",
+  "note": "公式案内に記載なし|공식 안내에 없음|Not stated in official info"
+ },
+ {
+  "id": "mitsukoshi",
+  "key": "meal",
+  "kind": "official",
+  "at": "2026-12-23",
+  "source": "https://www.iwataya-mitsukoshi.mistore.jp/mitsukoshi.html",
+  "s": "unknown",
+  "note": "公式案内に記載なし|공식 안내에 없음|Not stated in official info"
+ },
+ {
+  "id": "mitsukoshi",
+  "key": "closed",
+  "kind": "official",
+  "at": "2026-12-23",
+  "source": "https://www.iwataya-mitsukoshi.mistore.jp/mitsukoshi.html",
+  "s": "unknown",
+  "note": "公式案内に記載なし|공식 안내에 없음|Not stated in official info"
+ },
+ {
+  "id": "daimyo",
+  "key": "age",
+  "kind": "official",
+  "at": "2026-12-23",
+  "source": "https://fukuoka-dgc.jp/access/",
+  "s": "unknown",
+  "note": "公式案内に記載なし|공식 안내에 없음|Not stated in official info"
+ },
+ {
+  "id": "daimyo",
+  "key": "closed",
+  "kind": "official",
+  "at": "2026-12-23",
+  "source": "https://fukuoka-dgc.jp/access/",
+  "s": "unknown",
+  "note": "公式案内に記載なし|공식 안내에 없음|Not stated in official info"
+ },
+ {
+  "id": "daimyo",
+  "key": "n",
+  "kind": "official",
+  "at": "2026-12-23",
+  "source": "https://fukuoka-dgc.jp/access/",
+  "s": "unknown",
+  "note": "公式案内に記載なし|공식 안내에 없음|Not stated in official info"
+ },
+ {
+  "id": "daimyo",
+  "key": "d",
+  "kind": "official",
+  "at": "2026-12-23",
+  "source": "https://fukuoka-dgc.jp/access/",
+  "s": "unknown",
+  "note": "公式案内に記載なし|공식 안내에 없음|Not stated in official info"
+ },
+ {
+  "id": "daimyo",
+  "key": "meal",
+  "kind": "official",
+  "at": "2026-12-23",
+  "source": "https://fukuoka-dgc.jp/access/",
+  "s": "yes",
+  "note": "飲食店あり 11:00～23:00|음식점 있음 11:00~23:00|Restaurants, 11:00-23:00"
+ },
+ {
+  "id": "praliva",
+  "key": "age",
+  "kind": "official",
+  "at": "2026-12-23",
+  "source": "https://praliva.jp/service/",
+  "s": "unknown",
+  "note": "公式案内に記載なし|공식 안내에 없음|Not stated in official info"
+ },
+ {
+  "id": "praliva",
+  "key": "meal",
+  "kind": "official",
+  "at": "2026-12-23",
+  "source": "https://praliva.jp/service/",
+  "s": "unknown",
+  "note": "公式案内に記載なし|공식 안내에 없음|Not stated in official info"
+ },
+ {
+  "id": "praliva",
+  "key": "closed",
+  "kind": "official",
+  "at": "2026-12-23",
+  "source": "https://praliva.jp/service/",
+  "s": "unknown",
+  "note": "公式案内に記載なし|공식 안내에 없음|Not stated in official info"
+ },
+ {
+  "id": "lalaport",
+  "key": "age",
+  "kind": "official",
+  "at": "2026-12-23",
+  "source": "https://mitsui-shopping-park.com/lalaport/fukuoka/service/baby.html",
+  "s": "unknown",
+  "note": "公式案内に記載なし|공식 안내에 없음|Not stated in official info"
+ },
+ {
+  "id": "lalaport",
+  "key": "meal",
+  "kind": "official",
+  "at": "2026-12-23",
+  "source": "https://mitsui-shopping-park.com/lalaport/fukuoka/hour/",
+  "s": "yes",
+  "note": "レストラン・フードコート 11:00～22:00|식당·푸드코트 11:00~22:00|Restaurants and food court, 11:00-22:00"
+ },
+ {
+  "id": "mamor",
+  "key": "age",
+  "kind": "official",
+  "at": "2026-12-23",
+  "source": "https://www.city.fukuoka.lg.jp/m-room/guide/001.html",
+  "s": "unknown",
+  "note": "公式案内に記載なし|공식 안내에 없음|Not stated in official info"
+ },
+ {
+  "id": "mamor",
+  "key": "meal",
+  "kind": "official",
+  "at": "2026-12-23",
+  "source": "https://www.city.fukuoka.lg.jp/m-room/guide/001.html",
+  "s": "unknown",
+  "note": "公式案内に記載なし|공식 안내에 없음|Not stated in official info"
+ },
+ {
+  "id": "mamor",
+  "key": "closed",
+  "kind": "official",
+  "at": "2026-12-23",
+  "source": "https://www.city.fukuoka.lg.jp/m-room/guide/001.html",
+  "s": "yes",
+  "note": "月・火曜と年末年始は休館|월·화요일과 연말연시 휴관|Closed Mondays, Tuesdays and New Year",
+  "value": "weekly:1,2"
+ },
+ {
+  "id": "brick",
+  "key": "age",
+  "kind": "public",
+  "at": "2026-12-23",
+  "source": "https://gofukuoka.jp/spots/detail/26950",
+  "s": "unknown",
+  "note": "公式案内に記載なし|공식 안내에 없음|Not stated in official info"
+ },
+ {
+  "id": "brick",
+  "key": "meal",
+  "kind": "public",
+  "at": "2026-12-23",
+  "source": "https://gofukuoka.jp/spots/detail/26950",
+  "s": "unknown",
+  "note": "公式案内に記載なし|공식 안내에 없음|Not stated in official info"
+ },
+ {
+  "id": "brick",
+  "key": "n",
+  "kind": "public",
+  "at": "2026-12-23",
+  "source": "https://gofukuoka.jp/spots/detail/26950",
+  "s": "unknown",
+  "note": "公式案内に記載なし|공식 안내에 없음|Not stated in official info"
+ },
+ {
+  "id": "brick",
+  "key": "d",
+  "kind": "public",
+  "at": "2026-12-23",
+  "source": "https://gofukuoka.jp/spots/detail/26950",
+  "s": "unknown",
+  "note": "公式案内に記載なし|공식 안내에 없음|Not stated in official info"
+ },
+ {
+  "id": "brick",
+  "key": "closed",
+  "kind": "public",
+  "at": "2026-12-23",
+  "source": "https://gofukuoka.jp/spots/detail/26950",
+  "s": "yes",
+  "note": "月曜と年末年始は休館|월요일과 연말연시 휴관|Closed Mondays and New Year",
+  "value": "weekly:1"
+ },
+ {
+  "id": "prefart",
+  "key": "age",
+  "kind": "official",
+  "at": "2026-12-23",
+  "source": "https://fukuoka-kenbi.jp/floor-guide/",
+  "s": "unknown",
+  "note": "公式案内に記載なし|공식 안내에 없음|Not stated in official info"
+ },
+ {
+  "id": "prefart",
+  "key": "meal",
+  "kind": "official",
+  "at": "2026-12-23",
+  "source": "https://fukuoka-kenbi.jp/floor-guide/",
+  "s": "unknown",
+  "note": "公式案内に記載なし|공식 안내에 없음|Not stated in official info"
+ },
+ {
+  "id": "prefart",
+  "key": "n",
+  "kind": "official",
+  "at": "2026-12-23",
+  "source": "https://fukuoka-kenbi.jp/floor-guide/",
+  "s": "yes",
+  "note": "2階に授乳室|2층에 수유실|Nursing room on 2F"
+ },
+ {
+  "id": "prefart",
+  "key": "d",
+  "kind": "official",
+  "at": "2026-12-23",
+  "source": "https://fukuoka-kenbi.jp/floor-guide/",
+  "s": "yes",
+  "note": "3階多目的トイレと4階女性トイレに交換シート|3층 다목적 화장실·4층 여성 화장실에 교환대|Changing sheets: 3F accessible toilet, 4F women toilet"
+ },
+ {
+  "id": "prefart",
+  "key": "closed",
+  "kind": "official",
+  "at": "2026-12-23",
+  "source": "https://fukuoka-kenbi.jp/floor-guide/",
+  "s": "yes",
+  "note": "月曜休館（祝日は翌平日）|월요일 휴관(공휴일이면 다음 평일)|Closed Mondays, next weekday after holidays",
+  "value": "weekly:1"
+ },
+ {
+  "id": "bayside",
+  "key": "age",
+  "kind": "official",
+  "at": "2026-12-23",
+  "source": "https://www.baysideplace.jp/restaurant/",
+  "s": "unknown",
+  "note": "公式案内に記載なし|공식 안내에 없음|Not stated in official info"
+ },
+ {
+  "id": "bayside",
+  "key": "meal",
+  "kind": "official",
+  "at": "2026-12-23",
+  "source": "https://www.baysideplace.jp/restaurant/",
+  "s": "yes",
+  "note": "飲食店多数|식당 여러 곳|Many eateries"
+ },
+ {
+  "id": "momochi",
+  "key": "age",
+  "kind": "official",
+  "at": "2026-12-23",
+  "source": "https://www.marizon-kankyo.jp/park/",
+  "s": "unknown",
+  "note": "公式案内に記載なし|공식 안내에 없음|Not stated in official info"
+ },
+ {
+  "id": "momochi",
+  "key": "meal",
+  "kind": "official",
+  "at": "2026-12-23",
+  "source": "https://www.marizon-kankyo.jp/park/",
+  "s": "yes",
+  "note": "マリゾンにレストランあり|마리존에 레스토랑 있음|Restaurants at Marizon"
+ },
+ {
+  "key": "place",
+  "id": "tenchika",
+  "type": "spot",
+  "names": [
+   "天神地下街",
+   "텐진 지하상가",
+   "Tenjin Underground Mall"
+  ],
+  "address": "福岡市中央区天神2丁目地下",
+  "point": [
+   33.58964,
+   130.3997
+  ],
+  "source": "https://www.tenchika.com/service/child/",
+  "geo": "https://www.openstreetmap.org/way/843356420",
+  "kind": "official",
+  "at": "2026-12-23"
+ },
+ {
+  "id": "tenchika",
+  "key": "indoor",
+  "kind": "official",
+  "at": "2026-12-23",
+  "source": "https://www.tenchika.com/service/child/",
+  "s": "yes",
+  "note": "地下の商店街|지하 상가|Underground shopping street"
+ },
+ {
+  "key": "place",
+  "id": "kidzania",
+  "type": "spot",
+  "names": [
+   "キッザニア福岡",
+   "키자니아 후쿠오카",
+   "KidZania Fukuoka"
+  ],
+  "address": "福岡市博多区那珂6-23-1 ららぽーと福岡",
+  "point": [
+   33.5657,
+   130.443
+  ],
+  "source": "https://www.kidzania.jp/fukuoka/",
+  "geo": "https://www.openstreetmap.org/copyright",
+  "kind": "official",
+  "at": "2026-12-23"
+ },
+ {
+  "id": "kidzania",
+  "key": "indoor",
+  "kind": "official",
+  "at": "2026-12-23",
+  "source": "https://www.kidzania.jp/guide/faq",
+  "s": "yes",
+  "note": "屋内施設|실내 시설|Indoor"
+ },
+ {
+  "id": "kidzania",
+  "key": "age",
+  "kind": "official",
+  "at": "2026-12-23",
+  "source": "https://www.kidzania.jp/guide/faq",
+  "s": "cond",
+  "note": "対象は3～15歳。2歳以下は活動できず、16歳以上の大人だけとの入場は不可|대상 3~15세. 2세 이하는 체험 불가, 어른과 영유아만으로는 입장 불가|Ages 3-15. Under 3 cannot join, and cannot enter with adults only"
+ },
+ {
+  "id": "kidzania",
+  "key": "booking",
+  "kind": "official",
+  "at": "2026-12-23",
+  "source": "https://www.kidzania.jp/guide/faq",
+  "s": "yes",
+  "note": "3歳以上はWEB予約|3세 이상은 웹 예약|Web booking from age 3"
+ },
+ {
+  "id": "kidzania",
+  "key": "n",
+  "kind": "official",
+  "at": "2026-12-23",
+  "source": "https://www.kidzania.jp/guide/infant",
+  "s": "yes",
+  "note": "授乳室と調乳用温水器あり|수유실과 분유용 온수기 있음|Nursing room with formula water"
+ },
+ {
+  "id": "kidzania",
+  "key": "water",
+  "kind": "official",
+  "at": "2026-12-23",
+  "source": "https://www.kidzania.jp/guide/infant",
+  "s": "yes",
+  "note": "調乳用温水器あり|분유용 온수기 있음|Formula water dispenser"
+ },
+ {
+  "id": "kidzania",
+  "key": "d",
+  "kind": "official",
+  "at": "2026-12-23",
+  "source": "https://www.kidzania.jp/guide/infant",
+  "s": "cond",
+  "note": "オープンシアター横とバリアフリートイレのみ|오픈시어터 옆·다목적 화장실에만 있음|Only by the open theatre and accessible toilet"
+ },
+ {
+  "id": "kidzania",
+  "key": "meal",
+  "kind": "official",
+  "at": "2026-12-23",
+  "source": "https://www.kidzania.jp/guide/faq",
+  "s": "yes",
+  "note": "飲食店3つ。持ち込みは離乳食・除去食のみ|식당 3곳. 반입은 이유식·알레르기식만|Three eateries. Only baby or allergy food may be brought"
+ },
+ {
+  "id": "ohori",
+  "key": "hours",
+  "kind": "official",
+  "at": "2026-12-23",
+  "source": "https://www.ohorikouen.jp/guide/",
+  "s": "unknown",
+  "note": "公式案内に記載なし|공식 안내에 없음|Not stated in official info"
+ },
+ {
+  "id": "ohori",
+  "key": "meal",
+  "kind": "official",
+  "at": "2026-12-23",
+  "source": "https://www.ohorikouen.jp/guide/",
+  "s": "unknown",
+  "note": "公式案内に記載なし|공식 안내에 없음|Not stated in official info"
+ },
+ {
+  "id": "ohori",
+  "key": "age",
+  "kind": "official",
+  "at": "2026-12-23",
+  "source": "https://www.ohorikouen.jp/guide/",
+  "s": "unknown",
+  "note": "公式案内に記載なし|공식 안내에 없음|Not stated in official info"
+ },
+ {
+  "id": "momochi",
+  "key": "hours",
+  "kind": "official",
+  "at": "2026-12-23",
+  "source": "https://www.marizon-kankyo.jp/info/",
+  "s": "unknown",
+  "note": "公式案内に記載なし|공식 안내에 없음|Not stated in official info"
+ },
+ {
+  "id": "island",
+  "key": "hours",
+  "kind": "official",
+  "at": "2026-12-23",
+  "source": "https://ic-centralpark.jp/parkinfo",
+  "s": "unknown",
+  "note": "公式案内に記載なし|공식 안내에 없음|Not stated in official info"
+ },
+ {
+  "id": "island",
+  "key": "meal",
+  "kind": "official",
+  "at": "2026-12-23",
+  "source": "https://ic-centralpark.jp/parkinfo",
+  "s": "unknown",
+  "note": "公式案内に記載なし|공식 안내에 없음|Not stated in official info"
+ },
+ {
+  "id": "island",
+  "key": "age",
+  "kind": "official",
+  "at": "2026-12-23",
+  "source": "https://ic-centralpark.jp/parkinfo",
+  "s": "unknown",
+  "note": "公式案内に記載なし|공식 안내에 없음|Not stated in official info"
+ },
+ {
+  "id": "ohori",
+  "key": "n",
+  "kind": "official",
+  "at": "2026-12-23",
+  "source": "https://www.ohorikouen.jp/guide/",
+  "s": "unknown",
+  "note": "公式案内に記載なし|공식 안내에 없음|Not stated in official info"
+ },
+ {
+  "id": "momochi",
+  "key": "n",
+  "kind": "official",
+  "at": "2026-12-23",
+  "source": "https://www.marizon-kankyo.jp/park/",
+  "s": "unknown",
+  "note": "公式案内に記載なし|공식 안내에 없음|Not stated in official info"
  }
 ]

@@ -36,7 +36,7 @@ const sweeps=parallel([...[['2026-12-16','2027-01-18','2027-02-17'],['2027-02-28
 const cases=matrix(run)
 assert.equal(cases.length,240)
 // Exact output of all 240 cases. Update only when a change to recommendations or their data is intended.
-assert.equal(createHash('sha256').update(JSON.stringify(cases)).digest('hex'),'1ed279ba8d700c1a9082bb32e18032ff27ac284edd88423724b597572bb4c221')
+assert.equal(createHash('sha256').update(JSON.stringify(cases)).digest('hex'),'d1d1dad6e04a03469f838f39f7a97b840eddea7992e724e043f0f88cf2793abd')
 const visits=cases.flatMap(c=>c.rows)
 const alts=cases.flatMap(c=>c.options)
 for(const c of cases){
@@ -71,7 +71,11 @@ assert.ok(run("!closed(db.hakata,'2028-01-01') && db.zoo.facilities.r.s==='yes' 
 assert.ok(run("lodgings.every(h=>withPlan({...defaults,base:h.id},()=>homePoint()===h&&baseOf()===h))"))
 assert.ok(run("withPlan({...defaults,base:'pin:33.58980,130.42060'},()=>homePoint().type==='pin')"))
 assert.ok(run("withPlan({...defaults,date:'2026-12-31',start:'23:55',manual:['ohori','hakata']},()=>{const d=schedule(recommend().stops);return d.rows[1].date==='2027-01-01'&&constraints(d).length})"))
-for(let age=0;age<4;age++)assert.ok(run(`withPlan({...defaults,age:${age},date:'2027-01-01',area:1,rain:true},()=>!recommend().stops.length&&nextChoices().includes('data-laterstart="10:00"')&&plan.start==='09:30')`))
+for(let age=0;age<4;age++){
+ // Canal City opens at 10:00: a 09:30 start waits for it, and a start more than an hour early is offered a later one.
+ assert.ok(run(`withPlan({...defaults,age:${age},date:'2027-01-01',area:1,rain:true},()=>schedule(recommend().stops).start===600&&plan.start==='09:30')`))
+ assert.ok(run(`withPlan({...defaults,age:${age},date:'2027-01-01',area:1,rain:true,start:'08:45'},()=>!recommend().stops.length&&nextChoices().includes('data-laterstart="09:00"')&&plan.start==='08:45')`))
+}
 const [m1,m2,...napLists]=await sweeps,more={n:m1.n+m2.n,empty:m1.empty+m2.empty},naps=napLists.flat()
 assert.equal(more.n,816) // 17 stays since Hakata Green Hotel
 assert.equal(naps.length,448)

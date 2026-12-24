@@ -1,0 +1,177 @@
+[
+ {
+  "id": "tsuruha-tenjinkita",
+  "names": [
+   "ツルハドラッグ 天神北店",
+   "쓰루하 드러그 덴진키타점",
+   "Tsuruha Drug Tenjin-kita"
+  ],
+  "point": [
+   33.5921,
+   130.39688
+  ],
+  "weekday": "10:00-23:00",
+  "weekend": "11:00-23:00",
+  "closed": [
+   "2027-01-01"
+  ],
+  "source": "https://shop.tsuruha-g.com/4529",
+  "at": "2026-12-23"
+ },
+ {
+  "id": "tsuruha-hulic",
+  "names": [
+   "ツルハドラッグ ヒューリックスクエア福岡天神店",
+   "쓰루하 드러그 휴릭스퀘어 덴진점",
+   "Tsuruha Drug Hulic Square Tenjin"
+  ],
+  "point": [
+   33.59068,
+   130.3978
+  ],
+  "weekday": "09:00-22:00",
+  "weekend": "10:00-21:00",
+  "closed": [
+   "2027-01-01",
+   "2027-01-02"
+  ],
+  "source": "https://shop.tsuruha-g.com/3996",
+  "at": "2026-12-23"
+ },
+ {
+  "id": "akachan-lalaport",
+  "names": [
+   "アカチャンホンポ ららぽーと福岡店",
+   "아카짱혼포 라라포트점",
+   "Akachan Honpo LaLaport"
+  ],
+  "point": [
+   33.5657,
+   130.443
+  ],
+  "weekday": "10:00-21:00",
+  "weekend": "10:00-21:00",
+  "closed": [],
+  "source": "https://mitsui-shopping-park.com/lalaport/fukuoka/shopguide/2098719.html",
+  "at": "2026-12-23"
+ },
+ {
+  "id": "nishimatsuya-markis",
+  "names": [
+   "西松屋 マークイズ福岡ももち店",
+   "니시마쓰야 마크이즈 모모치점",
+   "Nishimatsuya MARK IS Momochi"
+  ],
+  "point": [
+   33.5925,
+   130.3635
+  ],
+  "weekday": "10:00-21:00",
+  "weekend": "10:00-21:00",
+  "closed": [],
+  "source": "https://www.24028.jp/tenpo/detail.php?doc=1346",
+  "at": "2026-12-23"
+ },
+ {
+  "id": "nishimatsuya-sakurazaka",
+  "names": [
+   "西松屋 福岡桜坂店",
+   "니시마쓰야 사쿠라자카점",
+   "Nishimatsuya Sakurazaka"
+  ],
+  "point": [
+   33.5774,
+   130.38941
+  ],
+  "weekday": "10:00-19:00",
+  "weekend": "10:00-19:00",
+  "closed": [],
+  "source": "https://www.24028.jp/tenpo/detail.php?doc=830",
+  "at": "2026-12-23"
+ },
+ {
+  "id": "nishimatsuya-meinohama",
+  "names": [
+   "西松屋 福岡姪浜店",
+   "니시마쓰야 메이노하마점",
+   "Nishimatsuya Meinohama"
+  ],
+  "point": [
+   33.57809,
+   130.32682
+  ],
+  "weekday": "10:00-20:00",
+  "weekend": "10:00-20:00",
+  "closed": [],
+  "source": "https://www.24028.jp/tenpo/detail.php?doc=225",
+  "at": "2026-12-23"
+ },
+ {
+  "id": "cocokara-hakatabt",
+  "names": [
+   "ココカラファイン 博多バスターミナル店",
+   "코코카라파인 하카타 버스터미널점",
+   "Cocokara Fine Hakata Bus Terminal"
+  ],
+  "point": [
+   33.59161,
+   130.42005
+  ],
+  "weekday": "09:30-23:00",
+  "weekend": "09:30-23:00",
+  "closed": [],
+  "source": "https://www.matsukiyococokara-online.com/map?kid=20002378",
+  "at": "2026-12-24"
+ },
+ {
+  "id": "matsukiyo-chikushiguchi",
+  "names": [
+   "マツモトキヨシ 博多駅筑紫口店",
+   "마쓰모토키요시 하카타역 지쿠시구치점",
+   "Matsumoto Kiyoshi Hakata Chikushiguchi"
+  ],
+  "point": [
+   33.58906,
+   130.42162
+  ],
+  "weekday": "07:30-23:30",
+  "weekend": "07:30-23:30",
+  "closed": [],
+  "source": "https://www.matsukiyococokara-online.com/map?kid=20805494",
+  "at": "2026-12-24"
+ },
+ {
+  "id": "drugeleven-chikushiguchi",
+  "names": [
+   "ドラッグイレブン 博多駅筑紫口店",
+   "드럭일레븐 하카타역 지쿠시구치점",
+   "Drug Eleven Hakata Chikushiguchi"
+  ],
+  "point": [
+   33.5897,
+   130.42436
+  ],
+  "weekday": "07:00-22:00",
+  "weekend": "07:00-22:00",
+  "closed": [],
+  "source": "https://shop.tsuruha-g.com/4765",
+  "at": "2026-12-24"
+ },
+ {
+  "id": "tsuruha-nishijin",
+  "names": [
+   "ツルハドラッグ 西新店",
+   "쓰루하 드러그 니시진점",
+   "Tsuruha Drug Nishijin"
+  ],
+  "point": [
+   33.58174,
+   130.35861
+  ],
+  "weekday": "09:00-22:00",
+  "weekend": "09:00-22:00",
+  "closed": [],
+  "source": "https://shop.tsuruha-g.com/4511",
+  "at": "2026-12-24"
+ }
+]

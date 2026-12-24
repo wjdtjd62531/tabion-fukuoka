@@ -68,7 +68,7 @@ with sync_playwright() as pw:
     assert ev('bookmarks.size')==1
     click('nav [data-tab="2"]');click('.place [data-place]');click('dialog [data-keep]');click('[data-close]')
     assert not ev('bookmarks.size')
-    click('nav [data-tab="1"]');p.select_option('#category','food');p.fill('#findPlace','Soup Stock');click('.place .open');click('dialog .food summary');click('[data-meal]')
+    click('nav [data-tab="1"]');p.select_option('#category','food');p.fill('#findPlace','Soup Stock');click('.place .open[data-place="hakata"]');click('dialog .food summary');click('[data-meal]')
     assert ev('plan.mealId')=='hakata-soupstocktokyo'
     p.reload()
     assert not p.locator('.ask').count() and ev("view===3&&plan.mealId==='hakata-soupstocktokyo'")
@@ -256,14 +256,14 @@ with sync_playwright() as pw:
         if i==9:p.fill('[name=until]','16:30')
         if i==6:
             click('details.more:has([name=area]) > summary')
-            p.select_option('[name=area]','4');p.check('[name=rain]')
+            p.select_option('[name=area]','4');p.check('[name=rain]');p.fill('[name=start]','08:45')
         check()
         click('form .primary')
         if i==6:
-            # The only indoor stop opens at 10 in winter. Require a valid, user-approved change.
-            assert ev("plan.start==='09:30'&&!recommend().stops.length")
-            click('[data-laterstart="10:00"]')
-            assert ev("plan.start==='10:00'&&plan.area===4&&recommend().key==='marine'")
+            # The only indoor stop opens at 10 in winter, more than an hour away. Require a valid, user-approved change.
+            assert ev("plan.start==='08:45'&&!recommend().stops.length")
+            click('[data-laterstart="09:00"]')
+            assert ev("plan.start==='09:00'&&plan.area===4&&recommend().key==='marine'&&schedule(recommend().stops).rows[0].arrive===600")
         if i==8:
             p.wait_for_function("cache==='ready'")
             p.context.set_offline(True)

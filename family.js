@@ -322,6 +322,11 @@ function finishQuestions(){
   })
   days[d]=snapshot(day)
  }
+ // The first day was planned before the trip had other days. If none of them could take a main place, it tries once more.
+ withPlan(restore({...days[first],kept:null}),()=>{
+  const ids=wantMain()&&!moving()?recommend().stops.map(p=>p.id):[]
+  if(ids.some(id=>fitOf(db[id])===2))days[first].kept=ids
+ })
  plan=restore(days[first]);entered=true;persist();goToTrip()
 }
 function postcard(){
