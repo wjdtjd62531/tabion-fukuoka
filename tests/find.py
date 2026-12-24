@@ -1,5 +1,5 @@
 """Finding a place without a trip: need it now, where to search from, everyday words. Run from repo root: python tests/find.py"""
-import re,threading,traceback
+import os,re,threading,traceback
 from concurrent.futures import ThreadPoolExecutor
 from http.server import ThreadingHTTPServer,SimpleHTTPRequestHandler
 from playwright.sync_api import sync_playwright
@@ -15,12 +15,12 @@ threading.Thread(target=server.serve_forever,daemon=True).start()
 root=f'http://127.0.0.1:{server.server_port}/index.html'
 SOS='.welcome [data-sos]'
 
-def visit(b,query='?lang=ko',time='2027-01-14T14:00:00+09:00',width=375,sw='block',**more):
+def visit(b,query='?lang=ko',time='2027-01-14T14:00:00+09:00',width=375,sw='block',at=root,**more):
     c=b.new_context(viewport=dict(width=width,height=760),timezone_id='Asia/Tokyo',service_workers=sw,**more)
     p=c.new_page();p.set_default_timeout(10000);p.errors=[];p.calls=[]
     p.on('pageerror',lambda e:p.errors.append(str(e)))
     p.on('request',lambda r:p.calls.append(r.url) if not r.url.startswith(root[:22]) else None)
-    p.clock.set_fixed_time(time);p.goto(root+query);p.wait_for_selector('main h1')
+    p.clock.set_fixed_time(time);p.goto(at+query);p.wait_for_selector('main h1')
     return p
 def back(p):
     p.wait_for_timeout(150);p.evaluate('history.back()');p.wait_for_timeout(300)
@@ -44,7 +44,7 @@ def look(p,word):
 
 def start():
     with sync_playwright() as pw:
-        b=pw.chromium.launch();p=visit(b);ev=p.evaluate
+        b=getattr(pw,os.getenv('ENGINE','chromium')).launch();p=visit(b);ev=p.evaluate
         assert p.locator('.welcome .primary').count()==1 and p.locator('.welcome [data-start].primary').count()==1
         p.fill('#guestName','지우네')
         # Two taps each: nursing rooms, nappy shops, medical help. Nothing is called nearest without a point to search from.
@@ -86,7 +86,7 @@ def start():
 
 def point():
     with sync_playwright() as pw:
-        b=pw.chromium.launch();p=visit(b,geolocation=dict(latitude=33.5902,longitude=130.3988),permissions=['geolocation']);ev=p.evaluate
+        b=getattr(pw,os.getenv('ENGINE','chromium')).launch();p=visit(b,geolocation=dict(latitude=33.5902,longitude=130.3988),permissions=['geolocation']);ev=p.evaluate
         ev("()=>{window.asked=0;const g=navigator.geolocation.getCurrentPosition.bind(navigator.geolocation);navigator.geolocation.getCurrentPosition=(...a)=>{asked++;return g(...a)}}")
         p.click(SOS);groups=p.locator('dialog [data-here] optgroup').evaluate_all('l=>l.map(o=>o.label)')
         assert groups==['숙소','역·공항·항구','그 밖의 등록 장소'],groups
@@ -95,7 +95,7 @@ def point():
         assert near and '가까운 순' in p.inner_text('dialog') and ev("ids=>ids.map(id=>legInfo(db.metro367,db[id]).m).every((m,i,a)=>!i||a[i-1]<=m)",near)
         # A point from the map, only on this device.
         p.click('dialog [data-pickbase]');box=p.locator('#pickMap').bounding_box();assert box['height']>=240 and ev("getComputedStyle(document.querySelector('#pickMap'),'::after').width")=='24px';ev('picker.panBy([60,40],{animate:false})');coords=p.inner_text('#coords');p.click('[data-setpoint]')
-        assert p.locator('[data-need=n][aria-pressed=true]').count() and '지도에서 고른 위치' in p.inner_text('dialog') and ev('near')=='pin:'+coords
+        assert p.locator('[data-need=n][aria-pressed=true]').count() and '지도에서 고른 위치' in p.locator('dialog [data-here] option:checked').text_content() and ev('near')=='pin:'+coords
         assert ev('plan.base')=='' and coords.split(',')[0] not in ev('shareUrl()') and not ev("JSON.stringify(localStorage).includes('pin:')");fits(p,'pin')
         for need in ('shop','toilet','r','water'):p.click(f'[data-need={need}]');assert p.locator('dialog .sosRow').count(),need
         p.click('[data-need=shop]');text=p.inner_text('dialog');assert text.index('공식 매장 안내로 확인한 곳')<text.index('지도에 있는 가게 (판매 미확인)')
@@ -129,7 +129,7 @@ def point():
 
 def words():
     with sync_playwright() as pw:
-        b=pw.chromium.launch();p=visit(b);ev=p.evaluate;p.click(SOS);p.click('dialog [data-directory=all]')
+        b=getattr(pw,os.getenv('ENGINE','chromium')).launch();p=visit(b);ev=p.evaluate;p.click(SOS);p.click('dialog [data-directory=all]')
         same=lambda list_:[look(p,w) for w in list_]
         key=lambda r:(r['shops'],r['places'],r['dishes'],r['links'])
         rows=[('기저귀','おむつ','diapers','尿布'),('분유','ミルク','formula','奶粉'),('물티슈','おしりふき','wipes','湿巾'),('수유실','授乳室','nursing room','母婴室'),('기저귀 교환','おむつ替え','changing table','换尿布'),
@@ -161,8 +161,8 @@ def words():
         assert not p.locator('dialog[open]').count() and p.input_value('#findPlace')=='수유실' and p.locator('[data-filter=d][aria-pressed=true]').count() and ev('scrollY')==y
         p.click('.from [data-near]');p.select_option('dialog [data-here]','miyako');assert p.input_value('#findPlace')=='수유실' and '가까운 순' in p.inner_text('.from')
         # Letters are not broken up while they are composed.
-        cdp=p.context.new_cdp_session(p)
-        for steps,text in ((['ㄱ','기','깆','기저','기젂','기저귀'],'기저귀'),(['お','おm','おむ','おむつ'],'おむつ')):
+        cdp=p.context.new_cdp_session(p) if os.getenv('ENGINE','chromium')=='chromium' else None # composing can only be driven in Chromium
+        for steps,text in () if not cdp else ((['ㄱ','기','깆','기저','기젂','기저귀'],'기저귀'),(['お','おm','おむ','おむつ'],'おむつ')):
             p.fill('#findPlace','');p.focus('#findPlace')
             for s in steps:cdp.send('Input.imeSetComposition',dict(text=s,selectionStart=len(s),selectionEnd=len(s)));assert p.input_value('#findPlace')==s
             cdp.send('Input.insertText',dict(text=text));assert p.input_value('#findPlace')==text and p.locator('.found .sosRow').count(),text
@@ -176,8 +176,11 @@ def words():
 
 def offline():
     with sync_playwright() as pw:
-        b=pw.chromium.launch();p=visit(b,sw='allow');p.wait_for_function("cache==='ready'",timeout=60000)
-        p.context.set_offline(True);p.reload();p.click(SOS)
+        b=getattr(pw,os.getenv('ENGINE','chromium')).launch();own=Server(('127.0.0.1',0),Pages);threading.Thread(target=own.serve_forever,daemon=True).start()
+        p=visit(b,sw='allow',at=f'http://127.0.0.1:{own.server_port}/index.html');p.wait_for_function("cache==='ready'",timeout=60000)
+        own.shutdown();own.server_close() # WebKit cannot reload under set_offline, so its server goes away too
+        if os.getenv('ENGINE','chromium')=='chromium':p.context.set_offline(True)
+        p.reload();p.click(SOS)
         for need in ('n','d','water','toilet','shop'):p.click(f'[data-need={need}]');assert p.locator('dialog .sosRow').count(),need
         p.click('dialog [data-desk=""]');assert p.locator('.deskcard').count();p.click('[data-sheetback]')
         p.click('dialog [data-pickbase]');p.wait_for_selector('#pickMap img.leaflet-image-layer');assert p.locator('[data-setpoint]').is_enabled();p.click('[data-setpoint]')
@@ -186,7 +189,7 @@ def offline():
 
 def names():
     with sync_playwright() as pw:
-        b=pw.chromium.launch();p=visit(b)
+        b=getattr(pw,os.getenv('ENGINE','chromium')).launch();p=visit(b)
         missing=p.evaluate("""()=>[0,1,2,3].flatMap(l=>{lang=l;return Object.values(db).filter(p=>p.extra?.water?.note?.includes(' · ')&&(!tr(p.extra.water.note).includes(' · ')||l&&l<3&&/[ぁ-んァ-ヶ]/.test(tr(p.extra.water.note)))).map(p=>l+p.id)})""")
         assert not missing,missing
         want={'hakata':['アミュプラザ博多','아뮤플라자 하카타','AMU Plaza Hakata','AMU广场'],'island':['ぐりんぐりん','구린구린','Grin Grin','Grin Grin'],'seinan':['管理事務所','관리사무소','Park office','管理处']}

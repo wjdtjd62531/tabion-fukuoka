@@ -1466,7 +1466,7 @@ dialog.addEventListener('close',()=>setTimeout(()=>{
  const a=document.activeElement;
  if(a&&a!==document.body&&a.isConnected)return;
  const el=opener&&document.querySelector(opener),t=$('main h1');
- if(el)el.focus();else if(t){t.tabIndex=-1;t.focus()}
+ if(el)el.focus({preventScroll:true});else if(t){t.tabIndex=-1;t.focus({preventScroll:true})}
 },0));
 function editRoute(add,append=false){
  const ids=custom()?plan.manual.slice():recommend().stops.map(p=>p.id);
