@@ -80,7 +80,7 @@ const facilities = {
  hakata:{n:{s:'yes',note:'アミュプラザ6・7・9・10階、デイトス地下1階、博多阪急7階。|아뮤플라자 6·7·9·10층, 데이토스 지하 1층, 하카타 한큐 7층.|Amu Plaza 6F, 7F, 9F and 10F; Deitos B1F; Hakata Hankyu 7F.'},
   d:{s:'yes',note:'アミュプラザ1・2階と屋上を除く各階、アミュエスト地下1階、博多阪急7階。|아뮤플라자 1·2층과 옥상을 뺀 각 층, 아뮤에스트 지하 1층, 한큐 7층.|Amu Plaza floors except 1F, 2F and the rooftop; Amu Est B1F; Hankyu 7F.'},
   s:{s:'yes',note:'無料。アミュプラザ1・3階案内所、博多阪急1・7階。対象年齢の記載はありません。|무료. 아뮤플라자 1·3층 안내소, 한큐 1·7층. 대상 연령은 안내가 없어요.|Free at Amu Plaza 1F/3F information and Hankyu 1F/7F. No age limit stated.'},
-  r:{s:'cond',u:'https://www.jrhakatacity.com/information/hours/index.html',note:'屋上つばめの杜ひろば。悪天候時は閉鎖。|옥상 쓰바메노모리 광장. 악천후 시 폐쇄.|Rooftop garden, closed in bad weather.'}},
+  r:{s:'cond',u:'https://www.jrhakatacity.com/information/hours/',note:'屋上つばめの杜ひろば。悪天候時は閉鎖。|옥상 쓰바메노모리 광장. 악천후 시 폐쇄.|Rooftop garden, closed in bad weather.'}},
  canal:{n:{s:'yes',note:'ノースビル地下1階の個室など館内6か所。|노스빌딩 지하 1층 개별실 등 6곳.|Six rooms, including a private room in North Building B1F.'},
   d:{s:'yes',note:'地下1階シーコート、ノースビル地下1階、サウスビル3階。|지하 1층 시코트, 노스빌딩 지하 1층, 사우스빌딩 3층.|B1F Sea Court, North Building B1F and South Building 3F.'},
   s:{s:'cond',ages:[0,1],note:'センターウォーク1階総合案内。生後1か月〜3歳未満・20kg以下。写真付き身分証、なければ預り金1,000円。|센터워크 1층 종합안내. 생후 1개월~만 3세 미만·20kg 이하. 사진 신분증, 없으면 보증금 1,000엔.|Center Walk 1F. Ages 1 month to under 3, up to 20 kg. Photo ID or a ¥1,000 deposit.'},

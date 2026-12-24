@@ -60,6 +60,8 @@ for(const [d,want] of [['2027-01-11','scheduled'],['2027-01-12','closed'],['2027
 assert.equal(science('2027-01-13',1050,1080),'scheduled','last admission 17:30')
 assert.equal(science('2027-01-13',1051,1080),'last')
 assert.equal(science('2027-01-13',1020,1081),'late')
+// The year-end notice keeps the usual 18:00 close; it once stood here as 19:30.
+for(const d of ['2026-12-24','2027-01-05'])assert.equal(science(d,1050,1111),'late',d)
 
 // An assumed stay is public: it is shared and backed up. A private pin is not shared. It is never navigated to.
 const zonePlan="{...defaults,date:'2027-01-14',base:'zone:tenjin',age:1}"

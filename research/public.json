@@ -3797,8 +3797,8 @@
   "key": "hours",
   "s": "yes",
   "value": "10:00-20:00",
-  "source": "https://www.jrhakatacity.com/information/hours/index.html",
-  "at": "2026-12-16",
+  "source": "https://www.jrhakatacity.com/information/hours/",
+  "at": "2026-12-24",
   "note": "アミュプラザ主要店舗。駅・飲食は別|아뮤플라자 주요 매장. 역과 식당 별도|Amu Plaza shops, not trains or dining",
   "kind": "official"
  },

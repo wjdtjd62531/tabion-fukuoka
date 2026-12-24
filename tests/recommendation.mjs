@@ -36,7 +36,7 @@ const sweeps=parallel([...[['2026-12-16','2027-01-18','2027-02-17'],['2027-02-28
 const cases=matrix(run)
 assert.equal(cases.length,240)
 // Exact output of all 240 cases. Update only when a change to recommendations or their data is intended.
-assert.equal(createHash('sha256').update(JSON.stringify(cases)).digest('hex'),'bc566f81586466f5dc7bea064d18ea94fea73efa4bc01d6cafe6f4fbb8ce0b96')
+assert.equal(createHash('sha256').update(JSON.stringify(cases)).digest('hex'),'d4099e03e53d1ac108dbb39c21b8bf1dc57ecd3234dad87f7b7bbff26fa4d12b')
 const visits=cases.flatMap(c=>c.rows)
 const alts=cases.flatMap(c=>c.options)
 for(const c of cases){
@@ -62,7 +62,7 @@ for(const [id,d,a,b,status] of [
  ['anpan','2026-12-29',570,620,'scheduled'],['anpan','2026-12-28',570,630,'early'],
  ['anpan','2027-02-17',620,680,'closed'],['anpan','2027-01-02',960,980,'scheduled'],
  ['anpan','2027-01-02',961,990,'last'],['marine','2027-01-18',600,720,'closed'],
- ['science','2027-01-05',1090,1160,'scheduled'],['aikuru','2027-01-04',720,740,'closed'],
+ ['science','2027-01-05',600,660,'scheduled'],['science','2027-01-05',1090,1160,'late'],['aikuru','2027-01-04',720,740,'closed'],
  ['art','2027-01-11',570,640,'scheduled'],['art','2027-01-12',570,640,'closed'],
  ['museum','2027-01-12',600,660,'closed'],['zoo','2027-01-11',600,660,'scheduled'],
  ['tower','2027-01-01',1291,1300,'last'],['umi','2027-04-01',600,700,'stale']
