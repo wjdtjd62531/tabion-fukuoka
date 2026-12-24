@@ -60,6 +60,10 @@ for(const [d,want] of [['2027-01-11','scheduled'],['2027-01-12','closed'],['2027
 assert.equal(science('2027-01-13',1050,1080),'scheduled','last admission 17:30')
 assert.equal(science('2027-01-13',1051,1080),'last')
 assert.equal(science('2027-01-13',1020,1081),'late')
+// Weekly closing days move past a public holiday, and places keep their own year-end closure.
+for(const [id,d,off] of [['brick','2027-01-11',false],['brick','2027-01-12',true],['kihin','2027-05-03',false],['prefart','2027-01-02',true],['mamor','2027-02-23',false],['mamor','2027-02-24',true],
+ ['disaster','2027-01-11',false],['disaster','2027-01-12',true],['disaster','2027-01-26',true],['disaster','2027-08-02',false],['porttower','2027-01-02',true],['porttower','2027-05-05',false],
+ ['acros','2026-12-29',true],['machiya','2026-12-31',true],['machiya','2027-01-02',false]])assert.equal(run(`closed(db['${id}'],'${d}')`),off,id+' '+d)
 // The year-end notice keeps the usual 18:00 close; it once stood here as 19:30.
 for(const d of ['2026-12-24','2027-01-05'])assert.equal(science(d,1050,1111),'late',d)
 

@@ -95,24 +95,39 @@
       "through": "2027-03-31"
     },
     "prefart": {
-      "source": "https://gofukuoka.jp/spots/detail/26821",
-      "at": "2026-12-14",
-      "last": 30
+      "source": "https://fukuoka-kenbi.jp/floor-guide/",
+      "at": "2026-12-24",
+      "shift": "weekday"
     },
     "disaster": {
       "source": "https://www.city.fukuoka.lg.jp/syobo/bousai_suishin/bousaicenter/centerinfo4.html",
-      "at": "2026-12-14",
-      "last": 30
+      "at": "2026-12-24",
+      "shift": "tomorrow"
     },
     "porttower": {
-      "source": "https://yokanavi.com/spots/27014",
-      "at": "2026-12-14",
-      "last": 20
+      "source": "https://www.city.fukuoka.lg.jp/kowan/somu/hakata-port/port_museum.html",
+      "at": "2026-12-24",
+      "shift": "weekday"
     },
     "machiya": {
       "source": "https://yokanavi.com/spots/26812",
       "at": "2026-12-14",
       "last": 30
+    },
+    "brick": {
+      "source": "https://gofukuoka.jp/spots/detail/26950",
+      "at": "2026-12-24",
+      "shift": "tomorrow"
+    },
+    "kihin": {
+      "source": "https://www.fukuokaken-kihinkan.jp/access.html",
+      "at": "2026-12-24",
+      "shift": "tomorrow"
+    },
+    "mamor": {
+      "source": "https://www.city.fukuoka.lg.jp/m-room/guide/001.html",
+      "at": "2026-12-24",
+      "shift": "weekday"
     }
   },
   "exceptions": [
@@ -462,6 +477,78 @@
       "source": "https://www.city.fukuoka.lg.jp/syobo/bousai_suishin/bousaicenter/centerinfo4.html",
       "at": "2026-12-23",
       "status": "closed"
+    },
+    {
+      "id": "prefart",
+      "from": "2026-12-28",
+      "to": "2027-01-04",
+      "source": "https://fukuoka-kenbi.jp/floor-guide/",
+      "at": "2026-12-24",
+      "status": "closed"
+    },
+    {
+      "id": "acros",
+      "from": "2026-12-29",
+      "to": "2027-01-03",
+      "source": "https://www.acros.or.jp/news/2550.html",
+      "at": "2026-12-24",
+      "status": "closed"
+    },
+    {
+      "id": "porttower",
+      "from": "2026-12-29",
+      "to": "2027-01-03",
+      "source": "https://www.city.fukuoka.lg.jp/kowan/somu/hakata-port/port_museum.html",
+      "at": "2026-12-24",
+      "status": "closed"
+    },
+    {
+      "id": "machiya",
+      "from": "2026-12-29",
+      "to": "2026-12-31",
+      "source": "https://www.city.fukuoka.lg.jp/d1w_reiki/reiki_honbun/q003RG00000601.html",
+      "at": "2026-12-24",
+      "status": "closed"
+    },
+    {
+      "id": "machiya",
+      "from": "2027-03-22",
+      "to": "2027-03-22",
+      "source": "https://www.city.fukuoka.lg.jp/d1w_reiki/reiki_honbun/q003RG00000601.html",
+      "at": "2026-12-24",
+      "status": "open"
+    },
+    {
+      "id": "machiya",
+      "from": "2027-03-23",
+      "to": "2027-03-23",
+      "source": "https://www.city.fukuoka.lg.jp/d1w_reiki/reiki_honbun/q003RG00000601.html",
+      "at": "2026-12-24",
+      "status": "closed"
+    },
+    {
+      "id": "mamor",
+      "from": "2027-01-13",
+      "to": "2027-01-13",
+      "source": "https://www.city.fukuoka.lg.jp/m-room/guide/001.html",
+      "at": "2026-12-24",
+      "status": "closed"
+    },
+    {
+      "id": "mamor",
+      "from": "2027-03-24",
+      "to": "2027-03-24",
+      "source": "https://www.city.fukuoka.lg.jp/m-room/guide/001.html",
+      "at": "2026-12-24",
+      "status": "closed"
+    },
+    {
+      "id": "disaster",
+      "from": "2027-07-21",
+      "to": "2027-08-31",
+      "source": "https://www.city.fukuoka.lg.jp/syobo/bousai_suishin/bousaicenter/centerinfo4.html",
+      "at": "2026-12-24",
+      "status": "open"
     }
   ]
 }

@@ -139,7 +139,7 @@ const kidsOnly=p=>p.extra?.age?.value==='preschool'||['aikuru','anpan','kidzania
 // Wording for a family with children, and for everyone else.
 const who=(family,solo)=>tr(plan.kids?family:solo);
 // Usual closure on a date: weekly day, official yearly or dated closures, nth weekday, month end.
-// Holiday shifts are not computed; their notes show in the place detail.
+// Holiday shifts apply where calendar.json gives the place a shift; otherwise their notes show in the place detail.
 function closed(p,date){
  // Callers like stops.some(closed) pass an index as the second argument: only a date string counts.
  if(typeof date!=='string')date=plan.date;
@@ -147,7 +147,7 @@ function closed(p,date){
  const override=ruleFor(p,date)
  if(override)return ['partial','closed'].includes(override.status)
  const off=p.extra?.closed?.value
- if(off===date||off?.startsWith('weekly:')&&off.slice(7).split(',').includes(String(wd)))return true
+ if(off===date||off?.startsWith('weekly:')&&!calendarData.policies[p.id]?.shift&&off.slice(7).split(',').includes(String(wd)))return true
  if(!eligibleDay(p,date))return true;
  if(weeklyOff(p,date))return true;
  if(c.off?.some(r=>{const [a,b=a]=r.split('~'),v=a.length>5?date:md;return a<=b?v>=a&&v<=b:v>=a||v<=b}))return true;
@@ -1254,7 +1254,7 @@ function eligibleDay(p,date){
  }
  if(['brick','mamor','disaster','kihin','prefart'].includes(p.id)){
   if(p.id==='disaster'&&md>='07-21'&&md<='08-31')return true
-  if(dow===1||p.id==='mamor'&&dow===2||p.id==='disaster'&&dow===2&&addDays(date,7).slice(5,7)!==md.slice(0,2))return false
+  if(p.id==='disaster'&&dow===2&&last)return false
   if(p.id==='kihin')return md>'01-03'&&md<'12-29'
   return p.id==='prefart'||md>'01-04'&&md<'12-28'
  }

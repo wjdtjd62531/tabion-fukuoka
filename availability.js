@@ -12,15 +12,18 @@ function ruleFor(p,d,scope='visit'){
  return rulesByPlace.get(p.id)?.find(r=>(r.scope||'visit')===(scope==='main'?'visit':scope)&&r.from<=d&&d<=r.to)
 }
 function weeklyOff(p,date){
- if(!p.closed)return false
- const shift=calendarData.policies[p.id]?.shift
- if(!shift)return dayOf(date)===p.closed
- if(dayOf(date)===p.closed&&!jpDays.has(date))return true
+ // Weekly days come from the guide entry, or from the public record once a place has a holiday rule.
+ const shift=calendarData.policies[p.id]?.shift,listed=p.extra?.closed?.value
+ const days=p.closed?[p.closed]:shift&&listed?.startsWith('weekly:')?listed.slice(7).split(',').map(Number):[]
+ if(!days.length)return false
+ const on=d=>days.includes(dayOf(d))
+ if(!shift)return on(date)
+ if(on(date)&&!jpDays.has(date))return true
  if(shift==='weekday'&&jpDays.has(date))return false
  for(let i=1;i<=7;i++){
   const prev=addDays(date,-i)
   if(!jpDays.has(prev))break
-  if(dayOf(prev)===p.closed)return true
+  if(on(prev))return true
   if(shift==='tomorrow')break
  }
  return false

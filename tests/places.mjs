@@ -100,8 +100,9 @@ assert.deepEqual(copy(t=>{t.approved='2026-12-23'})().aikuru,draft.places.aikuru
 for(const f of [t=>{t.places.art.partner='x'},t=>{t.places.art.fit=[1,1,1,3]},t=>{t.places.okura=t.places.art},t=>{delete t.places.art},t=>{t.places.art.source=''},t=>{t.sponsor=1}])assert.throws(copy(f),/fit:/)
 assert.equal(run(`(()=>{evidence.fit=${table};const f=()=>JSON.stringify(Object.values(db).map(fitOf));const all=['',...lodgings.map(h=>h.id)].map(base=>withPlan({...defaults,base},f));evidence.fit={};return new Set(all).size})()`),1)
 // A main place lifts a day, so ages 4-6 and 7+ are not handed the same plans, and it never costs a nap or a meal.
+// Sampled over 56 days: in the first 14 the whole difference came from 2027-01-12, now a shifted closing day.
 const lift=(points,fit)=>JSON.parse(run(`(()=>{evidence.fit=${fit};rules.main=${points};recommendCache.clear();const out=[]
- for(let i=0;i<14;i++)for(const rain of [false,true])for(const age of [0,1,2,3])withPlan({...defaults,base:'okura',age,rain,date:addDays('2027-01-05',i),${nap}},()=>{const r=recommend();out.push({age,main:r.stops.some(p=>fitOf(p)===2),ids:r.stops.map(p=>p.id).join(),worse:r.tier[0]+r.tier[1]})})
+ for(let i=0;i<56;i++)for(const rain of [false,true])for(const age of [0,1,2,3])withPlan({...defaults,base:'okura',age,rain,date:addDays('2027-01-05',i),${nap}},()=>{const r=recommend();out.push({age,main:r.stops.some(p=>fitOf(p)===2),ids:r.stops.map(p=>p.id).join(),worse:r.tier[0]+r.tier[1]})})
  evidence.fit={};return JSON.stringify(out)})()`))
 const points=run('rules.main'),flat=lift(0,table),lifted=lift(points,table),mains=l=>l.filter(x=>x.main).length
 const shared=l=>l.filter(x=>x.age===2).filter((x,i)=>x.ids===l.filter(y=>y.age===3)[i].ids).length

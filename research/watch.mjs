@@ -43,7 +43,7 @@ async function read(url){
   const found=times(text)
   // Only times, dates and dated file names, so a new banner does not count as a change.
   const dates=text.match(/\d{1,2}月\d{1,2}日|\d{4}[/.]\d{1,2}[/.]\d{1,2}/g)||[]
-  const files=[...html.matchAll(/(?:src|href)=["'][^"'?]*?([^/"'?]*\d{8}[^/"'?]*\.(?:jpe?g|png|pdf))/gi)].map(m=>m[1])
+  const files=[...html.matchAll(/(?:src|href)=["'][^"'?]*?([^/"'?]*(?<![0-9a-f])20\d\d(?:0[1-9]|1[0-2])(?:0[1-9]|[12]\d|3[01])(?![0-9a-f])[^/"'?]*\.(?:jpe?g|png|pdf))/gi)].map(m=>m[1])
   const mark=createHash('sha256').update(JSON.stringify([[...found].sort((a,b)=>a-b),[...new Set(dates)].sort(),[...new Set(files)].sort()])).digest('hex').slice(0,16)
   return {found,mark}
  }catch(e){return {error:e.cause?.code||e.name}}

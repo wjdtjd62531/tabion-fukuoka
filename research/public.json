@@ -3350,8 +3350,8 @@
  {
   "id": "porttower",
   "kind": "official",
-  "at": "2026-12-14",
-  "source": "https://yokanavi.com/spots/27014",
+  "at": "2026-12-24",
+  "source": "https://www.city.fukuoka.lg.jp/kowan/somu/hakata-port/port_museum.html",
   "key": "hours",
   "note": "最終入館19:40|마지막 입장 19:40|Last admission 19:40",
   "s": "yes",
@@ -3360,8 +3360,8 @@
  {
   "id": "porttower",
   "kind": "official",
-  "at": "2026-12-14",
-  "source": "https://yokanavi.com/spots/27014",
+  "at": "2026-12-24",
+  "source": "https://www.city.fukuoka.lg.jp/kowan/somu/hakata-port/port_museum.html",
   "key": "closed",
   "note": "水曜、休日なら翌平日|수요일, 공휴일이면 다음 평일|Wed or next weekday if holiday",
   "s": "yes",
@@ -3408,8 +3408,8 @@
  {
   "id": "machiya",
   "kind": "official",
-  "at": "2026-12-14",
-  "source": "https://yokanavi.com/spots/26812",
+  "at": "2026-12-24",
+  "source": "https://www.city.fukuoka.lg.jp/d1w_reiki/reiki_honbun/q003RG00000601.html",
   "key": "closed",
   "note": "第4月曜、祝休日なら翌平日|넷째 월요일, 공휴일이면 다음 평일|Fourth Monday or next weekday on holidays",
   "s": "yes"
@@ -4208,8 +4208,8 @@
   "id": "kihin",
   "key": "closed",
   "kind": "official",
-  "at": "2026-12-23",
-  "source": "https://www.fukuokaken-kihinkan.jp/hall.html",
+  "at": "2026-12-24",
+  "source": "https://www.fukuokaken-kihinkan.jp/access.html",
   "s": "yes",
   "note": "月曜と12月29日～1月3日は休館|월요일과 12월 29일~1월 3일 휴관|Closed Mondays and 29 Dec to 3 Jan",
   "value": "weekly:1"
