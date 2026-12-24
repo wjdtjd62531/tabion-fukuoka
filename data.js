@@ -160,6 +160,7 @@ const rules={
   winter:[12,1,2],// months with no outdoor stroller nap
   hotelMin:60,    // shortest nap worth going back to the hotel for
   roundTrip:40,   // longest trip from the previous stop to the hotel and back, minutes
+  before:60,      // assumption: without a stay, leaving this close to the nap means the nap comes first
   homeBuffer:30,  // without a stay: a day this long before the nap leaves time to get back
   afternoon:[1,2,2,2] // most stops after the nap, by age group
  },
@@ -184,6 +185,7 @@ const rules={
   first:60,       // leave this much later for the first stop
   next:20         // wait at the door of a later stop
  },
+ evening:1260,   // assumption: on a day planned from now on, visits with a child under 7 end by 21:00
  // Days a check stays current: seen on site, or published by the venue. warn: listed for rechecking this long before the end.
  fresh:{field:90,official:180,warn:45}
 };

@@ -190,7 +190,7 @@ svg.art[aria-hidden=true],.portal svg[aria-hidden=true]{width:32px;height:32px}
 .care dd{flex:1;min-width:160px}
 .visitflow{display:flex;flex-wrap:wrap;gap:8px}
 .visitflow button{flex:1 1 144px}
-.now{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.now{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
 .now button{flex-direction:column;min-height:72px;padding:8px 4px}
 .plain li,.todayList li{display:flex;gap:12px;align-items:center;min-height:44px;padding:4px 0;border-top:1px solid var(--line)}
 .plain li>span,.todayList li>span{flex:1;min-width:0}
@@ -275,6 +275,8 @@ dialog>*+*{margin-top:12px}
 .sosLinks,.dayTools,.editTools{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
 .sosLinks a{display:inline-flex;align-items:center;gap:8px;min-height:44px}
 .sosChoices,.deskgrid,.kidnav,.playgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.showcard{display:grid;align-content:center;gap:24px;min-height:calc(100dvh - 160px);padding:16px;border-radius:var(--r2);background:var(--brand-wash);text-align:center}
+.showcard p{word-break:normal;overflow-wrap:break-word;text-wrap:balance;font-size:var(--xxl);line-height:1.35;font-weight:700}
 .deskcard{padding:16px;border-radius:var(--r2);background:var(--brand-wash)}
 .deskcard p{font-size:var(--lg);line-height:1.6;font-weight:600}
 .activity{display:flex;gap:8px;align-items:center}

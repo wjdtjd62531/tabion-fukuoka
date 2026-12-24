@@ -1,10 +1,9 @@
 # TABION project rules
 
 ## Product (판단이 애매할 때의 기준)
-TABION은 아이와 다니는 가족의 하루를 시설 근거와 함께 짜고, 가족이 직접 고치고, 당일에 틀어지면 바로 다시 맞추는 웹앱이다.
-"AI 추천 앱"이 아니라 판단 근거와 통제권을 가족에게 주는 도구다. 자동 추천은 시작점이고, 가족이 고친 일정이 항상 우선한다.
-주 이용자는 영유아를 동반한 한국인 가족이고, 유모차를 밀며 한 손으로 휴대폰을 본다.
-위 문장에 기여하지 않는 기능은 추가하지 않는다.
+TABION은 갈 곳을 어디서 정했든, 아이와 움직이는 하루가 끊기지 않게 돕는 후쿠오카 여행 웹앱이다. 언제 나설지, 어디서 쉬고 먹이고 갈아입힐지, 틀어지면 무엇을 줄일지를 확인된 시설 정보로 알려 준다.
+길찾기, 예약, 장소 발굴은 다른 앱에 넘긴다. 자동 추천은 시작점이고 가족이 고친 일정이 우선한다. 아이 없는 여행도 같은 화면으로 지원하지만 우선순위는 0~6세 동반 가족이다.
+출발 전 / 처음 여는 당일 / 급할 때 / 틀어졌을 때, 이 네 순간 중 하나를 좋게 하지 않는 기능은 추가하지 않는다. 도시 이름·좌표·연락처를 코드에 새로 박지 않고 자료 파일에 둔다.
 
 ## Neutrality
 - 어떤 업체도 추천·정렬·시설 상태·경고에 영향을 줄 수 없다. recommend() reads place facts and the family's conditions only.
@@ -41,9 +40,9 @@ TABION은 아이와 다니는 가족의 하루를 시설 근거와 함께 짜고
   node research/impact.mjs > research/FIELD-RESULTS.md
   node research/geo-audit.mjs > research/GEO-AUDIT.md
   node research/assets.mjs && node tests/assets.mjs && node tests/style-audit.mjs
-  node tests/build-consistency.mjs && node tests/evidence.mjs && node tests/recommendation.mjs
+  node tests/build-consistency.mjs && node tests/evidence.mjs && node tests/recommendation.mjs && node tests/solo.mjs
   node tests/breaks.mjs && node tests/flight.mjs && node tests/font.mjs && node tests/places.mjs && node research/gate.mjs
-  python tests/browser.py && python tests/stays.py && python tests/layout.py && python tests/pilot.py && python tests/update.py
+  python tests/browser.py && python tests/stays.py && python tests/home.py && python tests/today.py && python tests/layout.py && python tests/pilot.py && python tests/update.py
   git diff --check
 - Report in Korean: 변경한 것 / 실행한 검사와 결과 / 확인하지 못한 것. Do not claim real-device or production checks you did not run.
 - Do not push, merge, or deploy.

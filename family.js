@@ -116,7 +116,7 @@ function kidScreen(title,body,voice){
 }
 function playRoute(id){
  const update={interest:playPlaces[id][2],focus:id,manual:null,mealId:'',pick:''}
- const trip=withPlan({...plan,...update},()=>recommend())
+ const trip=withPlan(onward({...plan,...update,kept:null}),()=>recommend())
  return {update,trip,ok:trip.stops.includes(db[id])}
 }
 function kidAction(d){
@@ -208,14 +208,21 @@ const deskCards=[
  ['座れる場所|앉아서 쉴 곳|Somewhere to sit|可以坐下休息的地方','近くに座って休める場所はありますか。'],
  ['スーツケースの預かり|짐 맡기기|Leaving luggage|寄存行李','スーツケースを預かっていただけますか。預けられる時間と料金も教えてください。'],
  ['タクシー|택시 부르기|Calling a taxi|出租车','タクシーをお願いできますか。'],
- ['体調不良|몸이 안 좋을 때|Feeling unwell|身体不适','体調が悪いです。近くで今、診てもらえる医療機関を教えていただけますか。']
+ ['体調不良|몸이 안 좋을 때|Feeling unwell|身体不适','体調が悪いです。近くで今、診てもらえる医療機関を教えていただけますか。'],
+ ['まいごのとき|길을 잃었어요|I am lost|走失时','まいごになりました。家族をさがしています。']
 ]
+// For a child to hand to an adult. The stay's name goes in, never the child's name or a phone number.
+const lostCard=deskCards.length-1
+function lostText(){
+ const stay=baseOf()
+ return deskCards[lostCard][1]+(stay?.type==='hotel'?`<br>泊まっているホテルは「${stay.names[0]}」です。ホテルに連絡していただけますか。`:'<br>近くの交番に連絡していただけますか。')
+}
 const soloCards=[16,17,18,19,2,6]
 function desk(i=0){
  const list=plan.kids?[...deskCards.keys()]:soloCards
  if(!list.includes(i))i=list[0]
  familyDialog(tr('スタッフへのお願い|직원에게 보여주세요|Show staff'),
- '<div class="deskcard"><small>日本語</small><p lang="ja">'+deskCards[i][1]+'</p></div><div class="deskgrid">'+list.map(j=>'<button data-desk="'+j+'" aria-pressed="'+(i===j)+'">'+tr(deskCards[j][0])+'</button>').join('')+'</div><small>'+tr('対応の可否は施設ごとに異なります。|시설마다 제공 여부가 달라요. 요청이나 예약이 전송되지는 않아요.|Availability varies. No request or booking is sent.')+'</small>')
+ (i===lostCard?'<div class="showcard" lang="ja"><p>'+lostText()+'</p></div>'+(baseOf()?.type==='hotel'?'':'<small>'+tr('宿を選ぶと、宿の名前も入ります。|숙소를 정하면 숙소 이름도 들어가요.|Choose a stay and its name goes in too.|确定住处后会加上住处名称。')+'</small>'):'<div class="deskcard"><small>日本語</small><p lang="ja">'+deskCards[i][1]+'</p></div>')+'<div class="deskgrid">'+list.map(j=>'<button data-desk="'+j+'" aria-pressed="'+(i===j)+'">'+tr(deskCards[j][0])+'</button>').join('')+'</div><small>'+tr('対応の可否は施設ごとに異なります。|시설마다 제공 여부가 달라요. 요청이나 예약이 전송되지는 않아요.|Availability varies. No request or booking is sent.')+'</small>')
 }
 function readLocal(key){try{return localStorage.getItem('tabion.'+key)||''}catch{return ''}}
 function writeLocal(key,value){try{localStorage.setItem('tabion.'+key,value);return true}catch{return false}}
@@ -338,12 +345,14 @@ function questionAction(d){
 }
 // One saved day per date.
 function finishQuestions(){
+ const at=new Date(),now=nowJST(at) // read once, so the date and the time belong together
+ refreshDay(at)
  Object.assign(plan,{play:true,kept:null,again:null},plan.kids?{needs:nursing()?[...defaults.needs]:defaults.needs.filter(k=>k!=='n'),feed:nursing()||youngest()>1?180:0}:{needs:['r']})
  const first=plan.date
  // In date order: each day skips the places already stored for the days before it.
  for(let d=first;d<=ask.end;d=addDays(d,1))delete days[d]
  for(let d=first;d<=ask.end;d=addDays(d,1)){
-  const day={...familyOf(plan),date:d,...flightDay(d===first&&ask.land,d===ask.end&&ask.takeoff)}
+  const day=leaveNow({...familyOf(plan),date:d,...flightDay(d===first&&ask.land,d===ask.end&&ask.takeoff)},now)
   withPlan(day,()=>{
    const ids=recommend().stops.map(p=>p.id)
    if(ids.length)day.kept=ids
@@ -468,7 +477,7 @@ function discover(){
 }
 function previewTheme(key){
  const update={interest:key,rain:key==='rain'||plan.rain,manual:null,focus:'',omit:[],pick:'',mealId:'',delays:{},kept:null}
- const rows=withPlan({...plan,...update},()=>{const {stops}=recommend();return stops.some(likes)?schedule(stops).rows:[]})
+ const rows=withPlan(onward({...plan,...update}),()=>{const {stops}=recommend();return stops.some(likes)?schedule(stops).rows:[]})
  familyDialog(tr(interests[key][0]),`<p class="lead">${md(plan.date)}</p>
  ${rows.length?`<ol class="plain">${rows.map(r=>`<li><b>${clock(r.arrive)}</b><span>${name(r.p)}</span></li>`).join('')}</ol>
  <p>${tr('この日の行き先が変わります。訪問記録は残り、元に戻せます。|이날 방문지가 바뀌어요. 방문 기록은 남고, 되돌릴 수 있어요.|This replaces the day’s stops. Your visits stay, and you can undo it.|将替换当天的地点。到访记录会保留，也可以撤销。')}</p>
@@ -580,7 +589,7 @@ function mealDetails(id){
  const f=evidence.restaurants.find(x=>x.id===id),p=byId(f.parent)
  screen={key:'dish:'+id,fn:()=>mealDetails(id)}
  familyDialog(name(f),`<div data-restaurant="${id}">${venueHead(f)}<div class="bookline"><button data-place="${p.id}">${name(p)} · ${f.floor} ↗</button>${keepButton(f)}</div>
- <p lang="ja">${f.names[0]}</p><p>${tr(f.note)}</p><small>${tr('価格・対象年齢・アレルギーは店舗でご確認ください。|가격·대상 연령·알레르기는 매장에 확인하세요.|Check prices, ages and allergens with the venue.')}<br><a href="${f.source}" target="_blank" rel="noopener">${tr(originLabels.official)} ↗</a> · ${f.at}</small>
+ <p lang="ja">${f.names[0]}</p>${showButton(f.id)}<p>${tr(f.note)}</p><small>${tr('価格・対象年齢・アレルギーは店舗でご確認ください。|가격·대상 연령·알레르기는 매장에 확인하세요.|Check prices, ages and allergens with the venue.')}<br><a href="${f.source}" target="_blank" rel="noopener">${tr(originLabels.official)} ↗</a> · ${f.at}</small>
  ${plan.kids?`<button data-desk="8">${tr(deskCards[8][0])} · 日本語</button><button data-desk="15">${tr('子ども用の椅子を聞く|아동 의자 문의 카드|Ask about high chairs')}</button>`:''}
  ${p.type==='hotel'?'':`<button class="primary" data-meal="${f.id}">${md(plan.date)} · ${tr('食事を追加（45分）|식사 추가 (45분)|Add meal (45 min)')}</button>`}
  </div>`)
@@ -643,7 +652,7 @@ function copyDay(date,input){
  input.setCustomValidity(days[input.value]?tr('予定のない日を選んでください。|이미 일정이 있어요. 다른 날짜를 선택하세요.|That date already has a trip. Choose another day.'):'')
  if(!input.reportValidity())return
  const ids=withPlan(source,()=>recommend().stops.map(p=>p.id))
- const copy={...source,flight:'',date:input.value,delays:{},manual:ids,assist:false,omit:[],pick:'',focus:''}
+ const copy={...source,flight:'',from:'',date:input.value,delays:{},manual:ids,assist:false,omit:[],pick:'',focus:''}
  const issues=withPlan(copy,()=>constraints(schedule(ids.map(id=>db[id]))))
  if(ids.length>maxManual||withPlan(copy,()=>schedule(ids.map(id=>db[id])).end>=1440))issues.push(tr(emptyReason))
  if(issues.length){input.setCustomValidity(issues.join(' · '));input.reportValidity();return}

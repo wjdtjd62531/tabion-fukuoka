@@ -94,22 +94,23 @@ function visitAlerts(rows){
  }).join('')
 }
 function nextChoices(){
- if(moving())return `<p class="lead"><span class="badge cond">${tr(movingLabel)}</span></p><p>${tr('使える時間が2時間より短いため、行き先は入れていません。|쓸 수 있는 시간이 2시간보다 짧아 방문지를 넣지 않았어요.|Less than two hours are free, so no stops are planned.|可用时间不足2小时，因此没有安排地点。')}</p>`
- const options=[]
+ if(moving())return `<p class="lead"><span class="badge cond">${tr(movingLabel)}</span></p><p>${tr('使える時間が2時間より短いため、行き先は入れていません。|쓸 수 있는 시간이 2시간보다 짧아 방문지를 넣지 않았어요.|Less than two hours are free, so no stops are planned.|可用时间不足2小时，因此没有安排地点。')}</p>`+(plan.date===today?restOfToday():'')
+ const options=[],now=plan.date===today
  const check=update=>withPlan({...plan,pick:'',...update},()=>{
   const trip=recommend()
   return trip.stops.length&&(!plan.focus||trip.usingFocus)?trip.stops[0]:null
  })
  const waitLimit=90
- for(let delta=15;delta<=waitLimit&&mins(plan.start)+delta<1440;delta+=15){
-  const start=clock(mins(plan.start)+delta),p=check({start})
+ for(let delta=15;delta<=waitLimit&&mins(startOf())+delta<1440;delta+=15){
+  const start=clock(mins(startOf())+delta),p=check(setStart(start))
   if(p){options.push(`<button data-laterstart="${start}">${start} ${tr('出発|출발|start|出发')} · ${name(p)}</button>`);break}
  }
  if(plan.area){
   const p=check({area:0})
   if(p)options.push(`<button data-widearea>${tr('全エリア|전체 권역|All areas|全部区域')} · ${name(p)}</button>`)
  }
- if(!options.length){
+ // Today the way on is tomorrow's own day, below.
+ if(!options.length&&!now){
   for(let i=1;i<=7;i++){
    const date=addDays(plan.date,i)
    if(days[date])continue
@@ -119,7 +120,10 @@ function nextChoices(){
    if(p){options.push(`<button data-nextdate="${date}" data-depart="${departure}">${md(date)} ${departure} ${tr('新しい日程|새 일정|New day|新行程')} · ${name(p)}</button>`);break}
   }
  }
- return '<p class="warn">'+[md(plan.date),plan.walkOnly?tr('徒歩のみ|도보만|Walking only|仅步行'):'' ,plan.start,tr(areas[plan.area]),plan.rain?tr('屋内|실내|Indoors|室内'):'',plan.mustN?tr(tags.n):'',plan.mustR?tr(tags.r):'',plan.until,plan.focus&&db[plan.focus]?hoursLabel(db[plan.focus]):'',tr('条件を満たすコースがありません|조건과 운영시간을 충족하는 코스가 없어요|No matching route at this time|当前条件下无可用路线')].filter(Boolean).join(' · ')+'</p>'+options.join(' ')
+ const s=mins(startOf()),dusk=rules.breaks.dusk[+![11,12,1,2].includes(+plan.date.slice(5,7))]
+ const why=!now?'':plan.until&&mins(plan.until)-s<rules.flight.minDay?tr('帰着期限まで時間が足りません。|귀가 마감까지 시간이 부족해요.|Too little time before you have to be back.|距离返回时间不足。'):
+  s>=dusk?tr('遅い時間のため、今から行ける場所がありません。|늦은 시간이라 지금 갈 수 있는 곳이 없어요.|It is late, and no place fits from now.|时间已晚，现在没有合适的地点。'):''
+ return (why?`<p class="lead">${why}</p>`:'')+'<p class="warn">'+[md(plan.date),plan.walkOnly?tr('徒歩のみ|도보만|Walking only|仅步行'):'' ,startOf(),tr(areas[plan.area]),plan.rain?tr('屋内|실내|Indoors|室内'):'',plan.mustN?tr(tags.n):'',plan.mustR?tr(tags.r):'',plan.until,plan.focus&&db[plan.focus]?hoursLabel(db[plan.focus]):'',tr('条件を満たすコースがありません|조건과 운영시간을 충족하는 코스가 없어요|No matching route at this time|当前条件下无可用路线')].filter(Boolean).join(' · ')+'</p>'+options.join(' ')+(now?restOfToday():'')
 }
 // Confidence in one fact on a visit date. A: seen on site, B: venue publication,
 // C: out of date or conditions unclear (shown as 확인 필요), D: no source or conflicting (never used automatically).

@@ -138,7 +138,7 @@ with sync_playwright() as pw:
       })
       return n
     }"""))
-    assert ev("withPlan({...plan,focus:'art',date:'2026-12-16',start:'17:00'},()=>!recommend().stops.includes(db.art))")
+    assert ev("withPlan({...plan,focus:'art',date:'2026-12-16',start:'17:00',from:''},()=>!recommend().stops.includes(db.art))")
     assert ev("closed(db.higashiplay,'2026-12-18')&&!closed(db.higashiplay,'2026-12-16')")
     assert ev("withPlan({...defaults,age:3},()=>ageBlocked(db.seinanplay))")
     assert ev("level(db.canal,'s')===0")
@@ -269,9 +269,9 @@ with sync_playwright() as pw:
         click('form .primary')
         if i==6:
             # The only indoor stop opens at 10 in winter, more than an hour away. Require a valid, user-approved change.
-            assert ev("plan.start==='08:45'&&!recommend().stops.length")
+            assert ev("startOf()==='08:45'&&!recommend().stops.length")
             click('[data-laterstart="09:00"]')
-            assert ev("plan.start==='09:00'&&plan.area===4&&recommend().key==='marine'&&schedule(recommend().stops).rows[0].arrive===600")
+            assert ev("startOf()==='09:00'&&plan.area===4&&recommend().key==='marine'&&schedule(recommend().stops).rows[0].arrive===600")
         if i==8:
             p.wait_for_function("cache==='ready'")
             p.context.set_offline(True)
@@ -309,9 +309,9 @@ with sync_playwright() as pw:
         click('[data-need=n]')
         check()
         click('[data-close]')
-        start=ev('mins(plan.start)')
+        start=ev('mins(startOf())')
         click('[data-delay]')
-        assert ev('Object.values(plan.delays).includes(15)') or ev('mins(plan.start)')==start+15
+        assert ev('Object.values(plan.delays).includes(15)') or ev('mins(startOf())')==start+15
         click('.more:has(.todayList) summary')
         for stop in ev('recommend().stops.map(p=>p.id)'):
             click('.todayList [data-done="'+stop+'"]')

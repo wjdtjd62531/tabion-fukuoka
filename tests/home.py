@@ -39,7 +39,7 @@ with sync_playwright() as pw:
 
     # Times and dates come from lists and ranges that end. A stored time off the list is kept.
     assert not ev("['settingsView()'].some(f=>{eval(f);const n=dialog.querySelectorAll('[type=time]').length;dialog.close();return n})")
-    ev("plan.start='09:17';settingsView()")
+    ev("plan.start='09:17';plan.from='';settingsView()")
     times=ev("[...dialog.querySelector('[name=start]').options].map(o=>o.value)")
     assert p.input_value('[name=start]')=='09:17' and times==sorted(set(times)) and times[0]=='06:00' and times[-1]=='20:00',times
     p.click('dialog [data-close]');ev("plan.start=defaults.start;ask.land='00:30'")
