@@ -213,6 +213,7 @@ svg.art[aria-hidden=true],.portal svg[aria-hidden=true]{width:32px;height:32px}
 .event:has(.textlink){align-items:center}
 .leg{display:flex;align-items:center;gap:8px;min-height:44px;color:var(--sub);font-weight:400;text-decoration:none}
 .leg span{flex:1;min-width:0;text-decoration:underline}
+p.leg span{text-decoration:none}
 .tripNote{display:grid;justify-content:start;width:100%;text-align:left;white-space:pre-wrap;font-weight:400;background:var(--warn-bg);border-color:var(--warn-bg)}
 .checkrow{display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:8px 0;border-top:1px solid var(--line)}
 .checkrow>:last-child{display:flex;flex-wrap:wrap;gap:8px}

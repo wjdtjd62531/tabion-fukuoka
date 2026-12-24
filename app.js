@@ -346,7 +346,17 @@ function pickBase(near=false){
  const coordinates=()=>{const c=picker.getCenter();$('#coords').textContent=c.lat.toFixed(5)+','+c.lng.toFixed(5)}
  picker.on('move',coordinates);coordinates()
 }
-const baseOf=()=>privatePoint(plan.base)||db[plan.base]||lodgings.find(h=>h.id===plan.base)||null;
+// Stays assumed near a zone (research/zones.json) for families without one yet. They set travel and rest times only:
+// never a place to navigate to, and a real stay replaces them.
+const assumedStay='{}付近の宿と想定|{} 근처 숙소로 가정|Assumed stay near {}|假定住在{}附近'
+const zoneStays=new Map(Object.entries(evidence.zones?.stays||{}).map(([z,near])=>{
+ const id='zone:'+z,names=near.split('|')
+ return [id,{id,type:'zone',near,point:evidence.zones.zones[z],names:assumedStay.split('|').map((t,i)=>t.replace('{}',names[i]))}]
+}))
+const baseOf=()=>privatePoint(plan.base)||zoneStays.get(plan.base)||db[plan.base]||lodgings.find(h=>h.id===plan.base)||null;
+// realBase: a start point that can be navigated to. knownStay: a real stay the family can go back and rest in.
+const realBase=()=>{const b=baseOf();return b&&b.type!=='zone'?b:null}
+const knownStay=()=>{const b=stayBase();return b&&b.type!=='zone'?b:null}
 // Walking metres from the OSRM table, or straight line × 1.3 where the table has no entry.
 const metres=(a,b)=>a===b?0:Number.isFinite(walk(a.id,b.id))?walk(a.id,b.id):Math.round(distance(a,b)*1300);
 // Design values until timed on site: stroller walk 50 m/min; transit 15 min access + 2.5 min/km.
@@ -369,7 +379,7 @@ function measureLeg(a,b){
 // pos is the stop an event is listed after (-1 before the first stop).
 // With a stay as the base, the family goes back for the nap before the first visit that would run into it
 // (rest.after = number of stops before the nap). A day that simply ends before nap time naps there too (rest.closing).
-const stayBase=()=>{const b=baseOf();return b&&(b.type==='hotel'||b.type==='pin')?b:null}
+const stayBase=()=>{const b=baseOf();return b&&['hotel','pin','zone'].includes(b.type)?b:null}
 // Playgrounds and seats from map data. Nobody has checked them on site, and the app says so.
 const spots=key=>(evidence.nearby?.[key]||[]).map(([lat,lon,osm,names])=>({id:'osm:'+osm,osm,type:'pin',point:[lat,lon],names}));
 const playgrounds=spots('play'),seats=spots('seats'),toilets=spots('toilets');
@@ -379,6 +389,7 @@ const spotLink=(from,q,label=spotName(q))=>`<a class="textlink" target="_blank" 
 const seatLabel='ベンチ・あずまや|벤치·쉼터|Bench or shelter|长椅·凉亭';
 // A seat close to the straight line between two stops, as near the middle as possible.
 function seatBetween(a,b){
+ if(a.type==='zone'||b.type==='zone')return;
  const d=distance(a,b),off=q=>Math.abs(distance(a,q)-distance(q,b));
  return seats.filter(q=>distance(a,q)+distance(q,b)-d<=rules.breaks.seat&&Math.min(distance(a,q),distance(q,b))>=d/4).sort((x,y)=>off(x)-off(y))[0];
 }
@@ -682,12 +693,15 @@ function wantMain(){
 }
 const walkMetres=day=>[...day.rows.map(r=>r.leg),day.home,day.rest?.leg].reduce((n,l)=>n+(l?.walking?l.m:0),0)
 const indoorCount=stops=>stops.filter(p=>indoor.has(p.id)).length
+// A trip of several days: a saved day next to this one, or dates about to be planned after it.
+let tripAhead=false
+const multiDay=()=>tripAhead||!!(days[addDays(plan.date,1)]||days[addDays(plan.date,-1)])
 // One screen asks for the same day several times: reuse the answer while nothing it depends on changes.
 const recommendCache=new Map()
 function recommend(){
  if(custom())return manualTrip();
  if(moving())return {stops:[],options:[],focus:null,usingFocus:false,missing:[],checks:[],links:[],why:tr(movingLabel),key:''};
- const key=JSON.stringify([{...plan,play:false},[...tripUsed()],wantMain(),lang,today])
+ const key=JSON.stringify([{...plan,play:false},[...tripUsed()],wantMain(),multiDay(),lang,today])
  let v=recommendCache.get(key)
  if(!v){
   if(recommendCache.size>=32)recommendCache.clear()
@@ -734,6 +748,11 @@ function search(){
  const groups=area?[districts[area],...nearbyGroups]:[...corridors,...nearbyGroups];
  if(usingFocus&&!area&&!groups.some(g=>g.includes(focus.id)))groups.push([focus.id]);
  const unique=new Map(),seen=new Set();
+ // On a trip of several days a 2–3 year old's day holds less (two before the nap, one after), so the first
+ // day does not use up the places near the stay. A route already saved is rated as it is.
+// Not on a rainy day: with fewer places indoors the cap left the second afternoon empty.
+ // ponytail: a fixed cap; share places between dates properly if longer trips still run out.
+ const spread=napDay&&age===1&&!rain&&multiDay(),saved=plan.kept?.join()
  // Compare the whole trip first, then local support, age, walking burden and variety.
  function rate(stops){
   if(usingFocus&&!stops.includes(focus))return;
@@ -747,6 +766,7 @@ function search(){
    const later=day.rest?stops.length-day.rest.after:day.rows.filter(r=>r.arrive>=napStart+plan.napMin).length;
    const asleep=!day.rest&&day.events.some(e=>e.type==='nap'&&e.ok&&e.mode==='stroller');
    if(later>afternoon||stops.length-later-asleep>limit)return
+   if(spread&&key!==saved&&(later>1||stops.length-later-asleep>2))return
   }else if(stops.length>limit)return
   const checks=coverage(stops);
   const missing=checks.filter(c=>c.best<=0).map(c=>c.k);
@@ -913,6 +933,7 @@ const segment=(key,value,label,on)=>`<label><input type="radio" name="${key}" va
 const napOptions=()=>napLengths.map(v=>`<option value="${v}" ${plan.napMin===v?'selected':''}>${v?v+tr(perMin):who(...napWords.none)}</option>`).join('');
 const stayOptions=empty=>`<option value="">${tr(empty)}</option>
  ${privatePoint(plan.base)?`<option selected value="${plan.base}">${name(baseOf())} · ${plan.base.slice(4)}</option>`:''}
+ <optgroup label="${tr('宿が未定なら|숙소가 미정이면|No stay yet|住处未定')}">${[...zoneStays.values()].map(z=>`<option value="${z.id}" ${plan.base===z.id?'selected':''}>${name(z)}</option>`).join('')}</optgroup>
  <optgroup label="${tr('宿|숙소|Stays')}">${lodgings.map(h=>`<option value="${h.id}" ${plan.base===h.id?'selected':''}>${name(h)}</option>`).join('')}</optgroup>`;
 const check=(key,label)=>`<label class="check"><input type="checkbox" name="${key}" ${plan[key]?'checked':''}><span>${tr(label)}</span></label>`;
 const buggyLabel='ベビーカーを使います|유모차를 가져가요|We bring a stroller|携带婴儿车';
@@ -963,7 +984,7 @@ function settingsView(){
 }
 function directions(a,b){
  const place=p=>encodeURIComponent(p.type==='pin'?p.point.join(','):p.names[0]+' '+(p.address||'福岡'));
- return 'https://www.google.com/maps/dir/?api=1'+(a?'&origin='+place(a):'')+'&destination='+place(b);
+ return 'https://www.google.com/maps/dir/?api=1'+(a&&a.type!=='zone'?'&origin='+place(a):'')+'&destination='+place(b);
 }
 function routeBox(){
  return `<div id="map"></div><div class="credits"><a href="https://openfreemap.org/">OpenFreeMap</a> · <a href="https://openmaptiles.org/">© OpenMapTiles</a> · <a href="https://www.openstreetmap.org/copyright">© OpenStreetMap contributors</a></div>`;
@@ -975,7 +996,10 @@ const sosTitle='いま必要|지금 필요해요|Need it now';
 const legHow=leg=>leg.walking?tr('徒歩|도보|Walk')+' '+km(leg.m):leg.known?tr(leg.known.via):tr('公共交通・タクシー推奨|대중교통·택시 권장|Transit or taxi advised');
 function legRow(a,b,leg){
  if(!leg)return '';
- return `<a class="leg" target="_blank" rel="noopener" href="${directions(a,b)}">${icon(leg.walking?'route':'train')}<span>${legHow(leg)} · ${tr(about)}${leg.min}${tr(perMin)}</span>${icon('external')}</a>${walkBreak(a,b,leg)}`;
+ const text=`${icon(leg.walking?'route':'train')}<span>${legHow(leg)} · ${tr(about)}${leg.min}${tr(perMin)}</span>`;
+ // From or to an assumed stay there is nothing to navigate to.
+ if(a.type==='zone'||b.type==='zone')return `<p class="leg">${text}</p>`;
+ return `<a class="leg" target="_blank" rel="noopener" href="${directions(a,b)}">${text}${icon('external')}</a>${walkBreak(a,b,leg)}`;
 }
 function eventRows(day,pos){
  return day.events.filter(e=>e.pos===pos&&!(e.type==='nap'&&day.rest&&e.status==='ok')).map(e=>{
@@ -1025,15 +1049,16 @@ function tripView(){
  const nap=day.events.find(e=>e.type==='nap');
  // Offered only when it changes something.
  const breaks=d=>d.events.some(isBreak),canBreak=plan.play?breaks(day):breaks(withPlan({...plan,play:true},()=>schedule(stops)));
- const baseName=base&&(base.type==='pin'?name(base):`<button class="textlink" data-place="${base.id}">${name(base)}</button>`);
+ const baseName=base&&(['pin','zone'].includes(base.type)?name(base):`<button class="textlink" data-place="${base.id}">${name(base)}</button>`);
  return `${dayBar()}${tipCard()}${hotelBanner()}${familyCard(stops)}
  <div class="split"><section id="result"><h1>${md(plan.date)}</h1>
  ${stops.length?`<p class="lead">${clock(day.start)} → ${clock(day.end)} · ${stops.length}${tr('か所|곳| stops')} <span class="badge">${tr(estimate)}</span></p>`:''}
  ${flightNote()}
  ${laterNote(day)}
  ${day.half?`<p class="lead"><span class="badge cond">${tr('午前だけのお出かけ|오전만 다녀오는 일정|Morning outing only|仅上午出行')}</span></p>`:''}
+ ${zonePick(day)}
  ${chosen&&options.length>1?`<p class="aside">${tr(chosen.label)} · ${tr('徒歩 |걷는 거리 |Walking |步行 ')}${km(walkMetres(day))} · ${tr('屋内 |실내 |Indoors |室内 ')}${indoorCount(stops)}/${stops.length}${nap?' · '+napHead(nap):''}</p>`:''}
- ${noAfternoon?`<p class="aside">${noAfternoon}</p>`:''}
+ ${afternoonCard(stops,day,noAfternoon)}
  ${noMain?`<p class="aside">${noMain}</p>`:''}
  ${plan.again?`<p class="warn">${tr('他の日の日程が変わり、場所が重なっています。|다른 날 일정이 바뀌어 겹치는 곳이 있어요.|Another day changed and now shares a place.|其他日期的行程已变更，地点有重复。')} <button data-again>${tr('おすすめを取り直す|다시 추천받기|Suggest again|重新推荐')}</button></p>`:
  repeated.length&&!custom()?`<p class="aside">${tr('他に合う場所がないため、もう一度入れています：|다른 후보가 부족해 다시 넣었어요 · |Repeated for lack of other options: |没有其他合适地点，再次安排：')}${repeated.map(name).join(' · ')}</p>`:''}
@@ -1148,11 +1173,42 @@ function stayFilters(){
  <label class="field">${tr('行きたい場所（3か所まで）|가고 싶은 곳 (3곳까지)|Places you want to go (up to 3)|想去的地方（最多3处）')}<select data-staywish ${wish.length<maxWish?'':'disabled'}><option value="">${tr('選ぶ|고르기|Choose|选择')}</option>${placeOptions('')}</select></label>
  ${wish.length?`<div class="chips">${wish.map(id=>`<button data-unwish="${id}">${name(db[id])} ${icon('close')}</button>`).join('')}</div>`:''}`
 }
+// A day that stops at nap time for lack of a stay: assume one near a zone here, or take it back.
+function zonePick(day){
+ const on=zoneStays.get(plan.base)
+ if(!zoneStays.size||!on&&(plan.base||!day.half))return ''
+ return `<div><p class="aside">${on?tr('宿の場所は想定です。道案内には使いません。|숙소 위치는 가정이에요. 길찾기에는 쓰지 않아요.|The stay location is assumed and never used for directions.|住处位置为假定，不用于导航。'):
+ tr('宿が未定なら、近くに泊まると想定して午後も組めます。|숙소가 미정이면 근처 숙소로 가정해 오후까지 짤 수 있어요.|No stay yet? Assume one nearby to plan the afternoon too.|住处未定时，可假定住在附近来安排下午。')}</p>
+ <div class="chips" role="group" aria-label="${tr('宿と想定するエリア|숙소로 가정할 지역|Area of the assumed stay|假定住处的区域')}">${[...zoneStays.values()].map(z=>`<button data-zone="${z.id}" aria-pressed="${z===on}">${tr(z.near)}</button>`).join('')}${on?`<button data-zone="">${tr('想定をやめる|가정 해제|Remove assumption|取消假定')}</button>`:''}</div></div>`
+}
+// Nothing planned from the nap (or 13:00) on. The departure day does not count: the family is on its way home.
+const emptyAfternoon=day=>!leaving()&&!moving()&&mins(startOf())<rules.free.until&&!day.rows.some(r=>plan.napMin?r.arrive>=napTime():r.leave>rules.free.from)
+// One line on why, then ways to use the time. The plan changes only through what is pressed.
+function afternoonCard(stops,day,noAfternoon){
+ const empty=emptyAfternoon(day)
+ const why=noAfternoon||(empty?tr(custom()?'指定した場所だけの日程です。|직접 고른 장소만 담은 일정이에요.|Only the places you chose are planned.|仅安排了你选择的地点。':
+  plan.napMin&&!stayBase()?'戻る宿が未定のため、その後の予定は入れていません。|돌아갈 숙소가 정해지지 않아 낮잠·휴식 뒤 일정은 넣지 않았어요.|Nothing after the break, as there is no stay to return to.|返回的住处未定，休息后没有安排行程。':
+  plan.short?'短めの日程にしたため、午後は入れていません。|짧은 일정으로 정해 오후는 비워 두었어요.|The afternoon is left free because you chose a short day.|你选择了短行程，下午未安排。':
+  '営業時間・移動・条件が合う午後の場所がないため、入れていません。|운영시간·이동·조건에 맞는 오후 장소가 없어 넣지 않았어요.|No afternoon place fits hours, travel and your conditions.|没有符合开放时间、交通和条件的下午地点。'):'')
+ if(!why)return ''
+ if(!empty)return `<p class="aside">${why}</p>`
+ const from=stops.at(-1)||baseOf(),stay=knownStay()
+ const near=list=>from&&!plan.rain&&list.filter(q=>distance(from,q)<=1).sort((a,b)=>distance(from,a)-distance(from,b))[0]
+ const play=plan.kids&&near(playgrounds),seat=near(seats)
+ const link=(q,glyph,label)=>`<a class="button" target="_blank" rel="noopener" href="${directions(from===q?null:from,q)}">${icon(glyph)}${label}${icon('external')}</a>`
+ const away=q=>' · '+tr('直線 |직선 |Direct |直线 ')+km(distance(from,q)*1000),rest='近くの休める場所|가까운 쉴 곳|A place to rest nearby|附近可休息处'
+ return `<div><p class="aside">${why}</p><div class="tools">
+ ${stay?link(stay,'home',tr('宿で休む|숙소에서 쉬기|Rest at your stay|回住处休息')):''}
+ ${play?link(play,'play',tr('近くの遊び場・公園|가까운 놀이터·공원|Playground or park nearby|附近游乐场·公园')+away(play)):''}
+ ${seat?link(seat,'bench',tr(rest)+away(seat)):`<button data-filter="r">${icon('bench')}${tr(rest)}</button>`}
+ <button data-edit>${icon('plus')}${tr('場所を自分で追加|장소 직접 더하기|Add a place yourself|自行添加地点')}</button></div>
+ ${play||seat?`<small>${mapNote()} · <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">© OpenStreetMap</a></small>`:''}</div>`
+}
 // The family's settings and, while there is no stay, the way to find one.
 const familyCard=stops=>`<section class="familycard"><div class="conditions"><p><b>${who('わが家の条件|우리 가족 조건|Our family|我家的条件','旅の条件|내 여행 조건|My trip settings|我的行程条件')}</b><br>${summary()}</p><button data-settings>${tr('条件を変更|조건 수정|Edit|修改条件')}</button></div>
- ${stayBase()?'':`<div class="conditions"><p>${plan.napMin&&stops.length?who('宿を選ぶと、お昼寝に戻る時間も計算します。|숙소를 정하면 낮잠 때 돌아가는 시간까지 계산해요.|Choose a stay and we plan the way back for the nap.|确定住处后，即可计算回去午睡的时间。','宿を選ぶと、休みに戻る時間も計算します。|숙소를 정하면 쉬러 돌아가는 시간까지 계산해요.|Choose a stay and we plan the way back to rest.|确定住处后，即可计算回去休息的时间。'):tr('宿はまだ未定ですか？|숙소를 아직 안 정했나요?|No stay chosen yet?|还没确定住处吗？')}</p><button data-staycheck>${tr('宿を探す|숙소 찾기|Find a stay|查找住处')}</button></div>`}</section>`
-// The chosen stay also goes to the trip's coming days that have none. A day with its own stay is left alone.
-const fillStay=id=>changeDays(p=>!p.base,()=>({base:id}))
+ ${knownStay()?'':`<div class="conditions"><p>${zoneStays.has(plan.base)?name(baseOf())+tr('。実際の宿を選ぶと計算し直します。|. 실제 숙소를 고르면 다시 계산해요.|. Choose your stay to recalculate.|。选定实际住处后会重新计算。'):plan.napMin&&stops.length?who('宿を選ぶと、お昼寝に戻る時間も計算します。|숙소를 정하면 낮잠 때 돌아가는 시간까지 계산해요.|Choose a stay and we plan the way back for the nap.|确定住处后，即可计算回去午睡的时间。','宿を選ぶと、休みに戻る時間も計算します。|숙소를 정하면 쉬러 돌아가는 시간까지 계산해요.|Choose a stay and we plan the way back to rest.|确定住处后，即可计算回去休息的时间。'):tr('宿はまだ未定ですか？|숙소를 아직 안 정했나요?|No stay chosen yet?|还没确定住处吗？')}</p><button data-staycheck>${tr('宿を探す|숙소 찾기|Find a stay|查找住处')}</button></div>`}</section>`
+// The chosen stay also goes to the trip's coming days that have none, or only an assumed one. A day with its own stay is left alone.
+const fillStay=id=>changeDays(p=>(!p.base||zoneStays.has(p.base))&&(p.base||'')!==id,()=>({base:id}))
 function changeDays(pick,change){
  const list=[]
  for(const step of [-1,1])for(let d=addDays(plan.date,step);days[d];d=addDays(d,step))if(d>=today&&pick(days[d]))list.push(d)
@@ -1178,7 +1234,7 @@ function chooseStay(id){
  const n=fillStay(id)
  if(!n)return
  persist()
- statusMessage(tr('宿が未定だった日にも適用しました：|숙소가 비어 있던 날에도 넣었어요 · |Also set on days without a stay: |已同时用于未定住处的日期：')+n+tr('日|일| day(s)|天'),true)
+ statusMessage(tr(id?'宿が未定だった日にも適用しました：|숙소가 비어 있던 날에도 넣었어요 · |Also set on days without a stay: |已同时用于未定住处的日期：':'ほかの日にも適用しました：|다른 날에도 적용했어요 · |Also set on other days: |已同时用于其他日期：')+n+tr('日|일| day(s)|天'),true)
 }
 const clinicNote='小児科・受入時間を市の案内で確認。救急は119。|소아과 여부와 접수 시간을 시 안내에서 확인하세요. 긴급 시 119.|Check pediatric coverage and intake hours with the city. For emergencies call 119.'
 function clinicInfo(){
@@ -1650,7 +1706,7 @@ let sos=null;
 let near='';try{near=sessionStorage.getItem('tabion.near')||''}catch{}
 const spotAt=()=>{const pin=privatePoint(near);return pin?{...pin,names:['地図で選んだ場所','지도에서 고른 위치','Spot on the map','地图上选择的位置']}:Object.hasOwn(db,near)?db[near]:lodgings.find(h=>h.id===near)||null};
 // null when nothing is known. Nothing is called "nearest" then.
-const nearPoint=()=>spotAt()||db[dayProgress().here]||pendingHotel||baseOf()||!entered&&requestedHotel||null;
+const nearPoint=()=>spotAt()||db[dayProgress().here]||pendingHotel||realBase()||!entered&&requestedHotel||null;
 const tripStops=()=>entered?recommend().stops:[]; // a suggested day nobody asked for says nothing about where the family is
 function nearStop(stops){
  const p=spotAt();
@@ -1781,7 +1837,7 @@ function hereSelect(stops,cur,stays=false){
 function sosView(){
  if(!entered&&plan.date!==today)return withPlan({...plan,date:today},sosView);
  const kept={...sos,message:''};screen={key:'sos',fn:()=>{sos=kept;sosView()}};
- const stops=tripStops(),cur=nearStop(stops),here=cur.p,base=baseOf(),need=sosNeeds[sos.need],k=need?.[2],tag=Object.hasOwn(tags,k||'');
+ const stops=tripStops(),cur=nearStop(stops),here=cur.p,base=realBase(),need=sosNeeds[sos.need],k=need?.[2],tag=Object.hasOwn(tags,k||'');
  const go=p=>here?legInfo(here,p):{min:0,m:0},fits=p=>!ageBlocked(p)&&!strollerBlocked(p)&&(!plan.rain||rainReady(p)),open=p=>!ageBlocked(p)&&!strollerBlocked(p)&&!closed(p)&&nearAvailable(p,go(p).min,k==='s'?'loan':'visit')&&(!plan.rain||rainReady(p));
  const near=list=>here?list.sort((a,b)=>go(a).m-go(b).m):list.sort(byArea);
  // Late at night nothing may be open. The places are still shown, with their hours, and the sheet says so.
@@ -1888,7 +1944,7 @@ function recheck(day){
 // "The child is tired": three ways to do less. What would be dropped is named before anything changes.
 const tiredTitle=()=>who('子どもがつかれました|아이가 지쳤어요|Child is tired|孩子想休息','休みたいです|쉬고 싶어요|Need a rest|想休息');
 function tiredView(){
- const {stops,at,n,last,next}=tripNow(),base=baseOf(),drop=list=>`<p>${list.length?tr('外れる場所：|빠지는 곳 · |Dropped: |将去掉：')+list.map(name).join(' · '):tr('外れる場所はありません。|빠지는 곳이 없어요.|Nothing is dropped.|没有去掉的地点。')}</p>`;
+ const {stops,at,n,last,next}=tripNow(),base=realBase(),drop=list=>`<p>${list.length?tr('外れる場所：|빠지는 곳 · |Dropped: |将去掉：')+list.map(name).join(' · '):tr('外れる場所はありません。|빠지는 곳이 없어요.|Nothing is dropped.|没有去掉的地点。')}</p>`;
  const afterNext=stops.slice(n+1),afterNow=last<0?[]:stops.slice(last+1);
  screen={key:'tired',fn:tiredView};
  familyDialog(tiredTitle(),`<div class="dataTools"><button class="wideRow" data-tired="rest">${icon('bench')}<span>${tr('近くで休む|가까운 데서 쉬기|Rest nearby|在附近休息')}</span>${icon('chevron')}</button>
@@ -1928,7 +1984,7 @@ function packing(){
  <button data-pl-tab="pack">${tr('持ち物を編集|준비물 모두 보기|Edit packing list|编辑行李清单')}</button></section>`;
 }
 function todayView(){
- const now=tripNow(),{stops,day,done,cur,at,i,n,next,late}=now,base=baseOf();
+ const now=tripNow(),{stops,day,done,cur,at,i,n,next,late}=now,base=realBase();
  const cover=stops.find(p=>hasPhoto(p)&&!tall.has(p.id))||stops.find(hasPhoto);
  if(plan.date>today)return `${hotelBanner()}<section class="tripcard"><div class="${cover&&tall.has(cover.id)?'beside':'above'}">${cover?photo(cover):''}<div><h2>${md(plan.date)}</h2><p class="lead">${tr(Object.keys(days).some(d=>d<today)?'次の旅の日です。|다음 여행 날이에요.|Your next trip day.|下一个旅行日。':'旅の初日です。|여행 첫날이에요.|The first day of your trip.|旅行的第一天。')}</p></div></div>${flightNote()}
  <ol class="plain">${stops.map((p,j)=>`<li><b>${clock(day.rows[j].arrive)}</b><span>${name(p)}</span></li>`).join('')}</ol>${stops.length?recheck(day):nextChoices()}
@@ -2094,7 +2150,7 @@ function readShared(){
 }
 function sharedView(){
  const p=incoming.plan,{stops,day,age}=withPlan(p,()=>{const s=recommend().stops;return {stops:s,day:schedule(s),age:ageLabel()}});
- const base=db[p.base]||lodgings.find(h=>h.id===p.base);
+ const base=zoneStays.get(p.base)||db[p.base]||lodgings.find(h=>h.id===p.base);
  dialog.innerHTML=`<div class="top"><h2>${tr('共有されたコース|공유받은 일정|Shared trip')}</h2><button data-close aria-label="${tr('閉じる|닫기|Close')}">${icon('close')}</button></div>
  ${withPlan(p,()=>visitAlerts(day.rows))}
  ${incoming.notes.map(s=>`<p class="warn">${s}</p>`).join('')}
@@ -2121,7 +2177,7 @@ function sanitize(o){
  if(o.manual===null||Array.isArray(o.manual)&&o.manual.length<=maxManual&&o.manual.every(isId)&&new Set(o.manual).size===o.manual.length)ok.manual=o.manual;
  if(Array.isArray(o.omit)&&o.omit.length<=walkingIds.length&&o.omit.every(isId))ok.omit=[...new Set(o.omit)];
  if(o.focus===''||isId(o.focus))ok.focus=o.focus;
- if(o.base===''||privatePoint(o.base)||isId(o.base)||lodgings.some(h=>h.id===o.base))ok.base=o.base;
+ if(o.base===''||privatePoint(o.base)||zoneStays.has(o.base)||isId(o.base)||lodgings.some(h=>h.id===o.base))ok.base=o.base;
  for(const k of ['start','napAt'])if(typeof o[k]==='string'&&time.test(o[k]))ok[k]=o[k];
  if(typeof o.until==='string'&&time.test(o.until))ok.until=o.until;
  if(o.from===''||typeof o.from==='string'&&time.test(o.from))ok.from=o.from;
@@ -2201,12 +2257,15 @@ function remember(){
  before={date:plan.date,ids:stops.map(p=>p.id),times:day.rows.map(r=>r.arrive),end:day.end,start:startOf()};
 }
 function revise(update,{replace=false,label='',extra}={}){
+ const assumed=zoneStays.has(plan.base)
  pushUndo(extra);
  remember();
  if(update.manual===null||Array.isArray(update.manual)&&!update.manual.includes(evidence.restaurants.find(f=>f.id===(update.mealId??plan.mealId))?.parent))update.mealId='';
  plan=replace?{...defaults,...update}:{...plan,pick:'',kept:null,again:null,...update};
  if(!replace&&!('from'in update))plan=onward(plan);
  persist();
+ // A real stay chosen any way (settings, map, list) also ends the assumption on the trip's coming days.
+ if(assumed&&!replace&&knownStay()&&changeDays(p=>zoneStays.has(p.base),()=>({base:plan.base})))persist()
  statusMessage((label?label+' · ':'')+changeText(),true);
 }
 // 1월 14일 (목)
@@ -2324,6 +2383,7 @@ document.addEventListener('click',e=>{
   revise({base:id});return goToTrip()
  }
  if('staycheck'in d)return directory('hotel')
+ if('zone'in d){chooseStay(d.zone);return render()}
  if(d.staycare){const k=d.staycare,n=stayPick.need;stayPick.need=n.includes(k)?n.filter(x=>x!==k):[...n,k];return render()}
  if(d.unwish){stayPick.wish=stayPick.wish.filter(x=>x!==d.unwish);return render()}
  if('staykept'in d){stayPick.kept=!stayPick.kept;return render()}

@@ -164,6 +164,7 @@ const rules={
   homeBuffer:30,  // without a stay: a day this long before the nap leaves time to get back
   afternoon:[1,2,2,2] // most stops after the nap, by age group
  },
+ free:{from:780,until:1020}, // minutes: with no nap, a day over by 13:00 has an empty afternoon; after a 17:00 start there is none
  breaks:{
   min:30,         // minutes for a meal, and for free play at a playground
   reach:.35,      // farthest playground from a stop, km in a straight line

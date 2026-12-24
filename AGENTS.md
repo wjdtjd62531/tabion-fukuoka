@@ -40,7 +40,7 @@ TABION은 갈 곳을 어디서 정했든, 아이와 움직이는 하루가 끊�
   node research/impact.mjs > research/FIELD-RESULTS.md
   node research/geo-audit.mjs > research/GEO-AUDIT.md
   node research/assets.mjs && node tests/assets.mjs && node tests/style-audit.mjs
-  node tests/build-consistency.mjs && node tests/evidence.mjs && node tests/recommendation.mjs && node tests/solo.mjs
+  node tests/build-consistency.mjs && node tests/evidence.mjs && node tests/recommendation.mjs && node tests/solo.mjs && node tests/afternoon.mjs
   node tests/breaks.mjs && node tests/flight.mjs && node tests/font.mjs && node tests/places.mjs && node research/gate.mjs
   python tests/browser.py && python tests/stays.py && python tests/home.py && python tests/find.py && python tests/today.py && python tests/layout.py && python tests/pilot.py && python tests/update.py
   git diff --check

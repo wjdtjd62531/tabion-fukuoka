@@ -31,6 +31,7 @@ jobs:
           node tests/evidence.mjs
           node tests/recommendation.mjs
           node tests/solo.mjs
+          node tests/afternoon.mjs
           node tests/breaks.mjs
           node tests/flight.mjs
           node tests/font.mjs

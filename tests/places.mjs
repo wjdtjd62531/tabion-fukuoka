@@ -90,8 +90,8 @@ assert.equal(day("start:'08:30',delays:{kushida:20}",'db.kushida,db.canal').bloc
 assert.deepEqual(plain(day("start:'08:30',delays:{kushida:35}",'db.kushida,db.canal').rows[1]),[600,16])
 assert.match(run("withPlan({...defaults,date:'2027-01-16',napMin:0,manual:['kushida','canal'],assist:false,start:'08:30',delays:{kushida:35}},tripView)"),/개관까지 16분/)
 // Expired hours stay in 찾기, in words.
-assert.match(run("withPlan({...defaults,date:'2027-01-16'},()=>placeRow(db.science))"),/운영시간 재확인 필요/)
-assert.match(run("withPlan({...defaults,date:'2027-01-16',focus:'science'},tripView)"),/후쿠오카시 과학관 · 운영시간 재확인 필요/)
+assert.match(run("withPlan({...defaults,date:'2027-06-23'},()=>placeRow(db.science))"),/운영시간 재확인 필요/)
+assert.match(run("withPlan({...defaults,date:'2027-06-23',focus:'science'},tripView)"),/후쿠오카시 과학관 · 운영시간 재확인 필요/)
 // The table: nothing ships before approval, and nobody else can write in it.
 const out={added:run('evidence.added')},copy=f=>{const t=structuredClone(draft);f(t);return ()=>validateFit(t,out)}
 if(draft.approved===null)assert.equal(run("Object.values(db).every(p=>[0,1,2,3].every(age=>withPlan({...defaults,age},()=>fitOf(p)===1)))"),true)

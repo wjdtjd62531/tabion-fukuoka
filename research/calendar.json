@@ -72,11 +72,11 @@
       "last": 60
     },
     "science": {
-      "source": "https://www.fukuokacity-kagakukan.jp/use/",
-      "at": "2026-12-16",
+      "source": "https://www.fukuokacity-kagakukan.jp/use/english_guide.html",
+      "at": "2026-12-24",
       "shift": "weekday",
       "last": 30,
-      "through": "2027-01-11"
+      "through": "2027-06-22"
     },
     "daimyo": {
       "source": "https://fukuoka-dgc.jp/access/",

@@ -353,6 +353,7 @@ function finishQuestions(){
  const first=plan.date
  // In date order: each day skips the places already stored for the days before it.
  for(let d=first;d<=ask.end;d=addDays(d,1))delete days[d]
+ tripAhead=ask.end>first
  for(let d=first;d<=ask.end;d=addDays(d,1)){
   const day=leaveNow({...familyOf(plan),date:d,...flightDay(d===first&&ask.land,d===ask.end&&ask.takeoff)},now)
   withPlan(day,()=>{
@@ -361,6 +362,7 @@ function finishQuestions(){
   })
   days[d]=snapshot(day)
  }
+ tripAhead=false
  // The first day was planned before the trip had other days. If none of them could take a main place, it tries once more.
  withPlan(restore({...days[first],kept:null}),()=>{
   const ids=wantMain()&&!moving()?recommend().stops.map(p=>p.id):[]
@@ -612,7 +614,7 @@ function collection(){
 function noteList(){
  const pin=privatePoint(plan.base),notes=[...Object.values(db),...lodgings,...(pin?[pin]:[])].filter(p=>readLocal('note.'+p.id))
  return `${notes.map(p=>`<button class="tripNote" data-tips="${p.id}"><b>${name(p)}</b><span>${escapeText(readLocal('note.'+p.id))}</span></button>`).join('')||`<div class="empty">${mascot()}<p>${tr('まだメモがありません。|아직 메모가 없어요.|No notes yet.|还没有笔记。')}</p></div>`}
- <button class="primary" data-tips="${homePoint().id}">${tr('旅のメモを書く|여행 메모 쓰기|Write a note')}</button>`
+ <button class="primary" data-tips="${(homePoint().type==='zone'?db.hakata:homePoint()).id}">${tr('旅のメモを書く|여행 메모 쓰기|Write a note')}</button>`
 }
 // Activities are suggestions. Keep the venue's access conditions separate.
 const outing={
