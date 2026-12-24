@@ -43,7 +43,7 @@ TABION은 아이와 다니는 가족의 하루를 시설 근거와 함께 짜고
   node research/assets.mjs && node tests/assets.mjs && node tests/style-audit.mjs
   node tests/build-consistency.mjs && node tests/evidence.mjs && node tests/recommendation.mjs
   node tests/breaks.mjs && node tests/flight.mjs && node tests/font.mjs && node tests/places.mjs && node research/gate.mjs
-  python tests/browser.py && python tests/layout.py && python tests/pilot.py && python tests/update.py
+  python tests/browser.py && python tests/stays.py && python tests/layout.py && python tests/pilot.py && python tests/update.py
   git diff --check
 - Report in Korean: 변경한 것 / 실행한 검사와 결과 / 확인하지 못한 것. Do not claim real-device or production checks you did not run.
 - Do not push, merge, or deploy.

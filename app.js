@@ -963,7 +963,7 @@ function tripView(){
  // Offered only when it changes something.
  const breaks=d=>d.events.some(isBreak),canBreak=plan.play?breaks(day):breaks(withPlan({...plan,play:true},()=>schedule(stops)));
  const baseName=base&&(base.type==='pin'?name(base):`<button class="textlink" data-place="${base.id}">${name(base)}</button>`);
- return `${dayBar()}${hotelBanner()}
+ return `${dayBar()}${hotelBanner()}${stayEntry()}
  <div class="conditions"><p>${summary()}</p><button data-settings>${tr('条件を変更|조건 수정|Edit|修改条件')}</button></div>
  <div class="split"><section id="result"><h1>${md(plan.date)}</h1>
  ${stops.length?`<p class="lead">${clock(day.start)} → ${clock(day.end)} · ${stops.length}${tr('か所|곳| stops')} <span class="badge">${tr(estimate)}</span></p>`:''}
@@ -1039,6 +1039,76 @@ function showHotel(h){
  <h3>${tr("宿泊条件・設備|숙박 조건과 편의시설|Policies & amenities")}</h3><ul class="facts">${facts(h)}</ul>${evidencePanel(h)}${foodPanel(h)}
  <div class="tools"><button data-desk>${tr("お願いカード|직원 요청 카드|Ask staff")}</button><button data-desk="9">${tr(deskCards[9][0])}</button>${reportButton(h)}</div>`)
  current=h
+}
+// For a family that has not chosen a stay: it checks each stay against its own needs. No order of merit and no prices from us;
+// the price a family saw goes into its own note. Reads place facts and family conditions only.
+const stayCare=['crib','rail','bath','water','amenities','n','d'],maxWish=3
+const careName=k=>tr(tags[k]||labels[k])
+// A confirmed, conditional or "none" fact. Anything else is 미확인.
+const stayFact=(h,k)=>{const f=tags[k]?h.facilities[k]:h.extra?.[k];return f&&['yes','cond','no'].includes(f.s)&&!f.conflict?f:null}
+const hasCare=(h,k)=>['yes','cond'].includes(stayFact(h,k)?.s)
+const stayArea=p=>{const z=['hakata','ohori','tower','marine','solaria'].map(id=>distance(db[id],p));return 1+z.indexOf(Math.min(...z))}
+const unchecked='未確認|미확인|Not verified|未确认'
+let stayPick=null // what the family is checking for; kept while the app is open, never stored
+function openStayCheck(){
+ stayPick??={need:[],wish:[...saved].slice(0,maxWish),kept:false}
+ stayCheckView()
+}
+const stayUrl=h=>venueSites[h.id]||h.source
+const siteLink=(h,label,cls='')=>`<a class="${cls}" target="_blank" rel="noopener" href="${stayUrl(h)}">${label} ↗</a>`
+function stayFactRow(h,k){
+ const f=stayFact(h,k)
+ if(!f)return `<li><b>${careName(k)}</b><span>${tr(unchecked)} · ${siteLink(h,tr('公式サイトで確認|공식 사이트에서 확인|Check on the official site|到官网确认'),'textlink')}</span></li>`
+ const src=f.source||f.u,old=(Date.parse(today)-Date.parse(f.at))/864e5>rules.fresh.official
+ return `<li><b>${careName(k)}</b><span>${tr(stateLabels[f.s])}${f.note?' · '+tr(f.note):''}</span><small>${tr('確認 |확인 |Checked ')}${f.at}${src?` · <a href="${src}" target="_blank" rel="noopener">${tr('出典|출처|Source')}</a>`:''}${old?' · '+tr('再確認が必要|재확인 필요|Needs rechecking'):''}</small></li>`
+}
+// Time from the stay to a place the family wants. With a nap: whether there and back is short enough to return for it.
+function stayWay(h,id){
+ const l=legInfo(h,db[id])
+ return `<li><b>${name(db[id])}</b><span>${l.walking?tr('徒歩|도보|Walk'):tr('交通機関|대중교통|Transit')} ${tr(about)}${l.min}${tr(perMin)} (${tr(estimate)})${plan.napMin?' · '+(l.min*2<=rules.nap.roundTrip?tr('お昼寝に戻れる距離|낮잠 때 돌아올 만해요|Close enough to come back for a nap|午睡时回得来'):tr('お昼寝に戻るには時間がかかる|낮잠 때 돌아오긴 멀어요|Far to come back for a nap|午睡回来要花较长时间')):''}</span></li>`
+}
+function stayCard(h){
+ const {need,wish}=stayPick,keys=need.length?need:stayCare.filter(k=>stayFact(h,k))
+ return `<article class="dayRow" data-stay="${h.id}"><div class="stayHead"><h3>${name(h)}</h3>${keepButton(h)}</div><small>${tr(areas[stayArea(h)])}</small>
+ ${need.length?`<p><b>${tr('選んだ項目のうち「あり・条件あり」|고른 것 중 있음·조건부 |Of what you picked, yes or conditional: |所选项目中有或有条件 ')}${need.filter(k=>hasCare(h,k)).length}/${need.length}</b></p>`:''}
+ ${keys.length?`<ul class="stayList">${keys.map(k=>stayFactRow(h,k)).join('')}</ul>`:`<p>${tr('子ども向け設備|아이 편의 정보|Child amenities|儿童设施')} · ${tr(unchecked)}</p>`}
+ ${wish.length?`<ul class="stayList">${wish.map(id=>stayWay(h,id)).join('')}</ul>`:''}
+ <label class="field">${tr('見た料金・メモ|내가 본 가격·메모|Price you saw and notes|看到的价格和备注')}<textarea rows="2" maxlength="360" data-staymemo="${h.id}">${escapeText(readLocal('note.'+h.id))}</textarea></label>
+ <div class="dayTools"><button class="primary" data-base="${h.id}">${tr('この宿で日程を見る|이 숙소로 일정 보기|See the trip from this stay|按此住处查看行程')}</button>
+ ${siteLink(h,tr('公式サイト|공식 사이트|Official site|官方网站'),'button')}</div></article>`
+}
+function stayCheckView(){
+ const {need,wish,kept}=stayPick
+ const list=lodgings.filter(h=>!kept||bookmarks.has(h.id)).sort((a,b)=>stayArea(a)-stayArea(b)||name(a).localeCompare(name(b),langs[lang]))
+ familyDialog(tr('条件に合う宿か確認|내 조건으로 숙소 확인|Check stays for your needs|按我家条件查看住处'),`<div id="stayCheck">
+ <p>${tr('確認できた設備と、推定の移動時間です。料金と空室はお知らせしません。|확인된 시설 정보와 추정 이동 시간이에요. 가격과 빈방은 알려 드리지 않아요.|Verified facilities and estimated travel times. We do not show prices or vacancies.|这里是已确认的设施和估算的交通时间，不提供价格和空房信息。')}</p>
+ <h3>${tr('必要なもの|필요한 것|What you need|需要的设施')}</h3>
+ <div class="sosChoices">${stayCare.map(k=>`<button data-staycare="${k}" aria-pressed="${need.includes(k)}">${careName(k)}</button>`).join('')}</div>
+ <label class="field">${tr('行きたい場所（3か所まで）|가고 싶은 곳 (3곳까지)|Places you want to go (up to 3)|想去的地方（最多3处）')}<select data-staywish ${wish.length<maxWish?'':'disabled'}><option value="">${tr('選ぶ|고르기|Choose|选择')}</option>${placeOptions('')}</select></label>
+ <div class="dayTools">${wish.map(id=>`<button data-unwish="${id}">${name(db[id])} ×</button>`).join('')}
+ <button data-staykept aria-pressed="${kept}">${tr('保存した宿だけ|담은 곳만 보기|Saved stays only|只看收藏')}</button></div>
+ ${list.map(stayCard).join('')||`<p class="warn">${tr('保存した宿はまだありません。|담은 숙소가 아직 없어요.|No saved stays yet.|还没有收藏的住处。')}</p>`}</div>`)
+}
+const stayEntry=()=>plan.base?'':`<div class="conditions"><p>${tr('宿はまだ未定ですか？|숙소를 아직 안 정했나요?|No stay chosen yet?|还没确定住处吗？')}</p><button data-staycheck>${tr('条件に合うか確認|우리 조건에 맞는지 확인하기|Check against our needs|看看是否符合我家条件')}</button></div>`
+// The chosen stay also goes to the trip's coming days that have none. A day with its own stay is left alone.
+function fillStay(id){
+ const empty=[]
+ for(const step of [-1,1])for(let d=addDays(plan.date,step);days[d];d=addDays(d,step))if(d>=today&&!days[d].base)empty.push(d)
+ empty.sort()
+ // Stored places are cleared first, then each day is planned after the ones before it.
+ for(const d of empty)days[d]={...days[d],base:id,kept:null,again:null,pick:''}
+ for(const d of empty)withPlan(restore(days[d]),()=>{
+  const ids=recommend().stops.map(p=>p.id)
+  days[d]={...days[d],kept:custom()||!ids.length?null:ids}
+ })
+ return empty.length
+}
+function chooseStay(id){
+ revise({base:id})
+ const n=fillStay(id)
+ if(!n)return
+ persist()
+ statusMessage(tr('宿が未定だった日にも適用しました：|숙소가 비어 있던 날에도 넣었어요 · |Also set on days without a stay: |已同时用于未定住处的日期：')+n+tr('日|일| day(s)|天'),true)
 }
 const clinicNote='小児科・受入時間を市の案内で確認。救急は119。|소아과 여부와 접수 시간을 시 안내에서 확인하세요. 긴급 시 119.|Check pediatric coverage and intake hours with the city. For emergencies call 119.'
 function clinicInfo(){
@@ -1754,6 +1824,7 @@ document.addEventListener('change',e=>{
  if(!entered&&e.target.closest('.ask'))return answer(e.target)
  if(e.target.id==='tipAt')return travelTips(e.target.value)
  if(e.target.id==='category')return directory(e.target.value);
+ if('staywish'in e.target.dataset){if(e.target.value&&!stayPick.wish.includes(e.target.value))stayPick.wish.push(e.target.value);return stayCheckView()}
  if('here'in e.target.dataset){
   if(e.target.closest('.where'))return chooseLocation(e.target.value)
   setHere(e.target.value);
@@ -1781,6 +1852,11 @@ document.addEventListener('change',e=>{
   render()
   if(menu.open){menu.innerHTML=menuView();$('#lang').focus()}
  }
+});
+// Stay notes save as they are typed, so closing the dialog cannot lose them.
+document.addEventListener('input',e=>{
+ const id=e.target.dataset?.staymemo
+ if(id&&!writeLocal('note.'+id,e.target.value.trim()))statusMessage(tr('保存できませんでした|저장할 수 없어요|Storage unavailable'))
 });
 // Every change to the day's plan goes through here: undo point, change summary, save.
 // replace: the update is a whole plan (shared trip, another day, reset). label: notice instead of the summary.
@@ -1900,9 +1976,13 @@ document.addEventListener('click',e=>{
   if(!entered){plan.base=id;return render()}
   revise({base:id});return goToTrip()
  }
+ if('staycheck'in d)return openStayCheck()
+ if(d.staycare){const k=d.staycare,n=stayPick.need;stayPick.need=n.includes(k)?n.filter(x=>x!==k):[...n,k];return stayCheckView()}
+ if(d.unwish){stayPick.wish=stayPick.wish.filter(x=>x!==d.unwish);return stayCheckView()}
+ if('staykept'in d){stayPick.kept=!stayPick.kept;return stayCheckView()}
  if(d.directory)return directory(d.directory)
  if(d.page){pageNo+=Number(d.page);render();window.scrollTo(0,0);return}
- if(d.base){dialog.close();revise({base:d.base});return goToTrip()}
+ if(d.base){dialog.close();chooseStay(d.base);return goToTrip()}
  if('clearmeal'in d){revise({mealId:''});return render()}
  if(d.meal){
   const f=evidence.restaurants.find(x=>x.id===d.meal)
