@@ -328,3 +328,7 @@ body:has(#update) #status:not(:empty){bottom:calc(208px + env(safe-area-inset-bo
  .playroom .wave{transform-origin:141px 104px;animation:wave 1.4s ease-in-out infinite}
 }
 @keyframes wave{50%{transform:rotate(26deg)}}
+.stayHead{display:flex;gap:8px;align-items:center;justify-content:space-between}
+.stayList{list-style:none;margin:0;padding:0}
+.stayList li{display:grid;gap:4px;padding:8px 0;border-top:1px solid var(--line)}
+.stayList b{color:var(--brand)}
