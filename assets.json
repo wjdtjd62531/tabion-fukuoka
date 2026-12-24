@@ -577,7 +577,7 @@
   "credit": "Noto Sans JP · Google Inc.",
   "changes": "Noto Sans JP 2.004에서 앱에 쓰는 글자만 남김 (research/font.py, 2026-12-23)",
   "retrieved_at": "2026-12-12 이전 (git 4450fc7)",
-  "sha256": "5f812e74797882162b561dcca28082a3ec0e6f1328ba5bfbabdfde9bda24daf4",
+  "sha256": "5f01f2f019bef620ee6c371bb55ea8c66fcb1a5dd2769abd33b24ac966fcc223",
   "restrictions": [],
   "ai_generated": false,
   "commercial": "ok"

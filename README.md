@@ -36,6 +36,7 @@ node tests/recommendation.mjs
 node tests/breaks.mjs
 node tests/flight.mjs
 node tests/font.mjs
+node tests/places.mjs
 node tests/style-audit.mjs
 node research/audit.mjs
 python -m pip install playwright==1.55.0

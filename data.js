@@ -147,12 +147,10 @@ const closures={
 };
 // Places usable on rainy days.
 const indoor=new Set(['hakata','canal','faam','aikuru','art','science','museum','tower','marine','lalaport']);
-// Recommendation adjustments per place: [conditions, points]. All space-separated conditions must hold:
-// dry | rain, first (first stop), age0–age3, or a selected facility key. Outdoor stops already get +7 on dry days.
+// Points per place for the weather. Outdoor stops already get +7 on dry days.
+// How a place suits an age is not scored here: that is research/fit.json.
 const appeal = {
- ohori:[['dry',8]], tower:[['dry',4],['rain',-18]], hakata:[['first',12]],
- science:[['age2',4],['age3',12]], aikuru:[['age0',7],['age1',7],['age2',-6],['age3',-6]],
- art:[['age0',4],['age1',4],['age2',4]], marine:[['rain f',-8]], canal:[['d',4]]
+ ohori:{dry:8}, tower:{dry:4,rain:-18}
 };
 // Design assumptions for the nap-centred day and for fact freshness. Change them here only.
 const rules={
@@ -180,7 +178,14 @@ const rules={
   dayEnd:1080,    // where the usable time of a day without a return time ends, 18:00
   night:300       // a landing before 05:00 counts as after midnight and is not planned
  },
- fresh:{field:90,official:180} // days a check stays current: seen on site, or published by the venue
+ main:12, // points for a day with a main place for the child's age (fit 2), once however many there are
+ // Assumptions: how long a family will hold back for a place that opens after they would arrive. Minutes.
+ opening:{
+  first:60,       // leave this much later for the first stop
+  next:20         // wait at the door of a later stop
+ },
+ // Days a check stays current: seen on site, or published by the venue. warn: listed for rechecking this long before the end.
+ fresh:{field:90,official:180,warn:45}
 };
 // Minutes per visit. Design estimates shown as such until timed on site.
 const stay = {hakata:40,canal:60,ohori:60,tower:50,art:70,museum:70,shika:90,noko:120,umi:120,marine:120,island:60,odo:50,

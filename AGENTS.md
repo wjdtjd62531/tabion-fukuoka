@@ -1,9 +1,14 @@
 # TABION project rules
 
 ## Product (판단이 애매할 때의 기준)
-TABION은 아이의 낮잠·수유·휴관일에 맞춰 후쿠오카의 하루를 짜고, 당일에 틀어지면 바로 고쳐 주는 웹앱이다.
-이 문장에 기여하지 않는 기능은 추가하지 않는다. 돈을 내는 쪽은 여행사나 호텔일 수 있지만, 화면은 늘 가족을 기준으로 만든다.
-여행사와 호텔은 추천 순서와 시설 상태에 영향을 줄 수 없다. 주 이용자는 영유아를 동반한 한국인 가족이고, 유모차를 밀며 한 손으로 휴대폰을 본다.
+TABION은 아이와 다니는 가족의 하루를 시설 근거와 함께 짜고, 가족이 직접 고치고, 당일에 틀어지면 바로 다시 맞추는 웹앱이다.
+"AI 추천 앱"이 아니라 판단 근거와 통제권을 가족에게 주는 도구다. 자동 추천은 시작점이고, 가족이 고친 일정이 항상 우선한다.
+주 이용자는 영유아를 동반한 한국인 가족이고, 유모차를 밀며 한 손으로 휴대폰을 본다.
+위 문장에 기여하지 않는 기능은 추가하지 않는다.
+
+## Neutrality
+- 어떤 업체도 추천·정렬·시설 상태·경고에 영향을 줄 수 없다. recommend() reads place facts and the family's conditions only.
+- 서면 동의가 없는 업체에 "제휴", "공식", "추천"이라는 말이나 로고를 쓰지 않는다.
 
 ## Architecture
 - Static vanilla JS PWA. No framework, bundler, or new runtime dependency unless the task says so.
@@ -17,6 +22,10 @@ TABION은 아이의 낮잠·수유·휴관일에 맞춰 후쿠오카의 하루�
 - Never invent opening hours, facilities, prices, coordinates, photos, or partnerships. Missing data stays "미확인".
 - Never write to research/field.json without a user-supplied on-site record with approved: true.
 - Every fact keeps source and check date. Do not copy sentences from official sites; write our own wording.
+
+## Privacy
+- Location, notes, nickname, child age and itinerary never leave the device, except in a link the family chooses to share.
+- Counters are anonymous totals. No user, session or device id is sent.
 
 ## Copy
 - UI strings use `ja|ko|en|zh`. Every new string needs all four. Write Korean first, short and plain (해요체).
@@ -33,7 +42,7 @@ TABION은 아이의 낮잠·수유·휴관일에 맞춰 후쿠오카의 하루�
   node research/geo-audit.mjs > research/GEO-AUDIT.md
   node research/assets.mjs && node tests/assets.mjs && node tests/style-audit.mjs
   node tests/build-consistency.mjs && node tests/evidence.mjs && node tests/recommendation.mjs
-  node tests/breaks.mjs && node tests/flight.mjs && node tests/font.mjs
+  node tests/breaks.mjs && node tests/flight.mjs && node tests/font.mjs && node tests/places.mjs && node research/gate.mjs
   python tests/browser.py && python tests/layout.py && python tests/pilot.py && python tests/update.py
   git diff --check
 - Report in Korean: 변경한 것 / 실행한 검사와 결과 / 확인하지 못한 것. Do not claim real-device or production checks you did not run.

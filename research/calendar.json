@@ -382,6 +382,86 @@
         "11:00-18:00"
       ],
       "scope": "food"
+    },
+    {
+      "id": "marine",
+      "from": "2027-01-18",
+      "to": "2027-01-21",
+      "source": "https://marine-world.jp/general-guide/hours/",
+      "at": "2026-12-23",
+      "status": "closed"
+    },
+    {
+      "id": "disaster",
+      "from": "2027-01-26",
+      "to": "2027-01-26",
+      "source": "https://www.city.fukuoka.lg.jp/syobo/bousai_suishin/bousaicenter/centerinfo4.html",
+      "at": "2026-12-23",
+      "status": "closed"
+    },
+    {
+      "id": "disaster",
+      "from": "2027-02-23",
+      "to": "2027-02-23",
+      "source": "https://www.city.fukuoka.lg.jp/syobo/bousai_suishin/bousaicenter/centerinfo4.html",
+      "at": "2026-12-23",
+      "status": "closed"
+    },
+    {
+      "id": "disaster",
+      "from": "2027-03-30",
+      "to": "2027-03-30",
+      "source": "https://www.city.fukuoka.lg.jp/syobo/bousai_suishin/bousaicenter/centerinfo4.html",
+      "at": "2026-12-23",
+      "status": "closed"
+    },
+    {
+      "id": "disaster",
+      "from": "2027-04-27",
+      "to": "2027-04-27",
+      "source": "https://www.city.fukuoka.lg.jp/syobo/bousai_suishin/bousaicenter/centerinfo4.html",
+      "at": "2026-12-23",
+      "status": "closed"
+    },
+    {
+      "id": "disaster",
+      "from": "2027-05-25",
+      "to": "2027-05-25",
+      "source": "https://www.city.fukuoka.lg.jp/syobo/bousai_suishin/bousaicenter/centerinfo4.html",
+      "at": "2026-12-23",
+      "status": "closed"
+    },
+    {
+      "id": "disaster",
+      "from": "2027-06-29",
+      "to": "2027-06-29",
+      "source": "https://www.city.fukuoka.lg.jp/syobo/bousai_suishin/bousaicenter/centerinfo4.html",
+      "at": "2026-12-23",
+      "status": "closed"
+    },
+    {
+      "id": "disaster",
+      "from": "2027-09-28",
+      "to": "2027-09-28",
+      "source": "https://www.city.fukuoka.lg.jp/syobo/bousai_suishin/bousaicenter/centerinfo4.html",
+      "at": "2026-12-23",
+      "status": "closed"
+    },
+    {
+      "id": "disaster",
+      "from": "2027-10-26",
+      "to": "2027-10-26",
+      "source": "https://www.city.fukuoka.lg.jp/syobo/bousai_suishin/bousaicenter/centerinfo4.html",
+      "at": "2026-12-23",
+      "status": "closed"
+    },
+    {
+      "id": "disaster",
+      "from": "2027-11-30",
+      "to": "2027-11-30",
+      "source": "https://www.city.fukuoka.lg.jp/syobo/bousai_suishin/bousaicenter/centerinfo4.html",
+      "at": "2026-12-23",
+      "status": "closed"
     }
   ]
 }

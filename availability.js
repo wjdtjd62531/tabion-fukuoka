@@ -32,7 +32,7 @@ const reasons={
  late:'営業時間外|영업시간 초과|Outside hours|超出营业时间',
  last:'最終入場後|최종 입장 마감|Past last admission|已过最晚入场时间',
  unknown:'時間未確認|운영시간 미확인|Hours unknown|时间未确认',
- stale:'要再確認|재확인 필요|Recheck hours|请再次确认'
+ stale:'営業時間の再確認が必要|운영시간 재확인 필요|Hours need rechecking|开放时间需重新确认'
 }
 const scheduleCache=new WeakMap()
 function dayInfo(p,date,scope='visit'){
@@ -45,7 +45,7 @@ function dayInfo(p,date,scope='visit'){
  const visit=scope==='visit'
  const windows=rule?.windows?.map(parse)??(visit?(policy.winter&&[12,1,2].includes(+date.slice(5,7))?[parse(policy.winter)]:normal?[normal]:[]):policy[scope]?[parse(policy[scope])]:[])
  const holidayGap=['solaria','stage','aeonk','itoaeon','markis','praliva','daimyo','bayside'].includes(p.id)&&['12-31','01-01','01-02'].includes(date.slice(5))
- const stale=!rule&&(policy.through&&date>policy.through||holidayGap||policy.shift&&date>calendarData.holidays.to||p.extra?.hours?.at&&date>addDays(p.extra.hours.at,rules.fresh.official))
+ const stale=!rule&&(policy.through&&date>policy.through||holidayGap||policy.shift&&date>calendarData.holidays.to||p.extra?.hours?.at&&!missing(p.extra.hours)&&date>addDays(p.extra.hours.at,rules.fresh.official))
  const blocked=rule?.status==='partial'?'partial':rule?.status==='closed'||(!rule&&closed(p,date))?'closed':''
  const status=blocked||(stale?'stale':windows.length?'scheduled':'unknown')
  const info={status,blocked:!!blocked,windows,last:visit?policy.last:0,source:rule||(!visit?policy:p.extra?.hours)||policy}
@@ -133,8 +133,27 @@ function grade(p,key,date){
  return field?'A':'B'
 }
 const factKeys=['hours','n','d','meal']
-const doubtful=(p,date)=>factKeys.filter(k=>(p.facilities?.[k]||p.extra?.[k])&&['C','D'].includes(grade(p,k,date)))
+const doubtful=(p,date)=>factKeys.filter(k=>{const f=p.facilities?.[k]||p.extra?.[k];return f&&!missing(f)&&['C','D'].includes(grade(p,k,date))})
+// Recommended group: each core fact is known, or was looked for and is missing from the official pages.
+// Everything else is found by search only. A place the family chose is never filtered out.
+const coreFacts=['hours','closed','n','d','meal','age']
+const notStated='公式案内に記載なし'
+// Looked for and not published: recorded, but no more doubtful than a fact nobody wrote down.
+const missing=f=>f.s==='unknown'&&!!f.note?.startsWith(notStated)
+function recorded(p,k){
+ if(k==='hours'&&calendarData.policies[p.id]||k==='closed'&&p.closed!==undefined)return true
+ const f=p.facilities?.[k]||p.extra?.[k]
+ return !!f&&(f.s!=='unknown'||missing(f))
+}
+const recommendable=p=>coreFacts.every(k=>recorded(p,k))
+function zoneOff(p){
+ const z=evidence.zones
+ if(!z?.off.length)return false
+ const inside=Object.entries(z.zones).filter(([,c])=>distance(p,{point:c})<=z.radius).map(([id])=>id)
+ return inside.length>0&&inside.every(id=>z.off.includes(id))
+}
 function autoVisit(p,date){
+ if(p.id!==plan.focus&&(!recommendable(p)||zoneOff(p)))return false
  const x=dayInfo(p,date)
  if(p.extra?.hours&&grade(p,'hours',date)==='D')return false
  if(x.blocked||x.status==='stale'&&['science','umi'].includes(p.id))return false

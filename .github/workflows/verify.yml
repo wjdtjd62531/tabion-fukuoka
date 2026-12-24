@@ -33,6 +33,7 @@ jobs:
           node tests/breaks.mjs
           node tests/flight.mjs
           node tests/font.mjs
+          node tests/places.mjs && node research/gate.mjs
           node tests/style-audit.mjs
           node research/report.mjs > /tmp/coverage
           diff -u research/COVERAGE.md /tmp/coverage
