@@ -2,8 +2,8 @@
 import fs from 'node:fs'
 const raw=fs.readFileSync('style.css','utf8'),css=raw.replace(/\/\*[\s\S]*?\*\//g,'')
 const tokens={
- color:['#14253E','#51606F','#0B7468','#0B3157','#F6F8FA','#FFFFFF','#D9E2EA','#E6F5F2','#8A4B00','#FFF4DF','#B3261E','#FDECEA'],
- size:[12,13,15,17,20,24,30],weight:['400','600','700'],radius:['0','8px','12px','999px'],space:[0,4,8,12,16,24,32],breakpoint:['640','1024','1280']
+ color:['#14253E','#51606F','#0B7468','#0B3157','#F6F8FA','#FFFFFF','#D9E2EA','#E6F5F2','#8A4B00','#FFF4DF','#B3261E','#FDECEA','#E3F1F8','#0B3157B3','#0B31571F'],
+ size:[12,13,15,17,20,24,30],weight:['400','600','700'],radius:['0','8px','12px','20px','999px'],space:[0,4,8,12,16,24,32],breakpoint:['640','1024','1280']
 }
 const problems=[],bad=(what,value)=>problems.push(what+': '+value)
 const root=css.match(/:root\{([\s\S]*?)\}/)[1],vars=Object.fromEntries([...root.matchAll(/(--[\w-]+):([^;]+)/g)].map(m=>[m[1],m[2].trim()]))
@@ -11,11 +11,12 @@ const flat=v=>v.replace(/var\((--[\w-]+)\)/g,(_,k)=>vars[k]??bad('unknown variab
 // Colours: only the listed hex values, and only through :root.
 for(const [hex] of css.matchAll(/#[0-9a-f]{3,8}\b(?=[^{}]*[;}])/gi))if(!tokens.color.includes(hex))bad('colour',hex)
 for(const [hex] of css.replace(/:root\{[\s\S]*?\}/,'').matchAll(/:[^;{}]*#[0-9a-f]{3,8}\b/gi))bad('colour outside :root',hex)
-for(const [fn] of css.matchAll(/\b(?:rgba?|hsla?|oklch|color-mix|linear-gradient|radial-gradient|box-shadow|text-shadow)\b/g))bad('colour or shadow',fn)
+for(const [fn] of css.matchAll(/\b(?:rgba?|hsla?|oklch|color-mix|linear-gradient|radial-gradient|text-shadow)\b/g))bad('colour or shadow',fn)
 for(const [,body] of css.replace(/@font-face\{[^}]*\}/g,'').matchAll(/\{([^{}]*)\}/g))for(const part of body.split(';')){
  const at=part.indexOf(':');if(at<0)continue
  const key=part.slice(0,at).trim(),value=flat(part.slice(at+1).trim())
  if(key==='color'||key.startsWith('background')||key.startsWith('border')||key==='fill')for(const w of value.match(/\b(?:white|black|red|gray|grey|blue|green|yellow|orange)\b/g)||[])bad('named colour',w)
+ if(key==='box-shadow'&&!['var(--lift)','var(--scrim)'].includes(part.slice(at+1).trim()))bad('shadow',value)
  if(key==='font-size'&&!tokens.size.some(n=>value===n+'px'))bad('font-size',value)
  if(key==='font'&&value!=='inherit'){
   const m=value.match(/^(\d+) (\d+)px\/([\d.]+) /)

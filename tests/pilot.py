@@ -33,7 +33,7 @@ with sync_playwright() as pw:
         assert ev('document.documentElement.scrollWidth<=innerWidth && !document.body.innerText.includes("undefined")'),ev('innerWidth')
     assert ev("today==='2026-12-16' && plan.base==='hilton' && homePoint().id==='hilton'")
     if os.getenv('AXE'):p.wait_for_timeout(100)
-    scan('question 1');click('.ask .segments label:nth-child(2)');click('[data-next-question]')
+    scan('welcome');click('[data-start]');scan('question 1');click('.ask label:has(>[name=age][value="1"])');click('[data-next-question]')
     assert p.input_value('#askBase')=='hilton'
     scan('question 2');click('[data-next-question]');scan('question 3');click('[data-next-question]')
     assert ev("plan.base==='hilton'&&days[today].base==='hilton'")
@@ -89,7 +89,7 @@ with sync_playwright() as pw:
             click('[data-close]')
         print('PASS',engine,width)
     click('[data-menu]');click('[data-tools]');click('[data-clearask]');click('#confirmLocal')
-    p.wait_for_selector('.ask')
+    p.wait_for_selector('.welcome')
     assert ev("localStorage.getItem('other.sample')==='kept'&&!Object.keys(localStorage).some(portableKey)")
     assert not errors,errors
     assert not violations,violations

@@ -65,14 +65,16 @@ def run(width):
             for l in (0,2,3,1):
                 ev('l=>{lang=l}',l);ev(setup);check(name,l)
         taps=0
-        p.goto(url+'?lang=ko');p.wait_for_selector('.ask')
+        p.goto(url+'?lang=ko');p.wait_for_selector('.welcome')
         p.wait_for_function("cache==='failed'");ev("cache='ready';network()")  # offline is covered by the other suites
+        everywhere('welcome','render()')
+        p.click('[data-start]');taps+=1
         for step in (1,2,3):
             everywhere(f'question{step}','render()')
             if step==2:everywhere('question2-flight',"render();document.querySelector('.ask details').open=true");ev('render()')
-            if step==1:p.click('.ask .segments label:nth-child(2)');taps+=1
+            if step==1:p.click('.ask label:has(>[name=age][value="1"])');taps+=1
             p.click('[data-next-question]');taps+=1
-        p.wait_for_selector('.stop')
+        p.wait_for_selector('.tripcard')
         assert taps<=8,taps
         # A four-stop day with a stay, feeds and a nap.
         ev("""()=>{Object.assign(plan,{age:2,buggy:true,base:'hilton',manual:['museum','science','art','ohori'],feed:180,napMin:90,needs:['n','s','r']});persist()}""")
@@ -84,7 +86,8 @@ def run(width):
             done.append(f'4-stop {screens:.2f} screens')
         everywhere('today','view=3;render()')
         if width==390:
-            n=ev("[...document.querySelectorAll('button,a[href],input,select,textarea,summary')].filter(e=>e.checkVisibility()).length")
+            # Home also holds shortcuts and places, so the limit is on the card used during the day.
+            n=ev("[...document.querySelectorAll('.tripcard :is(button,a[href],input,select,textarea,summary)')].filter(e=>e.checkVisibility()).length")
             if n>20:problems.append(f'today has {n} controls')
             done.append(f'today {n} controls')
             small=ev("[...document.querySelectorAll('main p,main li,main dd,main small,main strong')].filter(e=>e.checkVisibility()&&!e.matches('.credit')&&parseFloat(getComputedStyle(e).fontSize)<15).map(e=>e.innerText.slice(0,40))")
@@ -92,6 +95,7 @@ def run(width):
         everywhere('find','view=1;render()')
         if width<1024:everywhere('findmap','findMap=true;render()');ev('findMap=false')
         elif ev("(()=>{const l=document.querySelector('.list').getBoundingClientRect(),m=document.querySelector('#map').getBoundingClientRect();return l.right>m.left||!m.height})()"):problems.append('list and map are not side by side')
+        everywhere('stays',"category='hotel';render()")
         everywhere('events',"category='event';render()");ev("category='all'")
         ev("saved.add('noko');saved.add('tower');bookmarks.add('okura');writeLocal('note.tower','10:00')")
         for tab in ('place','note','day','pack'):everywhere('saved' if tab=='place' else 'saved-'+tab,f"plTab='{tab}';view=2;render()")

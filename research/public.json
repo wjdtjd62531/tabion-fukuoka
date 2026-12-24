@@ -29,11 +29,11 @@
   ],
   "address": "福岡市博多区博多駅前2-18-25",
   "point": [
-   33.59132,
-   130.41723
+   33.59151,
+   130.41719
   ],
   "source": "https://hotelnikko-fukuoka.com/stay/faq.html",
-  "geo": "https://arch.hilo-ba.com/buildings/hotel-nikko-fukuoka",
+  "geo": "https://www.openstreetmap.org/node/6591772483",
   "kind": "official",
   "at": "2026-12-14"
  },
@@ -48,11 +48,11 @@
   ],
   "address": "福岡空港 国内線旅客ターミナル",
   "point": [
-   33.59771,
-   130.44765
+   33.59817,
+   130.44708
   ],
   "source": "https://www.fukuoka-airport.jp/service/m-nursing-room.html",
-  "geo": "https://arch.hilo-ba.com/buildings/fukuoka-airport-domestic-terminal",
+  "geo": "https://www.openstreetmap.org/way/849071715",
   "kind": "official",
   "at": "2026-12-14"
  },
@@ -67,11 +67,11 @@
   ],
   "address": "福岡市中央区天神2-2-43",
   "point": [
-   33.589,
-   130.3988
+   33.58904,
+   130.39895
   ],
   "source": "https://solariaplaza.com/info/index.html",
-  "geo": "https://www.navitime.co.jp/poi?spot=02301-t8273",
+  "geo": "https://www.openstreetmap.org/way/207839944",
   "kind": "official",
   "at": "2026-12-14"
  },
@@ -363,10 +363,10 @@
   ],
   "address": "福岡市博多区御供所町",
   "point": [
-   33.59412,
-   130.41461
+   33.59434,
+   130.41432
   ],
-  "geo": "https://www.rosenzu.net/%E4%B9%9D%E5%B7%9E%E3%83%BB%E6%B2%96%E7%B8%84/%E7%A6%8F%E5%B2%A1%E5%B8%82%E5%9C%B0%E4%B8%8B%E9%89%84%E7%A9%BA%E6%B8%AF%E7%B7%9A%EF%BC%88%E7%A6%8F%E5%B2%A1%E7%A9%BA%E6%B8%AF%E3%80%9C%E5%A7%AA%E6%B5%9C%EF%BC%89",
+  "geo": "https://www.openstreetmap.org/node/7733299021",
   "source": "https://www.city.fukuoka.lg.jp/kodomo-mirai/jigyo-tyosei/child/baby-station.html",
   "at": "2026-12-14",
   "kind": "official"
@@ -391,10 +391,10 @@
   ],
   "address": "福岡市博多区上川端町",
   "point": [
-   33.59475,
-   130.40642
+   33.59473,
+   130.40641
   ],
-  "geo": "https://www.rosenzu.net/%E4%B9%9D%E5%B7%9E%E3%83%BB%E6%B2%96%E7%B8%84/%E7%A6%8F%E5%B2%A1%E5%B8%82%E5%9C%B0%E4%B8%8B%E9%89%84%E7%A9%BA%E6%B8%AF%E7%B7%9A%EF%BC%88%E7%A6%8F%E5%B2%A1%E7%A9%BA%E6%B8%AF%E3%80%9C%E5%A7%AA%E6%B5%9C%EF%BC%89",
+  "geo": "https://www.openstreetmap.org/node/5206461802",
   "source": "https://www.city.fukuoka.lg.jp/kodomo-mirai/jigyo-tyosei/child/baby-station.html",
   "at": "2026-12-14",
   "kind": "official"
@@ -428,10 +428,10 @@
   ],
   "address": "福岡市博多区博多駅中央街",
   "point": [
-   33.59,
-   130.42062
+   33.58992,
+   130.41957
   ],
-  "geo": "https://www.rosenzu.net/%E4%B9%9D%E5%B7%9E%E3%83%BB%E6%B2%96%E7%B8%84/%E7%A6%8F%E5%B2%A1%E5%B8%82%E5%9C%B0%E4%B8%8B%E9%89%84%E7%A9%BA%E6%B8%AF%E7%B7%9A%EF%BC%88%E7%A6%8F%E5%B2%A1%E7%A9%BA%E6%B8%AF%E3%80%9C%E5%A7%AA%E6%B5%9C%EF%BC%89",
+  "geo": "https://www.openstreetmap.org/node/10765652076",
   "source": "https://www.city.fukuoka.lg.jp/kodomo-mirai/jigyo-tyosei/child/baby-station.html",
   "at": "2026-12-14",
   "kind": "official"
@@ -465,10 +465,10 @@
   ],
   "address": "福岡市博多区東比恵２丁目",
   "point": [
-   33.58996,
-   130.43128
+   33.58983,
+   130.43129
   ],
-  "geo": "https://www.rosenzu.net/%E4%B9%9D%E5%B7%9E%E3%83%BB%E6%B2%96%E7%B8%84/%E7%A6%8F%E5%B2%A1%E5%B8%82%E5%9C%B0%E4%B8%8B%E9%89%84%E7%A9%BA%E6%B8%AF%E7%B7%9A%EF%BC%88%E7%A6%8F%E5%B2%A1%E7%A9%BA%E6%B8%AF%E3%80%9C%E5%A7%AA%E6%B5%9C%EF%BC%89",
+  "geo": "https://www.openstreetmap.org/node/7712171233",
   "source": "https://www.city.fukuoka.lg.jp/kodomo-mirai/jigyo-tyosei/child/baby-station.html",
   "at": "2026-12-14",
   "kind": "official"
@@ -493,10 +493,10 @@
   ],
   "address": "福岡市博多区大字下臼井",
   "point": [
-   33.59705,
-   130.4486
+   33.59732,
+   130.44818
   ],
-  "geo": "https://www.rosenzu.net/%E4%B9%9D%E5%B7%9E%E3%83%BB%E6%B2%96%E7%B8%84/%E7%A6%8F%E5%B2%A1%E5%B8%82%E5%9C%B0%E4%B8%8B%E9%89%84%E7%A9%BA%E6%B8%AF%E7%B7%9A%EF%BC%88%E7%A6%8F%E5%B2%A1%E7%A9%BA%E6%B8%AF%E3%80%9C%E5%A7%AA%E6%B5%9C%EF%BC%89",
+  "geo": "https://www.openstreetmap.org/node/7712171234",
   "source": "https://www.city.fukuoka.lg.jp/kodomo-mirai/jigyo-tyosei/child/baby-station.html",
   "at": "2026-12-14",
   "kind": "official"
@@ -521,10 +521,10 @@
   ],
   "address": "福岡市中央区赤坂１丁目",
   "point": [
-   33.58912,
-   130.39101
+   33.58908,
+   130.39036
   ],
-  "geo": "https://www.rosenzu.net/%E4%B9%9D%E5%B7%9E%E3%83%BB%E6%B2%96%E7%B8%84/%E7%A6%8F%E5%B2%A1%E5%B8%82%E5%9C%B0%E4%B8%8B%E9%89%84%E7%A9%BA%E6%B8%AF%E7%B7%9A%EF%BC%88%E7%A6%8F%E5%B2%A1%E7%A9%BA%E6%B8%AF%E3%80%9C%E5%A7%AA%E6%B5%9C%EF%BC%89",
+  "geo": "https://www.openstreetmap.org/node/7712171229",
   "source": "https://www.city.fukuoka.lg.jp/kodomo-mirai/jigyo-tyosei/child/baby-station.html",
   "at": "2026-12-14",
   "kind": "official"
@@ -549,10 +549,10 @@
   ],
   "address": "福岡市中央区大手門１丁目",
   "point": [
-   33.58996,
-   130.37878
+   33.59011,
+   130.37876
   ],
-  "geo": "https://www.rosenzu.net/%E4%B9%9D%E5%B7%9E%E3%83%BB%E6%B2%96%E7%B8%84/%E7%A6%8F%E5%B2%A1%E5%B8%82%E5%9C%B0%E4%B8%8B%E9%89%84%E7%A9%BA%E6%B8%AF%E7%B7%9A%EF%BC%88%E7%A6%8F%E5%B2%A1%E7%A9%BA%E6%B8%AF%E3%80%9C%E5%A7%AA%E6%B5%9C%EF%BC%89",
+  "geo": "https://www.openstreetmap.org/node/7712171228",
   "source": "https://www.city.fukuoka.lg.jp/kodomo-mirai/jigyo-tyosei/child/baby-station.html",
   "at": "2026-12-14",
   "kind": "official"
@@ -577,10 +577,10 @@
   ],
   "address": "福岡市中央区天神２丁目",
   "point": [
-   33.59135,
-   130.39906
+   33.59126,
+   130.39863
   ],
-  "geo": "https://www.rosenzu.net/%E4%B9%9D%E5%B7%9E%E3%83%BB%E6%B2%96%E7%B8%84/%E7%A6%8F%E5%B2%A1%E5%B8%82%E5%9C%B0%E4%B8%8B%E9%89%84%E7%A9%BA%E6%B8%AF%E7%B7%9A%EF%BC%88%E7%A6%8F%E5%B2%A1%E7%A9%BA%E6%B8%AF%E3%80%9C%E5%A7%AA%E6%B5%9C%EF%BC%89",
+  "geo": "https://www.openstreetmap.org/node/7712171230",
   "source": "https://www.city.fukuoka.lg.jp/kodomo-mirai/jigyo-tyosei/child/baby-station.html",
   "at": "2026-12-14",
   "kind": "official"
@@ -614,10 +614,10 @@
   ],
   "address": "福岡市中央区唐人町１丁目",
   "point": [
-   33.59023,
-   130.37045
+   33.59022,
+   130.37024
   ],
-  "geo": "https://www.rosenzu.net/%E4%B9%9D%E5%B7%9E%E3%83%BB%E6%B2%96%E7%B8%84/%E7%A6%8F%E5%B2%A1%E5%B8%82%E5%9C%B0%E4%B8%8B%E9%89%84%E7%A9%BA%E6%B8%AF%E7%B7%9A%EF%BC%88%E7%A6%8F%E5%B2%A1%E7%A9%BA%E6%B8%AF%E3%80%9C%E5%A7%AA%E6%B5%9C%EF%BC%89",
+  "geo": "https://www.openstreetmap.org/node/7712171227",
   "source": "https://www.city.fukuoka.lg.jp/kodomo-mirai/jigyo-tyosei/child/baby-station.html",
   "at": "2026-12-14",
   "kind": "official"
@@ -642,10 +642,10 @@
   ],
   "address": "福岡市早良区西新３丁目",
   "point": [
-   33.58385,
-   130.35962
+   33.58373,
+   130.35946
   ],
-  "geo": "https://www.rosenzu.net/%E4%B9%9D%E5%B7%9E%E3%83%BB%E6%B2%96%E7%B8%84/%E7%A6%8F%E5%B2%A1%E5%B8%82%E5%9C%B0%E4%B8%8B%E9%89%84%E7%A9%BA%E6%B8%AF%E7%B7%9A%EF%BC%88%E7%A6%8F%E5%B2%A1%E7%A9%BA%E6%B8%AF%E3%80%9C%E5%A7%AA%E6%B5%9C%EF%BC%89",
+  "geo": "https://www.openstreetmap.org/node/7712171226",
   "source": "https://www.city.fukuoka.lg.jp/kodomo-mirai/jigyo-tyosei/child/baby-station.html",
   "at": "2026-12-14",
   "kind": "official"
@@ -670,10 +670,10 @@
   ],
   "address": "福岡市早良区百道２丁目",
   "point": [
-   33.58135,
-   130.34823
+   33.58136,
+   130.34834
   ],
-  "geo": "https://www.rosenzu.net/%E4%B9%9D%E5%B7%9E%E3%83%BB%E6%B2%96%E7%B8%84/%E7%A6%8F%E5%B2%A1%E5%B8%82%E5%9C%B0%E4%B8%8B%E9%89%84%E7%A9%BA%E6%B8%AF%E7%B7%9A%EF%BC%88%E7%A6%8F%E5%B2%A1%E7%A9%BA%E6%B8%AF%E3%80%9C%E5%A7%AA%E6%B5%9C%EF%BC%89",
+  "geo": "https://www.openstreetmap.org/node/7712171225",
   "source": "https://www.city.fukuoka.lg.jp/kodomo-mirai/jigyo-tyosei/child/baby-station.html",
   "at": "2026-12-14",
   "kind": "official"
@@ -698,10 +698,10 @@
   ],
   "address": "福岡市早良区室見１丁目",
   "point": [
-   33.58107,
-   130.34018
+   33.58091,
+   130.34003
   ],
-  "geo": "https://www.rosenzu.net/%E4%B9%9D%E5%B7%9E%E3%83%BB%E6%B2%96%E7%B8%84/%E7%A6%8F%E5%B2%A1%E5%B8%82%E5%9C%B0%E4%B8%8B%E9%89%84%E7%A9%BA%E6%B8%AF%E7%B7%9A%EF%BC%88%E7%A6%8F%E5%B2%A1%E7%A9%BA%E6%B8%AF%E3%80%9C%E5%A7%AA%E6%B5%9C%EF%BC%89",
+  "geo": "https://www.openstreetmap.org/node/7712171224",
   "source": "https://www.city.fukuoka.lg.jp/kodomo-mirai/jigyo-tyosei/child/baby-station.html",
   "at": "2026-12-14",
   "kind": "official"
@@ -726,10 +726,10 @@
   ],
   "address": "福岡市西区姪の浜4丁目",
   "point": [
-   33.58376,
-   130.32521
+   33.58371,
+   130.3251
   ],
-  "geo": "https://www.rosenzu.net/%E4%B9%9D%E5%B7%9E%E3%83%BB%E6%B2%96%E7%B8%84/%E7%A6%8F%E5%B2%A1%E5%B8%82%E5%9C%B0%E4%B8%8B%E9%89%84%E7%A9%BA%E6%B8%AF%E7%B7%9A%EF%BC%88%E7%A6%8F%E5%B2%A1%E7%A9%BA%E6%B8%AF%E3%80%9C%E5%A7%AA%E6%B5%9C%EF%BC%89",
+  "geo": "https://www.openstreetmap.org/node/5206461801",
   "source": "https://www.city.fukuoka.lg.jp/kodomo-mirai/jigyo-tyosei/child/baby-station.html",
   "at": "2026-12-14",
   "kind": "official"
@@ -754,10 +754,10 @@
   ],
   "address": "福岡市中央区桜坂３丁目",
   "point": [
-   33.57729,
-   130.38682
+   33.57727,
+   130.38686
   ],
-  "geo": "https://www.rosenzu.net/%E4%B9%9D%E5%B7%9E%E3%83%BB%E6%B2%96%E7%B8%84/%E7%A6%8F%E5%B2%A1%E5%B8%82%E5%9C%B0%E4%B8%8B%E9%89%84%E4%B8%83%E9%9A%88%E7%B7%9A%EF%BC%88%E5%A4%A9%E7%A5%9E%E5%8D%97%E3%80%9C%E6%A9%8B%E6%9C%AC%EF%BC%89",
+  "geo": "https://www.openstreetmap.org/node/7721140762",
   "source": "https://www.city.fukuoka.lg.jp/kodomo-mirai/jigyo-tyosei/child/baby-station.html",
   "at": "2026-12-14",
   "kind": "official"
@@ -782,10 +782,10 @@
   ],
   "address": "福岡市中央区渡辺通５丁目",
   "point": [
-   33.5882,
-   130.40173
+   33.5886,
+   130.40238
   ],
-  "geo": "https://www.rosenzu.net/%E4%B9%9D%E5%B7%9E%E3%83%BB%E6%B2%96%E7%B8%84/%E7%A6%8F%E5%B2%A1%E5%B8%82%E5%9C%B0%E4%B8%8B%E9%89%84%E4%B8%83%E9%9A%88%E7%B7%9A%EF%BC%88%E5%A4%A9%E7%A5%9E%E5%8D%97%E3%80%9C%E6%A9%8B%E6%9C%AC%EF%BC%89",
+  "geo": "https://www.openstreetmap.org/node/7720963429",
   "source": "https://www.city.fukuoka.lg.jp/kodomo-mirai/jigyo-tyosei/child/baby-station.html",
   "at": "2026-12-14",
   "kind": "official"
@@ -810,10 +810,10 @@
   ],
   "address": "福岡市中央区白金１丁目",
   "point": [
-   33.58195,
-   130.40168
+   33.5817,
+   130.40181
   ],
-  "geo": "https://www.rosenzu.net/%E4%B9%9D%E5%B7%9E%E3%83%BB%E6%B2%96%E7%B8%84/%E7%A6%8F%E5%B2%A1%E5%B8%82%E5%9C%B0%E4%B8%8B%E9%89%84%E4%B8%83%E9%9A%88%E7%B7%9A%EF%BC%88%E5%A4%A9%E7%A5%9E%E5%8D%97%E3%80%9C%E6%A9%8B%E6%9C%AC%EF%BC%89",
+  "geo": "https://www.openstreetmap.org/node/7725660067",
   "source": "https://www.city.fukuoka.lg.jp/kodomo-mirai/jigyo-tyosei/child/baby-station.html",
   "at": "2026-12-14",
   "kind": "official"
@@ -838,10 +838,10 @@
   ],
   "address": "福岡市中央区薬院４丁目",
   "point": [
-   33.58041,
-   130.39616
+   33.58054,
+   130.39676
   ],
-  "geo": "https://www.rosenzu.net/%E4%B9%9D%E5%B7%9E%E3%83%BB%E6%B2%96%E7%B8%84/%E7%A6%8F%E5%B2%A1%E5%B8%82%E5%9C%B0%E4%B8%8B%E9%89%84%E4%B8%83%E9%9A%88%E7%B7%9A%EF%BC%88%E5%A4%A9%E7%A5%9E%E5%8D%97%E3%80%9C%E6%A9%8B%E6%9C%AC%EF%BC%89",
+  "geo": "https://www.openstreetmap.org/node/7721059701",
   "source": "https://www.city.fukuoka.lg.jp/kodomo-mirai/jigyo-tyosei/child/baby-station.html",
   "at": "2026-12-14",
   "kind": "official"
@@ -866,10 +866,10 @@
   ],
   "address": "福岡市中央区六本松４丁目",
   "point": [
-   33.57768,
-   130.37729
+   33.57742,
+   130.37707
   ],
-  "geo": "https://www.rosenzu.net/%E4%B9%9D%E5%B7%9E%E3%83%BB%E6%B2%96%E7%B8%84/%E7%A6%8F%E5%B2%A1%E5%B8%82%E5%9C%B0%E4%B8%8B%E9%89%84%E4%B8%83%E9%9A%88%E7%B7%9A%EF%BC%88%E5%A4%A9%E7%A5%9E%E5%8D%97%E3%80%9C%E6%A9%8B%E6%9C%AC%EF%BC%89",
+  "geo": "https://www.openstreetmap.org/node/7721059700",
   "source": "https://www.city.fukuoka.lg.jp/kodomo-mirai/jigyo-tyosei/child/baby-station.html",
   "at": "2026-12-14",
   "kind": "official"
@@ -894,10 +894,10 @@
   ],
   "address": "福岡市中央区渡辺通２丁目",
   "point": [
-   33.58397,
-   130.40484
+   33.58391,
+   130.40513
   ],
-  "geo": "https://www.rosenzu.net/%E4%B9%9D%E5%B7%9E%E3%83%BB%E6%B2%96%E7%B8%84/%E7%A6%8F%E5%B2%A1%E5%B8%82%E5%9C%B0%E4%B8%8B%E9%89%84%E4%B8%83%E9%9A%88%E7%B7%9A%EF%BC%88%E5%A4%A9%E7%A5%9E%E5%8D%97%E3%80%9C%E6%A9%8B%E6%9C%AC%EF%BC%89",
+  "geo": "https://www.openstreetmap.org/node/7721059706",
   "source": "https://www.city.fukuoka.lg.jp/kodomo-mirai/jigyo-tyosei/child/baby-station.html",
   "at": "2026-12-14",
   "kind": "official"
@@ -922,10 +922,10 @@
   ],
   "address": "福岡市博多区綱場町",
   "point": [
-   33.59829,
-   130.40989
+   33.59797,
+   130.40972
   ],
-  "geo": "https://www.rosenzu.net/%E4%B9%9D%E5%B7%9E%E3%83%BB%E6%B2%96%E7%B8%84/%E7%A6%8F%E5%B2%A1%E5%B8%82%E5%9C%B0%E4%B8%8B%E9%89%84%E7%AE%B1%E5%B4%8E%E7%B7%9A%EF%BC%88%E4%B8%AD%E6%B4%B2%E5%B7%9D%E7%AB%AF%E3%80%9C%E8%B2%9D%E5%A1%9A%EF%BC%89",
+  "geo": "https://www.openstreetmap.org/node/7712171235",
   "source": "https://www.city.fukuoka.lg.jp/kodomo-mirai/jigyo-tyosei/child/baby-station.html",
   "at": "2026-12-14",
   "kind": "official"
@@ -950,10 +950,10 @@
   ],
   "address": "福岡市博多区千代４丁目",
   "point": [
-   33.60253,
-   130.41431
+   33.60223,
+   130.41408
   ],
-  "geo": "https://www.rosenzu.net/%E4%B9%9D%E5%B7%9E%E3%83%BB%E6%B2%96%E7%B8%84/%E7%A6%8F%E5%B2%A1%E5%B8%82%E5%9C%B0%E4%B8%8B%E9%89%84%E7%AE%B1%E5%B4%8E%E7%B7%9A%EF%BC%88%E4%B8%AD%E6%B4%B2%E5%B7%9D%E7%AB%AF%E3%80%9C%E8%B2%9D%E5%A1%9A%EF%BC%89",
+  "geo": "https://www.openstreetmap.org/node/7712171236",
   "source": "https://www.city.fukuoka.lg.jp/kodomo-mirai/jigyo-tyosei/child/baby-station.html",
   "at": "2026-12-14",
   "kind": "official"
@@ -978,10 +978,10 @@
   ],
   "address": "福岡市東区馬出４丁目14",
   "point": [
-   33.61579,
-   130.41961
+   33.61519,
+   130.41986
   ],
-  "geo": "https://www.rosenzu.net/%E4%B9%9D%E5%B7%9E%E3%83%BB%E6%B2%96%E7%B8%84/%E7%A6%8F%E5%B2%A1%E5%B8%82%E5%9C%B0%E4%B8%8B%E9%89%84%E7%AE%B1%E5%B4%8E%E7%B7%9A%EF%BC%88%E4%B8%AD%E6%B4%B2%E5%B7%9D%E7%AB%AF%E3%80%9C%E8%B2%9D%E5%A1%9A%EF%BC%89",
+  "geo": "https://www.openstreetmap.org/node/7712171238",
   "source": "https://www.city.fukuoka.lg.jp/kodomo-mirai/jigyo-tyosei/child/baby-station.html",
   "at": "2026-12-14",
   "kind": "official"
@@ -1006,10 +1006,10 @@
   ],
   "address": "福岡市東区箱崎７丁目１－２",
   "point": [
-   33.63261,
-   130.4256
+   33.63204,
+   130.42559
   ],
-  "geo": "https://www.rosenzu.net/%E4%B9%9D%E5%B7%9E%E3%83%BB%E6%B2%96%E7%B8%84/%E7%A6%8F%E5%B2%A1%E5%B8%82%E5%9C%B0%E4%B8%8B%E9%89%84%E7%AE%B1%E5%B4%8E%E7%B7%9A%EF%BC%88%E4%B8%AD%E6%B4%B2%E5%B7%9D%E7%AB%AF%E3%80%9C%E8%B2%9D%E5%A1%9A%EF%BC%89",
+  "geo": "https://www.openstreetmap.org/node/267598864",
   "source": "https://www.city.fukuoka.lg.jp/kodomo-mirai/jigyo-tyosei/child/baby-station.html",
   "at": "2026-12-14",
   "kind": "official"
@@ -1259,10 +1259,10 @@
   ],
   "address": "福岡市中央区渡辺通1-1-2",
   "point": [
-   33.58313,
-   130.40634
+   33.5832,
+   130.40616
   ],
-  "geo": "https://mapfan.com/spots/SCYHY%2CJ%2CWNW",
+  "geo": "https://www.openstreetmap.org/way/743798879",
   "source": "https://www.kys-newotani.co.jp/hakata/access/",
   "at": "2026-12-14",
   "kind": "official"
@@ -1287,10 +1287,10 @@
   ],
   "address": "福岡市中央区地行浜2-2-3",
   "point": [
-   33.59457,
-   130.36051
+   33.59483,
+   130.35921
   ],
-  "geo": "https://www.navitime.co.jp/poi?spot=01140-RK1137",
+  "geo": "https://www.openstreetmap.org/relation/10040122",
   "source": "https://fukuokaseahawk.hiltonjapan.co.jp/access",
   "at": "2026-12-14",
   "kind": "official"
@@ -1427,10 +1427,10 @@
   ],
   "address": "福岡市東区大字西戸崎18-25",
   "point": [
-   33.66391,
-   130.36463
+   33.66328,
+   130.36521
   ],
-  "geo": "https://mapfan.com/spots/SCAQQ%2CF66J%2C8BD",
+  "geo": "https://www.openstreetmap.org/node/10308902192",
   "source": "https://www.luigans.com/en/faq/",
   "at": "2026-12-14",
   "kind": "official"
@@ -1705,10 +1705,10 @@
   ],
   "address": "福岡市東区大字奈多1302-53",
   "point": [
-   33.67866,
-   130.39545
+   33.67712,
+   130.39863
   ],
-  "geo": "https://mapfan.com/spots/S54HI%2CJ%2CTNPQ80",
+  "geo": "https://www.openstreetmap.org/way/301985585",
   "source": "https://www.city.fukuoka.lg.jp/kodomo-mirai/jigyo-tyosei/child/baby-station.html",
   "at": "2026-12-14",
   "kind": "official"
@@ -1797,10 +1797,10 @@
   ],
   "address": "福岡市博多区大字青木739",
   "point": [
-   33.58513,
-   130.44417
+   33.58495,
+   130.44472
   ],
-  "geo": "https://www.navitime.co.jp/poi?spot=00004-40167500004",
+  "geo": "https://www.openstreetmap.org/way/164790583",
   "source": "https://www.city.fukuoka.lg.jp/kodomo-mirai/jigyo-tyosei/child/baby-station.html",
   "at": "2026-12-14",
   "kind": "official"
@@ -1963,10 +1963,10 @@
   ],
   "address": "福岡市中央区天神２丁目１１－３",
   "point": [
-   33.58998,
-   130.39894
+   33.58993,
+   130.39904
   ],
-  "geo": "https://www.navitime.co.jp/poi?spot=20835-4",
+  "geo": "https://www.openstreetmap.org/node/5447300432",
   "source": "https://www.city.fukuoka.lg.jp/kodomo-mirai/jigyo-tyosei/child/baby-station.html",
   "at": "2026-12-14",
   "kind": "official"
@@ -2074,10 +2074,10 @@
   ],
   "address": "福岡市中央区西公園地内",
   "point": [
-   33.59814,
-   130.37518
+   33.59763,
+   130.37499
   ],
-  "geo": "https://www.navitime.co.jp/poi?spot=02301-14402729",
+  "geo": "https://www.openstreetmap.org/way/549372082",
   "source": "https://www.city.fukuoka.lg.jp/kodomo-mirai/jigyo-tyosei/child/baby-station.html",
   "at": "2026-12-14",
   "kind": "official"
@@ -2296,10 +2296,10 @@
   ],
   "address": "福岡市早良区西新4-1-1",
   "point": [
-   33.58348,
-   130.3599
+   33.5835,
+   130.35989
   ],
-  "geo": "https://www.navitime.co.jp/poi?spot=02022-10046290",
+  "geo": "https://www.openstreetmap.org/way/1006014203",
   "source": "https://www.city.fukuoka.lg.jp/kodomo-mirai/jigyo-tyosei/child/baby-station.html",
   "at": "2026-12-14",
   "kind": "official"
@@ -2640,10 +2640,10 @@
   ],
   "address": "福岡市中央区城内1-4",
   "point": [
-   33.58604,
-   130.38318
+   33.58619,
+   130.38383
   ],
-  "geo": "https://www.navitime.co.jp/poi?spot=02301-1301413",
+  "geo": "https://www.openstreetmap.org/relation/15426497",
   "source": "https://www.midorimachi.jp/sp/park/detail.php?code=302001",
   "at": "2026-12-14",
   "kind": "official"
@@ -2678,10 +2678,10 @@
   ],
   "address": "福岡市博多区東公園",
   "point": [
-   33.6055,
-   130.42016
+   33.60535,
+   130.41997
   ],
-  "geo": "https://mapfan.com/spots/SC34A%2CJ%2CHF",
+  "geo": "https://www.openstreetmap.org/way/570827809",
   "source": "https://www.pref.fukuoka.lg.jp/contents/kenkoen3.html",
   "at": "2026-12-14",
   "kind": "official"
@@ -2716,10 +2716,10 @@
   ],
   "address": "福岡市中央区南公園",
   "point": [
-   33.57291,
-   130.38857
+   33.57282,
+   130.38962
   ],
-  "geo": "https://www.navitime.co.jp/poi?spot=00004-40169600017",
+  "geo": "https://www.openstreetmap.org/relation/16692839",
   "source": "https://www.midorimachi.jp/park/detail.php?code=302003",
   "at": "2026-12-14",
   "kind": "official"
@@ -2773,10 +2773,10 @@
   ],
   "address": "福岡市中央区地行浜2-2-1",
   "point": [
-   33.59247,
-   130.36346
+   33.59259,
+   130.36401
   ],
-  "geo": "https://www.navitime.co.jp/poi?spot=02022-1282864",
+  "geo": "https://www.openstreetmap.org/way/724459431",
   "source": "https://www.mec-markis.jp/fukuoka-momochi/mamais/",
   "at": "2026-12-14",
   "kind": "official"

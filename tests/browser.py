@@ -16,10 +16,12 @@ with sync_playwright() as pw:
     errors=[]
     def enter(p):
         # New visitors answer the three questions (2-3 years, defaults). Returning visitors skip them.
+        if p.locator('.welcome').count():p.click('[data-start]')
         if p.locator('.ask').count():
-            p.click('.ask .segments label:nth-child(2)')
+            p.click('.ask label:has(>[name=age][value="1"])')
             for _ in range(3):p.click('[data-next-question]')
-        elif not p.locator('dialog[open]').count():p.click('nav [data-tab="0"]')
+        # Finishing the questions opens home. These checks start on the itinerary.
+        if not p.locator('dialog[open]').count():p.click('nav [data-tab="0"]')
 
     def page(width,pc=False,first_visit=False,at='2026-12-16T01:00:00Z'):
         p=b.new_page(viewport=dict(width=width,height=845))
@@ -29,10 +31,11 @@ with sync_playwright() as pw:
         p.on('pageerror',lambda e:errors.append(str(e)))
         p.on('response',lambda r:errors.append(r.url) if r.status>=400 else None)
         p.goto(url+('pc.html' if pc else '')+'?lang=ko')
-        p.wait_for_selector('.ask')
+        p.wait_for_selector('.welcome')
         if pc:assert p.url.endswith('index.html?lang=ko')
         assert not p.locator('.timeline,.stop,nav button').count() and p.evaluate("localStorage.getItem('tabion.v1')")is None
-        if not first_visit:
+        if first_visit:p.click('[data-start]')
+        else:
             enter(p)
             assert p.evaluate('recommend().stops.length')>0,errors
         return p
@@ -46,8 +49,8 @@ with sync_playwright() as pw:
     # First questions: defaults by age, second child, back, later, dates, stay and stroller.
     assert p.locator('[data-next-question]').is_disabled()
     for age,nap in [(0,90),(1,90),(2,0),(3,0)]:
-        click(f'.ask .segments label:nth-child({age+1})');assert ev('plan.napMin')==nap,age
-    click('[data-add-sibling]');click('fieldset:nth-of-type(2) .segments label:nth-child(1)')
+        click(f'.ask label:has(>[name=age][value="{age}"])');assert ev('plan.napMin')==nap,age
+    click('[data-add-sibling]');click('.ask label:has(>[name=sibling][value="0"])')
     assert ev('plan.sibling===0&&youngest()===0&&plan.napMin===90')
     click('[data-add-sibling]');assert ev('plan.sibling===-1&&plan.napMin===0')
     click('.ask .check');click('[data-next-question]')
@@ -57,14 +60,14 @@ with sync_playwright() as pw:
     assert p.input_value('#askBase')=='okura' and p.input_value('#tripEnd')==ev('addDays(plan.date,2)')
     click('[data-back-question]');assert p.locator('.ask [name=age]:checked').input_value()=='3' and p.locator('[name=buggy]').is_checked()
     click('[data-next-question]');click('[data-next-question]');click('[data-skip-question]')
-    assert ev("view===0&&plan.buggy&&plan.needs.includes('s')===defaults.needs.includes('s')&&plan.base==='okura'&&Object.keys(days).length===3&&plan.napMin===0")
+    assert ev("view===3&&plan.buggy&&plan.needs.includes('s')===defaults.needs.includes('s')&&plan.base==='okura'&&Object.keys(days).length===3&&plan.napMin===0")
     assert ev("Object.values(days).every(d=>d.age===3&&d.buggy&&d.base==='okura')")
-    click('[data-add-date]');date=p.input_value('#tripDate');click('[data-open-date]')
+    click('nav [data-tab="0"]');click('[data-add-date]');date=p.input_value('#tripDate');click('[data-open-date]')
     assert ev('plan.date')==date and ev('Object.keys(days).length')==4
     click('nav [data-tab="3"]')
     assert ev('plan.date===today');click('[data-location]');click('.where [data-located]')
     assert ev('dayProgress().here')
-    click('nav [data-tab="1"]');p.select_option('#category','hotel');click('.place [data-keep]')
+    click('nav [data-tab="1"]');p.select_option('#category','hotel');click('.stay [data-keep]')
     assert ev('bookmarks.size')==1
     click('nav [data-tab="2"]');click('.place [data-place]');click('dialog [data-keep]');click('[data-close]')
     assert not ev('bookmarks.size')
@@ -79,7 +82,7 @@ with sync_playwright() as pw:
     ev=p.evaluate
     click('[data-menu]');p.select_option('#lang','3');click('[data-menu-close]')
     assert ev('lang===3') and '福冈' in p.title()
-    click('.ask .segments label:nth-child(2)');click('[data-next-question]')
+    click('.ask label:has(>[name=age][value="1"])');click('[data-next-question]')
     first=ev('addDays(today,5)');p.fill('#tripStart',first);p.fill('#tripEnd',first)
     click('[data-next-question]');click('[data-next-question]');click('nav [data-tab="3"]')
     assert ev('plan.date')==first and p.locator('.packing [data-pl-check]').count() and not p.locator('.next,.now').count()
@@ -105,10 +108,10 @@ with sync_playwright() as pw:
     assert '<b>集合</b>' in p.inner_text('.tripNote')
     click('.tripNote');click('dialog [data-place]');click('dialog .more:has([data-desk="11"]) summary');click('[data-desk="11"]')
     assert '何歳' in p.inner_text('.deskcard p')
-    click('[data-desk-return]');click('[data-close]')
+    click('[data-sheetback]');click('[data-close]')
     ev("mealDetails(evidence.restaurants[0].id)");click('[data-desk="8"]')
     assert '離乳食' in p.inner_text('.deskcard p')
-    click('[data-desk-return]')
+    click('[data-sheetback]')
     assert p.locator('dialog [data-meal]').is_visible()
     p.close()
     assert not errors,errors
@@ -157,7 +160,7 @@ with sync_playwright() as pw:
     click('[data-sharego]')
     link=p.locator('.shareUrl').input_value()
     q=b.new_page()
-    q.goto(link);q.click('.ask .segments label:nth-child(2)');q.click('[data-next-question]')
+    q.goto(link);q.click('.ask label:has(>[name=age][value="1"])');q.click('[data-next-question]')
     q.click('[data-sharedapply]')
     assert not q.locator('.ask').count()
     assert q.evaluate('plan.manual')==ev('plan.manual')
@@ -253,10 +256,10 @@ with sync_playwright() as pw:
         if i==0:click('details.more:has(>label [name=mustN]) > summary');p.check('[name=mustN]')
         if i==3:p.select_option('[name=sibling]','0')
         if i==4:p.check('[name=buggy]')
-        if i==9:p.fill('[name=until]','16:30')
+        if i==9:p.select_option('[name=until]','16:30')
         if i==6:
             click('details.more:has([name=area]) > summary')
-            p.select_option('[name=area]','4');p.check('[name=rain]');p.fill('[name=start]','08:45')
+            p.select_option('[name=area]','4');p.check('[name=rain]');p.select_option('[name=start]','08:45')
         check()
         click('form .primary')
         if i==6:
@@ -281,7 +284,7 @@ with sync_playwright() as pw:
             click('nav [data-tab="1"]');p.select_option('#category','hotel')
             p.fill('#findPlace','Okura')
             click('.list .open')
-            click('[data-base=okura]')
+            click('dialog [data-base=okura]')
             assert ev("plan.base==='okura'")
         if i==7:
             click('nav [data-tab="1"]');p.select_option('#category','food')
@@ -345,7 +348,7 @@ with sync_playwright() as pw:
         assert ev('document.documentElement.scrollWidth<=innerWidth'),i
     ev('lang=1;render()')
     p.select_option('#category','hotel')
-    offsets=ev("[...document.querySelectorAll('.place .thumb')].map(i=>i.getBoundingClientRect().left-i.closest('.place').getBoundingClientRect().left)")
+    offsets=ev("[...document.querySelectorAll('.stay .thumb')].map(i=>i.getBoundingClientRect().left-i.closest('.stay').getBoundingClientRect().left)")
     assert len(offsets)>10 and max(offsets)-min(offsets)<=1,offsets
     assert not errors,errors
     p.close()
@@ -410,8 +413,8 @@ with sync_playwright() as pw:
     click=lambda s:p.locator(s).first.click()
     click('[data-menu]');assert p.locator('#menu[open] [data-planner]').is_visible()
     click('#menu [data-planner]');assert p.evaluate("view===2&&plTab==='day'") and not p.locator('#menu[open]').count()
-    p.fill('#plTime','10:00');p.fill('#plTitle','B');click('[data-pl-add]')
-    p.fill('#plTime','08:30');p.fill('#plTitle','A');p.keyboard.press('Enter')
+    p.select_option('#plTime','10:00');p.fill('#plTitle','B');click('[data-pl-add]')
+    p.select_option('#plTime','08:30');p.fill('#plTitle','A');p.keyboard.press('Enter')
     assert p.locator('.plBody b').all_inner_texts()==['A','B']
     click('[data-pl-done]');click('[data-pl-del] >> nth=1');click('[data-pl-restore]')
     if p.locator('[data-pl-import]').count():click('[data-pl-import]')
@@ -436,11 +439,11 @@ with sync_playwright() as pw:
     ev("show(db.testspot)")
     assert '입구' in p.inner_text('dialog') and 'TEST-01' in p.inner_text('dialog')
     click('[data-close]')
-    ev("directory('hotel')")
+    ev("directory('all')")
     click('[data-page="1"]')
     assert ev("pageNo===1")
     click('[data-findmap="1"]');click('.marker')
-    assert p.locator('dialog:not(#menu)').is_visible()
+    assert p.locator('dialog[open]').is_visible()
     click('[data-close]')
     ev("directory('medical')")
     assert p.locator('.list .open').count()==7

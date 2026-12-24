@@ -20,6 +20,8 @@ const plPacking={
  carrier:'ベビーカー・抱っこひも|유모차·아기띠|Stroller or carrier|婴儿车或背带',
  charger:'充電器・モバイルバッテリー|충전기·보조배터리|Charger & power bank|充电器和充电宝'
 }
+// Baby items stay stored, but adults travelling on their own do not see them.
+const packList=()=>planner.checks.filter(c=>plan.kids||!['diaper','wipes','snack','carrier'].includes(c.key))
 const plDateRe=/^\d{4}-\d\d-\d\d$/,plTimeRe=/^([01]\d|2[0-3]):[0-5]\d$/
 const plId=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,6)
 // Stored data comes from this browser but may be old or edited: keep only well-formed entries.
@@ -62,7 +64,7 @@ const plBar=(done,all)=>`<div class="plBar" role="progressbar" aria-label="${tr(
 function plannerView(){
  plDate||=plan.date
  const tabs=[['place','場所|장소|Places|地点'],['note','メモ|메모|Notes|笔记'],['day','プランナー|플래너|Planner|计划'],['pack','持ち物|준비물|Packing|行李']]
- return `<section class="planner"><h1>${tr('保存|저장|Saved|收藏')}</h1>
+ return `<section class="planner"><h1>${tr('保存|저장|Saved|收藏')}</h1>${tipCard()}
  <div class="segments plTabs" role="group" aria-label="${tr('表示|보기|View|视图')}">${tabs.map(([k,t])=>`<button data-pl-tab="${k}" aria-pressed="${plTab===k}">${tr(t)}</button>`).join('')}</div>
  ${{place:collection,note:noteList,day:plDayView,pack:plPackView}[plTab]()}</section>`
 }
@@ -73,10 +75,10 @@ function plDayView(){
  const cat=k=>`<span class="badge">${tr(plCats[k][1])}</span>`
  return `<div class="plDates" role="group" aria-label="${tr('日付|날짜|Dates|日期')}">${dates.map(d=>{const n=(planner.items[d]||[]).length
   return `<button data-pl-date="${d}" aria-pressed="${d===plDate}">${md(d)}${n?`<b>${n}</b>`:''}</button>`}).join('')}
-  <label class="plPick">${icon('plus')}<span>${tr('日付を追加|날짜 추가|Add date|添加日期')}</span><input type="date" id="plDateInput" min="2024-01-01" max="2099-12-31" value="${plDate}"></label></div>
+  <label class="plPick">${icon('plus')}<span>${tr('日付を追加|날짜 추가|Add date|添加日期')}</span><input type="date" id="plDateInput" min="2024-01-01" max="${lastDate()}" value="${plDate}"></label></div>
  <div class="plSummary"><div><strong>${md(plDate)}</strong><span>${list.length?tr(`予定 ${list.length}件 · 完了 ${done}件|일정 ${list.length}개 · 완료 ${done}개|${list.length} plans · ${done} done|日程 ${list.length} 项 · 完成 ${done} 项`):tr('まだ予定がありません|아직 일정이 없어요|Nothing planned yet|还没有日程')}</span></div>${plBar(done,list.length)}</div>
  <div class="plForm" id="plForm"><h2>${edit?tr('予定を編集|일정 수정|Edit plan|编辑日程'):tr('予定を追加|새 일정 추가|Add a plan|添加日程')}</h2>
-  <div class="pair"><label class="field">${tr('時間|시간|Time|时间')}<input type="time" id="plTime" value="${edit?.time||''}"></label>
+  <div class="pair"><label class="field">${tr('時間|시간|Time|时间')}<select id="plTime">${timeOptions(edit?.time||'',360,1425,15,'時間未定|시간 미정|Any time|时间待定')}</select></label>
   <label class="field">${tr('種類|분류|Type|类别')}<select id="plCat">${Object.entries(plCats).map(([k,[,t]])=>`<option value="${k}" ${(edit?.cat||'visit')===k?'selected':''}>${tr(t)}</option>`).join('')}</select></label></div>
   <label class="field">${tr('内容|할 일|What|内容')}<input id="plTitle" maxlength="60" autocomplete="off" value="${escapeText(edit?.title||'')}" placeholder="${tr('例：水族館の近くでランチ|예: 수족관 근처에서 점심|e.g. Lunch near the aquarium|例如：在水族馆附近吃午饭')}"></label>
   <label class="field">${tr('メモ（任意）|메모 (선택)|Note (optional)|备注（可选）')}<textarea id="plMemo" maxlength="200" rows="2" placeholder="${tr('予約番号、集合場所など|예약 번호, 만날 장소 등|Booking number, meeting point…|预订号、集合地点等')}">${escapeText(edit?.memo||'')}</textarea></label>
@@ -88,10 +90,10 @@ function plDayView(){
   <button class="plCheck" data-pl-done="${i.id}" aria-pressed="${i.done}" aria-label="${tr('完了|완료|Done|完成')} · ${escapeText(i.title)}">${icon('check')}</button>
   <div class="plBody"><div class="plMeta"><span class="plClock">${i.time||tr('時間未定|시간 미정|Any time|时间待定')}</span>${cat(i.cat)}</div><b>${escapeText(i.title)}</b>${i.memo?`<p>${escapeText(i.memo)}</p>`:''}</div>
   <div class="plTools"><button data-pl-edit="${i.id}" aria-label="${tr('編集|수정|Edit|编辑')} · ${escapeText(i.title)}">${icon('edit')}</button><button data-pl-del="${i.id}" aria-label="${tr('削除|삭제|Delete|删除')} · ${escapeText(i.title)}">${icon('trash')}</button></div></li>`).join('')}</ol>`
- :`<div class="empty"><p>${tr('時間と内容を入れて、この日の予定をまとめましょう。|시간과 할 일을 적어 이 날의 일정을 정리해 보세요.|Add a time and a task to organise this day.|填写时间和内容，整理这一天的日程。')}</p></div>`}`
+ :`<div class="empty">${mascot()}<p>${tr('時間と内容を入れて、この日の予定をまとめましょう。|시간과 할 일을 적어 이 날의 일정을 정리해 보세요.|Add a time and a task to organise this day.|填写时间和内容，整理这一天的日程。')}</p></div>`}`
 }
 function plPackView(){
- const c=planner.checks,done=c.filter(x=>x.done).length
+ const c=packList(),done=c.filter(x=>x.done).length
  return `<div class="plSummary"><div><strong>${tr('旅の持ち物|여행 준비물|Packing list|旅行物品')}</strong><span>${done} / ${c.length}</span></div>${plBar(done,c.length)}</div>
  <div class="plAddRow"><input id="plItem" maxlength="60" autocomplete="off" aria-label="${tr('持ち物を追加|준비물 추가|Add an item|添加物品')}" placeholder="${tr('持ち物を追加|준비물 추가|Add an item|添加物品')}"><button type="button" class="primary" data-pl-item>${icon('plus')}${tr('追加|추가|Add|添加')}</button></div>
  <ul class="plChecks">${c.map(x=>`<li class="${x.done?'done':''}"><label><input type="checkbox" data-pl-check="${x.id}" ${x.done?'checked':''}><span>${x.key?tr(plPacking[x.key]):escapeText(x.text)}</span></label>
@@ -157,7 +159,7 @@ function plAction(d){
   planner.checks.push({id:plId(),key:'',text,done:false});plSave();return plRefresh('#plItem')
  }
  if(d.plDrop){planner.checks=planner.checks.filter(x=>x.id!==d.plDrop);plSave();return plRefresh('#plItem')}
- if('plUncheck'in d){planner.checks.forEach(x=>x.done=false);plSave();return plRefresh('#plItem')}
+ if('plUncheck'in d){packList().forEach(x=>x.done=false);plSave();return plRefresh('#plItem')}
 }
 document.addEventListener('click',e=>{
  const btn=e.target.closest('button')
@@ -176,7 +178,7 @@ document.addEventListener('change',e=>{
 },true)
 document.addEventListener('keydown',e=>{
  if(e.key!=='Enter'||e.isComposing)return
- if(['plTitle','plTime'].includes(e.target.id)){e.preventDefault();plSubmit()}
+ if(e.target.id==='plTitle'){e.preventDefault();plSubmit()}
  if(e.target.id==='plItem'){e.preventDefault();plAction({plItem:''})}
 })
 
@@ -187,12 +189,12 @@ document.body.append(menu)
 function menuView(){
  const item=(attrs,ic,label)=>`<button ${attrs}>${icon(ic)}<span>${tr(label)}</span></button>`
  return `<div class="drawerIn"><div class="top"><h2 id="menuTitle">${tr('メニュー|전체 메뉴|Menu|菜单')}</h2><button data-menu-close aria-label="${tr('閉じる|닫기|Close|关闭')}">${icon('close')}</button></div>
- <label class="field">${tr('言語|언어|Language|语言')}<select id="lang">${['日本語','한국어','English','简体中文'].map((l,i)=>`<option value="${i}" ${lang===i?'selected':''}>${l}</option>`).join('')}</select></label>
+ <label class="field">${tr('言語|언어|Language|语言')}<select id="lang">${langNames.map((l,i)=>`<option value="${i}" ${lang===i?'selected':''}>${l}</option>`).join('')}</select></label>
  <div class="drawerList">${entered?item('data-settings','sliders','旅の条件|여행 조건|Trip settings|行程条件')+item('data-days','calendar','日付ごとの日程|날짜별 일정 관리|Trips by date|按日期管理')+item('data-planner','planner','マイプランナー|내 플래너|My planner|我的计划')+item('data-postcard','heart','旅の絵はがき|여행 엽서|Trip postcard|旅行明信片'):''}
  ${item('data-desk','care','お願いカード|직원 요청 카드|Ask staff|求助卡')}${entered?item('data-directory="medical"','sos','医療案内|진료 안내|Medical help|医疗信息'):''}
- ${item('data-guide','info','使い方|사용법|Guide')}${item('data-tools','info','利用案内・データ管理|이용 안내 및 데이터 관리|Help & local data|使用说明与数据管理')}${item('data-credits','info',creditsTitle)}</div></div>`
+ ${entered?item('data-guide','info','この画面の使い方|이 화면 사용법|Guide to this screen|本页使用说明'):''}${installed()?'':item('data-install','home',installLabel)}${item('data-tools','info','利用案内・データ管理|이용 안내 및 데이터 관리|Help & local data|使用说明与数据管理')}${item('data-credits','info',creditsTitle)}</div></div>`
 }
-function openMenu(){menu.innerHTML=menuView();menu.showModal();menu.querySelector('h2').tabIndex=-1;menu.querySelector('h2').focus()}
+function openMenu(){menu.innerHTML=menuView();menu.showModal();syncLayers();menu.querySelector('h2').tabIndex=-1;menu.querySelector('h2').focus()}
 menu.addEventListener('click',e=>{
  if(e.target===menu){e.stopImmediatePropagation();return menu.close()}
  const btn=e.target.closest('button');if(!btn)return

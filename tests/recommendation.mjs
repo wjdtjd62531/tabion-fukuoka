@@ -36,7 +36,7 @@ const sweeps=parallel([...[['2026-12-16','2027-01-18','2027-02-17'],['2027-02-28
 const cases=matrix(run)
 assert.equal(cases.length,240)
 // Exact output of all 240 cases. Update only when a change to recommendations or their data is intended.
-assert.equal(createHash('sha256').update(JSON.stringify(cases)).digest('hex'),'d1d1dad6e04a03469f838f39f7a97b840eddea7992e724e043f0f88cf2793abd')
+assert.equal(createHash('sha256').update(JSON.stringify(cases)).digest('hex'),'222b75a2b7388c24ad9dcf69d598b5d1e608c41f3c18e24e9faa00dc9bd55512')
 const visits=cases.flatMap(c=>c.rows)
 const alts=cases.flatMap(c=>c.options)
 for(const c of cases){

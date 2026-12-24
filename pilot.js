@@ -1,5 +1,5 @@
 // Only these three public backup sections are portable. Private coordinates are opt-in.
-const portableKey=k=>/^tabion\.(v1|planner|guest\.name|bookmarks|note\..+|reward\.[a-z0-9_-]+|stars\.[a-z0-9_-]+\.\d{4}-\d\d-\d\d)$/i.test(k)
+const portableKey=k=>/^tabion\.(v1|planner|guest\.name|bookmarks|seen|note\..+|reward\.[a-z0-9_-]+|stars\.[a-z0-9_-]+\.\d{4}-\d\d-\d\d)$/i.test(k)
 const localSnapshot=()=>Object.fromEntries(Object.keys(localStorage).filter(portableKey).map(k=>[k,localStorage.getItem(k)]))
 const backupLimit=4*1024*1024
 function makeBackup(personal=false){
@@ -58,6 +58,7 @@ function parseBackup(raw){
    check(obj(x)&&dated(x.items)&&list(x.checks,80,t=>obj(t)&&ident(t.id)&&typeof t.done==='boolean'&&(Object.hasOwn(plPacking,t.key)&&typeof t.key==='string'||str(t.text,60)&&t.text.trim())))
    for(const items of Object.values(x.items))check(list(items,60,t=>obj(t)&&ident(t.id)&&str(t.title,60)&&t.title.trim()&&str(t.memo,200)&&typeof t.done==='boolean'&&typeof t.cat==='string'&&Object.hasOwn(plCats,t.cat)&&typeof t.time==='string'&&(!t.time||plTimeRe.test(t.time))&&typeof t.src==='string'&&(!t.src||t.src.startsWith('trip:')&&place(t.src.slice(5)))))
   }else if(key==='tabion.guest.name')check(b.personal&&str(v,12))
+  else if(key==='tabion.seen')check(/^[a-z,]{0,80}$/.test(v))
   else if(key==='tabion.bookmarks')check(!v||v.split(',').every(id=>ident(id)&&(byId(id)||evidence.restaurants.some(f=>f.id===id))))
   else if(key.startsWith('tabion.note.')){
    const id=key.slice(12)
@@ -151,7 +152,7 @@ function correction(p){
  const labels=['営業時間|운영시간|Hours|营业时间','休館|휴관|Closure|休馆',tags.n,tags.d,tags.s,labelsAccess,tags.r,labelsMeal,'位置|위치|Location|位置','その他|기타|Other|其他']
  familyDialog(name(p),`<div class="dataTools"><p>${tr('送り先はまだありません。今は文面のコピーだけできます。自動では送信されません。個人情報は書かないでください。|아직 신고를 받는 곳이 없어요. 지금은 문구만 복사할 수 있어요. 자동으로 보내지 않아요. 개인정보는 적지 마세요.|There is nowhere to send reports yet. For now you can only copy the text. Nothing is sent. Leave out personal details.|目前还没有接收反馈的渠道。现在只能复制文字。不会自动发送。请勿填写个人信息。')}</p>
  <label>${tr('項目|항목|Issue|项目')}<select id="reason">${labels.map(k=>'<option>'+tr(k)+'</option>').join('')}</select></label>
- <label>${tr('確認日|확인일|Observed|确认日期')}<input type="date" id="observed" value="${today}" max="${today}"></label>
+ <label>${tr('確認日|확인일|Observed|确认日期')}<input type="date" id="observed" value="${today}" min="${addDays(today,-365)}" max="${today}"></label>
  <label>${tr('内容|내용|Details|详情')}<textarea maxlength="500" id="correction"></textarea></label>
  <button id="copyCorrection">${tr(copyReport)}</button><div role="status"></div></div>`)
  $('#copyCorrection').onclick=async()=>{
@@ -195,7 +196,7 @@ document.addEventListener('click',e=>{
   if('usehotel'in d&&pendingHotel){revise({base:pendingHotel.id})}
   pendingHotel=null
   const url=new URL(location.href);url.searchParams.delete('hotel')
-  if(location.protocol!=='file:')history.replaceState(null,'',url)
+  if(location.protocol!=='file:')setAddress(url)
   render()
  }
  if(d.report)correction(byId(d.report))

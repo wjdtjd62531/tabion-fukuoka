@@ -30,6 +30,7 @@ jobs:
           node tests/build-consistency.mjs
           node tests/evidence.mjs
           node tests/recommendation.mjs
+          node tests/solo.mjs
           node tests/breaks.mjs
           node tests/flight.mjs
           node tests/font.mjs
@@ -50,6 +51,8 @@ jobs:
           npm install --prefix /tmp/tabion axe-core@4.10.3 --ignore-scripts
       - run: python tests/browser.py
       - run: python tests/stays.py
+      - run: python tests/home.py
+      - run: ENGINE=webkit python tests/home.py
       - run: AXE=/tmp/tabion/node_modules/axe-core/axe.min.js python tests/layout.py
       - run: python tests/update.py
       - run: BASE_COMMIT=69ddcd2600597272767ac2c27a36ebaee634eab8 python tests/update.py

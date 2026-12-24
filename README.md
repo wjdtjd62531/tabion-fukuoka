@@ -1,6 +1,6 @@
 # TABION FUKUOKA · 시범 운영 후보
 
-영유아 동반 가족용 정적 여행 플래너입니다. 한국어·일본어·영어·중국어를 지원하며 로그인과 별도 백엔드가 없습니다. 기준은 2026-12-16 main 69ddcd2입니다. 이 패키지는 운영 반영 전 검토본입니다.
+아이와 함께하는 가족을 위한 정적 여행 플래너입니다. 아이 없이 가는 여행도 고를 수 있습니다. 한국어·일본어·영어·중국어를 지원하며 로그인과 별도 백엔드가 없습니다. 기준은 2026-12-16 main 69ddcd2입니다. 이 패키지는 운영 반영 전 검토본입니다.
 
 ## 바로 실행
 
@@ -33,6 +33,7 @@ node tests/assets.mjs
 node tests/build-consistency.mjs
 node tests/evidence.mjs
 node tests/recommendation.mjs
+node tests/solo.mjs
 node tests/breaks.mjs
 node tests/flight.mjs
 node tests/font.mjs
@@ -43,6 +44,7 @@ python -m pip install playwright==1.55.0
 python -m playwright install chromium webkit firefox
 npm install --prefix /tmp/tabion axe-core@4.10.3 --ignore-scripts
 python tests/browser.py
+python tests/home.py
 AXE=/tmp/tabion/node_modules/axe-core/axe.min.js SHOTS=review python tests/layout.py
 AXE=/tmp/tabion/node_modules/axe-core/axe.min.js python tests/pilot.py
 ENGINE=webkit python tests/pilot.py

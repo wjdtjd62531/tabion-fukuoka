@@ -19,14 +19,15 @@ with sync_playwright() as pw:
     p.clock.set_fixed_time('2026-12-24T01:00:00Z')
     p.goto(url)
     ev=p.evaluate
+    p.click('[data-start]')
     # 2-3 years, 2027-01-19..21, no stay.
-    p.click('.ask .segments label:nth-child(2)');p.click('[data-next-question]')
+    p.click('.ask label:has(>[name=age][value="1"])');p.click('[data-next-question]')
     p.fill('#tripStart','2027-01-19');p.fill('#tripEnd','2027-01-21');p.click('[data-next-question]');p.click('[data-next-question]')
     p.click('nav [data-tab="0"]')
     state=lambda:ev('JSON.stringify([localStorage.getItem("tabion.v1"),localStorage.getItem("tabion.bookmarks"),plan,days,undoStack.length])')
-    cards=p.locator('#stayCheck [data-stay]')
-    text=lambda:p.inner_text('dialog')
-    close=lambda:p.click('dialog [data-close]')
+    cards=p.locator('main [data-stay]')
+    text=lambda:p.inner_text('main')
+    close=lambda:p.click('nav [data-tab="0"]')
 
     before=state()
     p.click('[data-staycheck]')
@@ -34,7 +35,7 @@ with sync_playwright() as pw:
     assert '가격과 빈방은 알려 드리지 않아요' in text()
     assert not any(w in text() for w in ('최고','1위','추천 호텔','짧은 편','긴 편','undefined','NaN'))
     # Listed by area and name, the same whatever the family picks: no order of merit.
-    order=lambda:ev('[...document.querySelectorAll("#stayCheck [data-stay]")].map(a=>a.dataset.stay).join()')
+    order=lambda:ev('[...document.querySelectorAll("main [data-stay]")].map(a=>a.dataset.stay).join()')
     first=order()
     for key in ('crib','rail','bath'):p.click(f'[data-staycare="{key}"]')
     assert order()==first
@@ -45,7 +46,7 @@ with sync_playwright() as pw:
     assert '확인 2026-12-14' in p.inner_text('[data-stay="okura"]')
     # A place the family wants: time from each stay, with the nap in mind.
     p.select_option('[data-staywish]','tower')
-    assert p.locator('#stayCheck .stayList li',has_text='후쿠오카 타워').count()==17
+    assert p.locator('main .stayList li',has_text='후쿠오카 타워').count()==17
     assert '낮잠 때' in p.inner_text('[data-stay="okura"]')
     close()
     assert state()==before,'checking changed the plan or the days'

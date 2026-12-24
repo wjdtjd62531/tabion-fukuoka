@@ -7,7 +7,7 @@ import {pathToFileURL} from 'node:url'
 const media=/\.(avif|bmp|gif|ico|jpe?g|png|svg|webp|eot|otf|ttf|woff2?)$/i
 const retired=/^(bay|places|dining|menus|ocean|stay|venues|harbor)\.[^.]+$/i
 // Pictures drawn in code have no file to find, so they are named here.
-const drawn=['family.js#mascot']
+const drawn=['family.js#mascot','family.js#shortcutArt']
 const kinds=['photo','map','logo','icon','illustration','font']
 const limits=['no_overlay','no_text','no_recolor']
 const text='file kind place title author source_url license license_url credit changes retrieved_at sha256'.split(' ')

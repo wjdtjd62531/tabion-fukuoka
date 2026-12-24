@@ -532,6 +532,23 @@
   "commercial": "unknown"
  },
  {
+  "file": "family.js#shortcutArt",
+  "kind": "illustration",
+  "place": "none",
+  "title": "홈 바로가기 그림 (SVG)",
+  "author": "unknown",
+  "source_url": "unknown",
+  "license": "unknown",
+  "license_url": "unknown",
+  "credit": "TABION",
+  "changes": "none",
+  "retrieved_at": "unknown",
+  "sha256": "1cec6c2524c4aa8380188347ca27b04a66ce1a6344e4b9f86e252347a0bc8842",
+  "restrictions": [],
+  "ai_generated": "unknown",
+  "commercial": "unknown"
+ },
+ {
   "file": "og-image.jpg",
   "kind": "illustration",
   "place": "none",
