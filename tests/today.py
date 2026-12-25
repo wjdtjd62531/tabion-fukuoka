@@ -216,7 +216,7 @@ def dates():
             assert p.evaluate("(document.activeElement.dataset.pick)")==want[1]
             p.click('[data-next-question]');p.click('[data-back-question]');assert shown()==want
             p.click('[data-back-question]');p.click('[data-next-question]');assert shown()==want # back to who is going, and on
-            for code in ('3','1'):p.click('[data-menu]');p.select_option('#lang',code);p.click('[data-menu-close]');assert shown()==want
+            for code in ('3','1'):p.click('[data-menu]');p.click('[data-app-settings]');p.select_option('#lang',code);p.click('dialog [data-close]');assert shown()==want
             p.click('[data-next-question]');p.click('[data-next-question]');p.wait_for_selector('.tripcard');keys='Object.keys(days).sort()'
             got=p.evaluate(keys);assert got[0]==want[0] and got[-1]==want[1] and len(got)==n,got
             p.wait_for_function('!settling&&depth()===layers()');p.reload();p.wait_for_selector('.tripcard');assert p.evaluate(keys)==got and not p.locator('.ask').count();done(p)

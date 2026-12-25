@@ -59,7 +59,7 @@ with sync_playwright() as pw:
     back(p);assert ev('view')==3
     p.wait_for_timeout(700);assert ev('history.state.depth')==0
     # The newest address survives going back: language stays, a closed shared trip does not return.
-    p.click('nav [data-tab="1"]');p.click('[data-menu]');p.select_option('#lang','2');p.click('[data-menu-close]')
+    p.click('nav [data-tab="1"]');p.click('[data-menu]');p.click('[data-app-settings]');p.select_option('#lang','2');p.click('dialog [data-close]')
     back(p)
     assert 'lang=en' in p.url,p.url
     p.reload();p.wait_for_selector('.tripcard');assert ev('lang')==2
@@ -165,10 +165,62 @@ with sync_playwright() as pw:
     for state in states:
         p=first(**state);p.evaluate('scrollTo(0,0)')
         for s in ('.days [aria-pressed=true]','.next .text strong','.next .clock','.next a.primary','.now [data-sos]'):above(p,s,state)
-        if set(state)<={'lang'}:above(p,'.now button',state,4)
+        if set(state)<={'lang'} or state.get('lang')=='ja':above(p,'.now button',state,4)
         p.click('nav [data-tab="0"]');p.evaluate('scrollTo(0,0)')
         above(p,'.stop .clock',state);above(p,'.stop strong',state)
         p.context.close()
+
+    # On a computer: the trip card on the left, the rest on the right, both on the first screen, in the same order as on a phone.
+    p=visit(1440,'?lang=ko&hotel=hakatagreen',height=900,now='2026-12-25T01:00:00Z');answer(p);p.evaluate('scrollTo(0,0)')
+    box="s=>{const r=document.querySelector(s).getBoundingClientRect();return [r.left,r.top,r.right,r.bottom]}"
+    p.wait_for_timeout(500);strip,left,right,card,tip=[p.evaluate(box,s) for s in ('.days','.homeCol','.homeCol+.homeCol','.tripcard','.homeCol .tip')]
+    assert left[2]<right[0] and left[1]==right[1]==card[1]>strip[3] and abs((left[2]-left[0])-(right[2]-right[0]))<=1 and right[2]-left[0]<=1200,(strip,left,right)
+    assert tip[3]<=900 and p.evaluate(box,'.portal')[3]<=900 and p.evaluate(box,'.now button:last-child')[3]<=900
+    p.click('nav [data-tab="0"]');p.evaluate('scrollTo(0,0)');assert p.evaluate(box,'.stop strong')[3]<=900
+    p.context.close()
+
+    # App settings: one tap from the menu, before and after the questions. A colour applies at once, stays after reload and reaches the map line.
+    p=visit(390,'?lang=ko&hotel=hakatagreen',now='2026-12-25T01:00:00Z');ev=p.evaluate
+    p.click('[data-menu]');p.click('[data-app-settings]');assert p.locator('dialog #lang').is_visible() and not p.locator('dialog [data-settings]').count()
+    before=ev("localStorage.getItem('tabion.v1')")
+    p.click('dialog label:has(>[name=color][value=violet])')
+    paint="getComputedStyle(document.querySelector('.welcome .primary')).backgroundColor"
+    assert ev(paint)=='rgb(106, 53, 176)' and p.locator('dialog[open] [value=violet]:checked').count() and ev("localStorage.getItem('tabion.v1')")==before
+    # Each swatch shows its own colour whichever one is on.
+    assert len(set(ev("[...document.querySelectorAll('.swatch')].map(e=>getComputedStyle(e).backgroundColor)")))==8
+    p.reload();p.wait_for_selector('.welcome');assert ev(paint)=='rgb(106, 53, 176)';answer(p)
+    assert 'color' not in ev('shareUrl()') and 'violet' not in ev('shareUrl()')
+    ev("writeLocal('color','nope')");p.reload();p.wait_for_selector('.tripcard');assert ev('color')=='blue'
+    p.set_viewport_size(dict(width=1440,height=900));ev("view=0;render()");p.wait_for_selector('#map path.route')
+    # A map already on the screen follows without being drawn again.
+    line="getComputedStyle(document.querySelector('#map path.route')).stroke"
+    ev("setLook('color','green')");assert ev(line)=='rgb(27, 110, 60)'
+    ev("setLook('mode','dark')");assert ev(line)=='rgb(111, 208, 143)'
+    p.context.close()
+
+    # Light or dark: follows the device until the family chooses, also while the app is open, and is dark before the scripts run.
+    p=visit(390,'?lang=ko&hotel=hakatagreen',now='2026-12-25T01:00:00Z',color_scheme='dark');ev=p.evaluate
+    now="[document.documentElement.dataset.mode,getComputedStyle(document.body.parentElement).backgroundColor,document.querySelector('meta[name=theme-color]').content]"
+    dark,light=['dark','rgb(16, 22, 31)','#1A222E'],['light','rgb(246, 248, 252)','#FFFFFF']
+    assert ev(now)==dark;p.emulate_media(color_scheme='light');p.wait_for_function("document.documentElement.dataset.mode==='light'");assert ev(now)==light;p.emulate_media(color_scheme='dark')
+    p.click('[data-menu]');p.click('[data-app-settings]');assert p.locator('dialog [value=auto]:checked').count()
+    p.click('dialog label:has(>[name=mode][value=light])');assert ev(now)==light;p.reload();p.wait_for_selector('.welcome');assert ev(now)==light
+    ev("setLook('mode','dark')");p.emulate_media(color_scheme='light');p.route('**/*.js',lambda r:r.abort());p.reload();assert ev("getComputedStyle(document.documentElement).backgroundColor")==dark[1]
+    p.unroute('**/*.js');p.reload();p.wait_for_selector('.welcome');answer(p)
+    # Every text on the main screens reads at 4.5:1 (3:1 when large), with every colour, light and dark.
+    faint='''()=>{const rgb=s=>s.match(/[\\d.]+/g).map(Number),lum=c=>c.slice(0,3).map(v=>v/255).map(v=>v<=.04045?v/12.92:((v+.055)/1.055)**2.4).reduce((n,v,i)=>n+v*[.2126,.7152,.0722][i],0),out=new Set()
+     const walk=document.createTreeWalker(dialog.open?dialog:document.body,NodeFilter.SHOW_TEXT)
+     while(walk.nextNode()){const e=walk.currentNode.parentElement;if(!walk.currentNode.data.trim()||e.closest('script,style,option,noscript,.leaflet-control-attribution')||!e.checkVisibility({visibilityProperty:true,opacityProperty:true}))continue
+      let b=e;while(b.parentElement&&rgb(getComputedStyle(b).backgroundColor)[3]===0)b=b.parentElement
+      const s=getComputedStyle(e),[x,y]=[lum(rgb(s.color)),lum(rgb(getComputedStyle(b).backgroundColor))].sort((m,n)=>n-m),c=(x+.05)/(y+.05),big=parseFloat(s.fontSize)>=24
+      if(c<(big?3:4.5))out.add(c.toFixed(2)+' '+e.className+' '+walk.currentNode.data.trim().slice(0,20))}
+     return [...out]}'''
+    for screen in ('view=3;render()','view=0;render()','view=1;render()','view=2;render()','settingsView()','appSettings()',"sos={need:'n',message:''};sosView()",'show(db.hakata)'):
+        ev(screen+';0')
+        for m in ('light','dark'):
+            for c in ev('Object.keys(colors)'):
+                bad=ev("([m,c])=>{mode=m;color=c;paint();return 0}",[m,c]) or ev(faint);assert not bad,(screen,m,c,bad)
+    p.context.close()
 
     # The day strip: a trip starts at its first planned day, shows at least seven days and each day's visits.
     p=first();ev=p.evaluate

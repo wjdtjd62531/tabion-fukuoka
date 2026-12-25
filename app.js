@@ -32,6 +32,7 @@ Object.assign(icons,{
  play:'<circle cx="12" cy="12" r="9"/><path d="M5.5 5.8c4 3.4 4 9 0 12.4m13-12.4c-4 3.4-4 9 0 12.4"/>',
  moon:'<path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5Z"/>',
  share:'<circle cx="18" cy="5" r="2.5"/><circle cx="6" cy="12" r="2.5"/><circle cx="18" cy="19" r="2.5"/><path d="m8.2 10.8 7.6-4.4m-7.6 6.8 7.6 4.4"/>',
+ gear:'<circle cx="12" cy="12" r="3"/><circle cx="12" cy="12" r="7"/><path d="M12 2v3m0 14v3M2 12h3m14 0h3M5 5l2 2m10 10 2 2M5 19l2-2M17 7l2-2"/>',
  sos:'<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="4"/><path d="m5.6 5.6 3.6 3.6m5.6 5.6 3.6 3.6m0-12.8-3.6 3.6m-5.6 5.6-3.6 3.6"/>',
  home:'<path d="M3 11 12 3l9 8M5 9.5V21h14V9.5"/>',
  train:'<rect x="5" y="3" width="14" height="14" rx="3"/><path d="M5 11h14M8 21l2-4m6 4-2-4"/>',
@@ -919,16 +920,22 @@ const highlights={
  zoo:'動物や植物の観察|동물과 식물 관찰|Discover wildlife and plants',bayside:'港の風景を楽しむ|항구 풍경 감상|Harbour views',
  kushida:'博多の伝統に触れる|하카타 전통 문화|Hakata heritage',momochi:'海辺の散歩|해변 산책|Beach walk'
 };
-// The one row used for search results and saved places.
-function placeRow(p,{i=0,from=null,keys=[],note='',area=false}={}){
- const listing=p.extra?.care||p.extra?.guide||p.extra?.age||p.extra?.amenities
- return `<article class="place"><button class="open" data-place="${p.id}">${thumb(p)}<span class="text"><strong>${i?i+'. ':''}${name(p)}</strong>
+// The one row used for search results and saved places, in four lines: name, kind and distance, hours or closed, facilities.
+// What a search or a chosen facility matched (why) follows in short. The rest is in the place's own sheet.
+const shortTags={n:'授乳|수유|Nursing|哺乳',d:'おむつ|기저귀|Diapers|尿布',s:'ベビーカー|유모차|Stroller|婴儿车',f:'持込|지참 식사|Own food|自带餐',r:'休憩|휴식|Rest|休息',water:'お湯|온수|Hot water|热水'}
+const firstPart=s=>tr(s||'').split(/[。.、](?!\d)/)[0]
+function rowMarks(p){
+ const water=p.extra?.water?.s
+ return [...[...(p.tags||[])].filter(k=>facilityKeys().includes(k)).map(k=>[k,stateClass(p,k),level(p,k)===2?'':level(p,k)===1?'条件付|조건 있음|limits|有条件':facilityState(p,k)]),
+  ...['yes','cond'].includes(water)?[['water',water==='yes'?'ok':'cond',water==='yes'?'':'条件付|조건 있음|limits|有条件']]:[]].map(([k,cls,state])=>`<span class="badge ${cls}">${tr(shortTags[k])}${state?' '+tr(state):''}</span>`).join('')
+}
+function placeRow(p,{i=0,from=null,keys=[],why=[],area=false}={}){
+ const marks=rowMarks(p),off=[closed(p)&&shut,zoneOff(p)&&'エリア準備中|준비 중인 권역|Area in preparation|区域准备中'].filter(Boolean)
+ const reasons=[...keys.map(k=>[tr(tags[k]),p.facilities[k]?.access==='women_only'?tr(womenOnly):'',firstPart(p.facilities[k]?.note)].filter(Boolean).join(' · ')),...why]
+ return `<article class="place"><button class="open" data-place="${p.id}">${thumb(p)}<span class="text"><strong${marks?' class="oneline"':''}>${i?i+'. ':''}${name(p)}</strong>
  <small>${tr(categories[categoryOf(p)]||categories.food)}${from&&from!==p?' · '+tr('直線 |직선 |Direct ')+km(distance(from,p)*1000):area?' · '+areaName(areaOf(p)):''}</small>
- ${zoneOff(p)?`<span class="badges"><span class="badge off">${tr('エリア準備中|준비 중인 권역|Area in preparation|区域准备中')}</span></span>`:''}
- ${['yes','cond'].includes(p.extra?.water?.s)?`<small>${tr(p.extra.water.note)}${p.extra.water.s==='cond'?' · '+tr('条件あり|조건 있음|Conditions apply|有条件'):''}</small>`:''}
- ${closed(p)?`<span class="badges"><span class="badge off">${tr(shut)}</span></span><small>${tr(closedText)}</small>`:p.type==='hotel'?'':`<small>${hoursLabel(p)}</small>`}
- ${listing?.note?`<small>${tr(listing.note)}</small>`:''}${note?`<small>${tr(note)}</small>`:''}${p.food?.length?`<small>${tr(categories.food)} · ${p.food.length}</small>`:''}
- ${keys.length?keys.map(k=>`<small>${tr(tags[k])}</small>`+facilityUse(p,k)).join(''):p.tags?`<span class="badges">${badges(p)}</span>`:''}</span></button>
+ ${off.length?`<span class="badges">${off.map(t=>`<span class="badge off">${tr(t)}</span>`).join('')}</span>`:p.type==='hotel'?'':`<small>${hoursLabel(p,plan.date,true)}</small>`}
+ ${marks?`<span class="badges marks">${marks}</span>`:''}${reasons.map(t=>`<small class="why">${t}</small>`).join('')}</span></button>
  ${p.type==='hotel'?keepButton(p):loveButton(p)}</article>`;
 }
 const segment=(key,value,label,on)=>`<label><input type="radio" name="${key}" value="${value}" ${on?'checked':''}><span>${label}</span></label>`;
@@ -938,7 +945,7 @@ const stayOptions=empty=>`<option value="">${tr(empty)}</option>
  <optgroup label="${tr('宿が未定なら|숙소가 미정이면|No stay yet|住处未定')}">${[...zoneStays.values()].map(z=>`<option value="${z.id}" ${plan.base===z.id?'selected':''}>${name(z)}</option>`).join('')}</optgroup>
  <optgroup label="${tr('宿|숙소|Stays')}">${lodgings.map(h=>`<option value="${h.id}" ${plan.base===h.id?'selected':''}>${name(h)}</option>`).join('')}</optgroup>`;
 const check=(key,label)=>`<label class="check"><input type="checkbox" name="${key}" ${plan[key]?'checked':''}><span>${tr(label)}</span></label>`;
-const buggyLabel='ベビーカーを使います|유모차를 가져가요|We bring a stroller|携带婴儿车';
+const buggyLabel='ベビーカー利用|유모차를 가져가요|We bring a stroller|携带婴儿车';
 // The first question asks the same in its title, so there the name is for screen readers only.
 const partyLabel='旅のメンバー|여행 구성|Travellers|同行人员';
 const partyField=quiet=>`<fieldset ${quiet?`aria-label="${tr(partyLabel)}">`:`><legend>${tr(partyLabel)}</legend>`}<div class="segments party">${segment('kids',1,tr('子どもと|아이와 함께|With kids|带孩子'),plan.kids)}${segment('kids',0,tr(soloLabel),!plan.kids)}</div></fieldset>`;
@@ -1344,6 +1351,11 @@ function explore(){
  const eat=[['注文する店|주문하는 식당|Order here|点餐的餐厅',meals.filter(f=>!f.bring)],['持ち込んだ食事ができる場所|가져온 음식을 먹는 곳|Eat food you bring|可自带食物的地方',meals.filter(f=>f.bring)]].filter(([,l])=>l.length).map(([t,l])=>`<h3>${tr(t)}</h3>${l.map(bookLine).join('')}`).join('');
  const cards=needs.includes('babyfood')?`<div class="sosLinks">${[8,10].map(i=>`<button data-desk="${i}">${icon('info')}${tr(deskCards[i][0])} · 日本語</button>`).join('')}</div>`:'';
  const found=(buy?`<section><h2>${tr('買う場所|살 곳|Where to buy|购买地点')}</h2>${buy}</section>`:'')+(eat||spot||cards?`<section>${eat}${spot}${cards}</section>`:'')+(buy&&matches.length?`<h2>${tr('行く場所|갈 곳|Where to go|可以去的地方')}${asked.length?' · '+asked.map(k=>tr(k==='babyfood'?'離乳食|이유식|Baby food|辅食':tags[k]||sosNeeds[k][1])).join(' · '):''}</h2>`:'');
+ // Why a place is in the list: the dish and its floor, hot water or baby food. A match on its own name needs no words.
+ const reasons=p=>{
+  const eats=q.length>1&&!text([name(p),zhNames[p.id],...p.names,p.address])?(p.food||[]).filter(dish).map(f=>[name(f),f.floor].filter(Boolean).join(' ')):[]
+  return [eats.slice(0,2).join(', ')+(eats.length>2?' +'+(eats.length-2):''),needs.includes('water')?tr(p.extra?.water?.note||''):'',needs.includes('babyfood')?firstPart(feedNote(p)):''].filter(Boolean)
+ }
  const size=hotel?lodgings.length||1:12,pageCount=Math.ceil(matches.length/size)
  pageNo=Math.max(0,Math.min(pageNo,pageCount-1))
  const items=matches.slice(pageNo*size,pageNo*size+size)
@@ -1354,8 +1366,8 @@ function explore(){
  <div class="segments viewtoggle" role="group" aria-label="${tr('表示|보기|View')}">${[tr('一覧|목록|List|列表'),tr('地図|지도|Map')].map((t,i)=>`<button data-findmap="${i}" aria-pressed="${+findMap===i}">${t}</button>`).join('')}</div></div>
  ${event?'':hotel?stayFilters():`<div class="chips">${entered?`<button data-filter="course" aria-pressed="${course}">${tr('この日の日程|이날 일정|This day’s trip|当天行程')}</button>`:''}${facilityKeys().map(k=>`<button data-filter="${k}" aria-pressed="${keys.includes(k)}">${tr(tags[k])}</button>`).join('')}</div>`}
  ${category==='medical'&&!course||needs.includes('medical')?helpLinks()+clinicInfo():''}
- ${event?eventList():`${course||hotel?'':`<div class="from"><p>${from?name(from)+' · '+tr('近い順|가까운 순|Nearest first|由近到远'):tr(nearHint)}${matches.length||!found?' · '+matches.length:''}</p><button data-near>${tr(from?'基準を変更|기준 변경|Change|更改':'基準を選ぶ|기준 고르기|Choose|选择')}</button></div>`}
- ${found?`<div class="found">${found}</div>`:''}${items.length?`<div class="split"><div class="list">${items.map((p,i)=>hotel?stayCard(p,i+1):placeRow(p,{i:i+1,from:course?null:from,area:!course&&!from,keys:[...new Set([...keys,...asked.filter(k=>Object.hasOwn(tags,k))])],note:needs.includes('babyfood')?feedNote(p):''})).join('')}${pager}${thumbCredits(items)}</div>
+ ${event?eventList():`${course||hotel?'':`<div class="from"><p>${from?name(from)+' · '+tr('近い順|가까운 순|Nearest first|由近到远'):tr(nearHint)}${matches.length||!found?' · '+matches.length+tr('か所|곳| places|处'):''}</p><button data-near>${tr(from?'基準を変更|기준 변경|Change|更改':'基準を選ぶ|기준 고르기|Choose|选择')}</button></div>`}
+ ${found?`<div class="found">${found}</div>`:''}${items.length?`<div class="split"><div class="list">${items.map((p,i)=>hotel?stayCard(p,i+1):placeRow(p,{i:i+1,from:course?null:from,area:!course&&!from,keys:[...new Set([...keys,...asked.filter(k=>Object.hasOwn(tags,k))])],why:reasons(p)})).join('')}${pager}${thumbCredits(items)}</div>
  <div class="mapside">${routeBox()}<p class="aside">${course?tr(schematic):tr('ピンはおおよその位置です。番号はリストに対応しています。|핀은 대략적인 위치이며 번호는 목록과 일치합니다.|Pins are approximate. Numbers match the list.')}</p></div></div>`:found?'':
  course||searchTerm||!keys.length?`<div class="empty">${mascot()}<p>${hotel&&stayPick.kept&&!searchTerm?tr('保存した宿はまだありません。|담은 숙소가 아직 없어요.|No saved stays yet.|还没有收藏的住处。'):tr('該当なし|검색 결과가 없어요|No results')}</p>${q?`<p>${tr('必要なものから探す|필요한 것으로 찾아보세요|Try one of these|试试按需要查找')}</p>${wordChips(query)}${from?`<button data-near>${icon('pin')}${tr('基準を変更|기준 변경|Change|更改')}</button>`:''}`:''}<button data-filter="all">${tr('すべて|전체 보기|Show all')}</button></div>`:
  `<div class="empty">${mascot()}<p>${tr('すべての設備が揃う施設は確認できません。条件を減らすか、コース全体で探しましょう。|한곳에서 모든 조건을 확인할 수 없어요. 조건을 줄이거나 코스 전체로 찾아보세요.|No single venue matches. Remove a filter or combine stops.')}</p>${entered?`<button class="primary" data-combine>${tr('この条件でコースを探す|이 조건으로 코스 찾기|Plan with these needs')}</button>`:''}</div>`}`}</section>`;
@@ -1378,8 +1390,8 @@ function drawMap(){
  if(!points.length){map.remove();map=null;box.hidden=true;return}
  map.fitBounds(points,{padding:[36,36],maxZoom:14});
  if(course&&points.length>1){
-  L.polyline(points,{interactive:false,color:'white',weight:6}).addTo(map);
-  L.polyline(points,{interactive:false,color:'#135BB4',dashArray:'6 7',weight:4}).addTo(map);
+  L.polyline(points,{interactive:false,className:'halo',weight:6}).addTo(map);
+  L.polyline(points,{interactive:false,className:'route',dashArray:'6 7',weight:4}).addTo(map);
  }
  const pins=L.layerGroup().addTo(map);
  function layoutPins(){
@@ -1402,8 +1414,8 @@ function drawMap(){
    occupied.push(point);
    const end=map.layerPointToLatLng(point);
    if(point!==origin){
-    L.polyline([p.point,end],{color:'#183854',weight:1.5,interactive:false}).addTo(pins);
-    L.circleMarker(p.point,{radius:3,color:'#183854',interactive:false}).addTo(pins);
+    L.polyline([p.point,end],{className:'pinline',weight:1.5,interactive:false}).addTo(pins);
+    L.circleMarker(p.point,{radius:3,className:'pinline',interactive:false}).addTo(pins);
    }
    L.marker(end,{title:name(p),alt:name(p),icon:L.divIcon({html:String(i+1),className:'marker',iconSize:[30,30]})})
     .bindTooltip(name(p)).addTo(pins).on('click',()=>show(p));
@@ -1460,7 +1472,7 @@ function render(){
  if(moved)scrolls[shownView]=scrollY;
  shownView=view;
  if(map){map.remove();map=null}
- document.documentElement.lang=langs[lang];
+ document.documentElement.lang=langs[lang];paint();
  document.title='TABION · '+tripTitle();
  document.body.classList.toggle('asking',!entered)
  $('header').innerHTML=`<button class="logo" data-tab="3" ${entered?'':'disabled'}><img src="logo.png" alt="TABION"></button><button class="menubtn" data-menu aria-haspopup="dialog" aria-label="${tr('メニュー|전체 메뉴|Menu|菜单')}">${icon('menu')}</button>`;
@@ -1478,6 +1490,25 @@ function render(){
  if(day&&x+day.offsetWidth>strip.clientWidth)strip.scrollLeft=x-(strip.clientWidth-day.offsetWidth)/2;
  if(focus&&document.activeElement===document.body)(document.querySelector('nav '+focus)||document.querySelector('main '+focus))?.focus({preventScroll:true});
  syncLayers();
+}
+// Safari has no word-break:auto-phrase. There style.css keeps words whole and this marks where a line may end:
+// before a word that carries meaning, never before its particle. Elsewhere only place names need it: they are one long phrase.
+function phraseBreaks(root,only='*'){
+ const words=new Intl.Segmenter('ja',{granularity:'word'}),walk=document.createTreeWalker(root,NodeFilter.SHOW_TEXT),list=[]
+ while(walk.nextNode()){const n=walk.currentNode;if(/[\p{sc=Han}\p{sc=Hiragana}\p{sc=Katakana}]{2}/u.test(n.data)&&n.parentElement.closest(only)&&!n.parentElement.closest('bdi,.oneline,script,style,select,textarea,svg'))list.push(n)}
+ for(const n of list){
+  const box=document.createElement('bdi') // one box, so a flex button still sees a single item
+  let run=''
+  for(const {segment,isWordLike} of words.segment(n.data)){
+   if(isWordLike&&!/^[ぁ-ゖー]+$/.test(segment)&&run.trim()&&!/[\d（「『(]$/.test(run)){box.append(run,document.createElement('wbr'));run=''}
+   run+=segment
+  }
+  box.append(run);n.replaceWith(box)
+ }
+}
+if(typeof CSS!=='undefined'&&Intl.Segmenter){
+ const only=CSS.supports('word-break','auto-phrase')?'strong':'*',watch=new MutationObserver(()=>{if(lang)return;phraseBreaks(document.body,only);watch.takeRecords()})
+ watch.observe(document.body,{childList:true,subtree:true})
 }
 const dialog=$('dialog');
 dialog.addEventListener('close',()=>{if(kidVoice){window.speechSynthesis?.cancel();kidVoice=''}});
@@ -1955,7 +1986,7 @@ function recheck(day){
  return list.length?`<section><h2>${tr('行く前にもう一度確認|가기 전에 확인할 것|Check before you go|出发前请再确认')}</h2><ul class="plain">${list.slice(0,3).map(({p,k,url})=>`<li><span>${name(p)} · ${tr(k==='hours'?labels.hours:k==='meal'?labels.meal:tags[k])}</span>${url?`<a class="textlink" href="${url}" target="_blank" rel="noopener">${tr('公式案内|공식 안내|Official page|官方信息')}${icon('external')}</a>`:`<button class="textlink" data-desk="${k==='meal'?plan.kids?5:16:3}">${tr('お願いカード|직원 요청 카드|Ask staff|求助卡')}</button>`}</li>`).join('')}</ul></section>`:'';
 }
 // "The child is tired": three ways to do less. What would be dropped is named before anything changes.
-const tiredTitle=()=>who('子どもがつかれました|아이가 지쳤어요|Child is tired|孩子想休息','休みたいです|쉬고 싶어요|Need a rest|想休息');
+const tiredTitle=()=>who('子どもに休憩を|아이가 지쳤어요|Child is tired|孩子想休息','休みたいです|쉬고 싶어요|Need a rest|想休息');
 function tiredView(){
  const {stops,at,n,last,next}=tripNow(),base=realBase(),drop=list=>`<p>${list.length?tr('外れる場所：|빠지는 곳 · |Dropped: |将去掉：')+list.map(name).join(' · '):tr('外れる場所はありません。|빠지는 곳이 없어요.|Nothing is dropped.|没有去掉的地点。')}</p>`;
  const afterNext=stops.slice(n+1),afterNow=last<0?[]:stops.slice(last+1);
@@ -2016,7 +2047,7 @@ function todayView(){
  ${next?`<section class="next">
  <button class="open" data-place="${next.id}">${thumb(next)}<span class="text"><strong>${name(next)}</strong>${arrive||!leg&&row.arrive<nowJST()?'':`<span class="clock">${tr('到着予定|도착 예정|Arrive')} ${clock(row.arrive)}</span>`}<small>${closed(next,row.date)?tr(shut):hoursLabel(next,row.date)}</small></span></button>
  ${leg?`<p class="clock">${arrive?tr('今出ると |지금 나서면 |Leave now, arrive around |现在出发，约')+clock(arrive)+tr('ごろ到着|쯤 도착||到达'):tr('||Leave by |请在')+clock(leave)+tr('には出発してください|에는 나서세요||前出发')}</p>${stop?`<p class="warn">${stop}</p>`:''}
- <p>${name(from)} → ${legHow(leg)} · ${tr(about)}${leg.min}${tr(perMin)} <span class="badge">${tr(estimate)}</span></p>`:''}
+ <p>${from===base?'':name(from)+' → '}${legHow(leg)} · ${tr(about)}${leg.min}${tr(perMin)} <span class="badge">${tr(estimate)}</span></p>`:''}
  <div class="visitflow"><a class="primary" href="${from&&from!==next?directions(from,next):'https://www.google.com/maps/dir/?api=1&destination='+encodeURIComponent(next.names[0]+' 福岡')}" target="_blank" rel="noopener">${icon('route')}${tr('経路検索|길찾기|Directions')}</a>
  <button data-located="${next.id}">${tr('着きました|도착했어요|We’re here|已到达')}</button></div></section>`:
  stops.length&&stops.some(p=>!done.has(p.id))?`<section class="next"><h2>${tr(late?isOver:'この後の訪問先はありません。|이 뒤로 남은 방문지가 없어요.|No more stops after this.|之后没有其他地点。')}</h2>${late?restOfToday(true,true)+homeLink(at,base,back):homeLink(at,base)}</section>`:
@@ -2248,6 +2279,7 @@ function network(){
 }
 document.addEventListener('change',e=>{
  if(!entered&&e.target.closest('.ask'))return answer(e.target)
+ if(['color','mode'].includes(e.target.name))return setLook(e.target.name,e.target.value)
  if(e.target.id==='tipAt')return travelTips(e.target.value)
  if(e.target.id==='category')return directory(e.target.value);
  if('staywish'in e.target.dataset){if(e.target.value&&!stayPick.wish.includes(e.target.value))stayPick.wish.push(e.target.value);return render()}
@@ -2270,7 +2302,7 @@ document.addEventListener('change',e=>{
   if(location.protocol!=='file:'){const url=new URL(location.href);url.searchParams.set('lang',langs[lang]);setAddress(url)}
   if(entered)persist()
   render()
-  if(menu.open){menu.innerHTML=menuView();$('#lang').focus()}
+  if(e.target.id==='lang')appSettings()
  }
 });
 // Stay notes save as they are typed, so closing the dialog cannot lose them.
@@ -2368,6 +2400,7 @@ document.addEventListener('click',e=>{
  if(d.nextdate&&!days[d.nextdate]&&validDate(d.nextdate)){revise({date:d.nextdate,start:d.depart,from:'',flight:''});return goToTrip()}
  if(d.laterstart||'widearea'in d){revise(d.laterstart?setStart(d.laterstart):{area:0});return goToTrip()}
  if('settings'in d)return settingsView()
+ if('appSettings'in d)return appSettings()
  if('nextQuestion'in d||'backQuestion'in d||'addSibling'in d||'start'in d)return questionAction(d)
  if(d.pick)return pickDate(d.pick)
  if(d.week)return turnWeeks(+d.week)

@@ -155,12 +155,87 @@ def phone(lang):
                 p.click('[data-next-question]');look('what');p.context.close()
         b.close()
     return lang,problems,['start and questions']
+# A place in the list: up to four lines, not counting why it matched. Closed, conditional and unknown are all written out.
+ROWS="""()=>[...document.querySelectorAll('.list .place')].map(a=>{
+ const p=byId(a.querySelector('.open').dataset.place),tops=[],walk=document.createTreeWalker(a.querySelector('.text'),NodeFilter.SHOW_TEXT)
+ while(walk.nextNode()){const n=walk.currentNode;if(!n.data.trim()||n.parentElement.closest('.why'))continue;const r=document.createRange();r.selectNodeContents(n);for(const b of r.getClientRects())tops.push((b.top+b.bottom)/2)}
+ const lines=tops.sort((x,y)=>x-y).filter((y,i,all)=>!i||y-all[i-1]>6).length,count=s=>a.querySelectorAll(s).length,text=a.innerText,out=[]
+ const keys=facilityKeys().filter(k=>p.tags?.has?.(k)??(p.tags||[]).includes(k)),water=p.extra?.water?.s
+ if(lines>4)out.push('lines '+lines)
+ if(count('.badge.off:not(.marks *)')!==!!closed(p)+!!zoneOff(p))out.push('closed')
+ if(count('.marks .cond')!==keys.filter(k=>level(p,k)===1).length+(water==='cond'))out.push('conditional')
+ if(count('.marks .badge')!==keys.length+['yes','cond'].includes(water))out.push('facilities')
+ if(p.type!=='hotel'&&!closed(p)&&!zoneOff(p)&&!text.includes(hoursLabel(p,plan.date,true)))out.push('hours')
+ return out.length?[a.querySelector('strong').innerText,out]:0}).filter(Boolean)"""
+def rows(lang):
+    problems,n=[],0
+    with sync_playwright() as pw:
+        b=pw.chromium.launch(executable_path=os.getenv('CHROME'))
+        for query in ('','&hotel=hakatagreen'):
+            p=entered(b,lang,query);p.evaluate('view=1;render();scrollTo(0,0)')
+            low=p.evaluate("[document.querySelector('.list strong').getBoundingClientRect().bottom,document.querySelector('nav').getBoundingClientRect().top]")
+            if low[0]>low[1]:problems.append((lang,query,'first result is behind the tab bar',low))
+            for day in ('2026-12-25','2026-12-28','2027-01-01'):
+                for f in ('all','n','r'):
+                    p.evaluate('([d,f])=>{plan.date=d;filter=f;pageNo=0;render()}',[day,f])
+                    while 1:
+                        n+=p.locator('.list .place').count();problems+=[(lang,day,f,x) for x in p.evaluate(ROWS)]
+                        more=p.locator('[data-page="1"]')
+                        if not more.count() or more.is_disabled():break
+                        more.click()
+            p.context.close()
+        b.close()
+    return lang,problems,[f'{n} rows']
+def entered(b,lang,query=''):
+    p=b.new_context(viewport=dict(width=390,height=659),timezone_id='Asia/Tokyo',service_workers='block').new_page();p.set_default_timeout(30000)
+    p.clock.set_fixed_time('2026-12-25T10:00:00+09:00');p.goto(url+'?lang='+lang+query);p.wait_for_selector('.welcome')
+    p.wait_for_function("cache==='failed'");p.evaluate("cache='ready';network();statusMessage('')")
+    p.click('[data-start]');p.click('.ask label:has(>[name=age][value="1"])');p.click('[data-next-question]')
+    p.click('[data-next-question]');p.click('[data-next-question]');p.wait_for_selector('.tripcard');p.evaluate("statusMessage('')")
+    return p
+# Japanese words that a line break cuts in two. Photo credits are names and licences, so they are left out.
+# Safari has no auto-phrase, so there only headings, buttons, questions and short guidance are held to it.
+CUT="""strict=>{
+ const words=new Intl.Segmenter('ja',{granularity:'word'}),runs=new Map(),out=[],walk=document.createTreeWalker(document.querySelector('main'),NodeFilter.SHOW_TEXT)
+ while(walk.nextNode()){
+  const n=walk.currentNode;let e=n.parentElement
+  if(!n.data.trim()||e.closest('option,select,svg,.credit,figcaption,textarea')||!e.checkVisibility())continue
+  if(strict&&!e.closest('h1,h2,h3,button,a,legend,label,summary,.lead,.aside,.warn,.notice,.tip,small'))continue
+  while(getComputedStyle(e).display==='inline'||e.tagName==='BDI')e=e.parentElement
+  runs.set(e,[...runs.get(e)||[],n])
+ }
+ for(const nodes of runs.values()){
+  const at=nodes.flatMap(n=>[...Array(n.length)].map((_,i)=>[n,i])),text=nodes.map(n=>n.data).join('')
+  for(const s of words.segment(text)){
+   if(!s.isWordLike||s.segment.length<2)continue
+   const tops=at.slice(s.index,s.index+s.segment.length).map(([n,i])=>{const r=document.createRange();r.setStart(n,i);r.setEnd(n,i+1);return r.getBoundingClientRect()}).filter(b=>b.width).map(b=>b.top)
+   if(Math.max(...tops)-Math.min(...tops)>8)out.push(s.segment+' < '+text.trim().slice(0,40))
+  }
+ }
+ return out}"""
+def japanese(engine):
+    problems=[]
+    with sync_playwright() as pw:
+        b=getattr(pw,engine).launch(executable_path=os.getenv('CHROME') if engine=='chromium' else None)
+        for query in ('','&hotel=hakatagreen'):
+            p=entered(b,'ja',query);look=lambda name:problems.extend((engine,query,name,x) for x in p.evaluate(CUT,engine!='chromium'));look('home')
+            for v,name in ((0,'trip'),(1,'find')):p.evaluate(f'view={v};render()');p.wait_for_timeout(50);look(name)
+            # Start and questions, again from an empty phone.
+            p.evaluate('localStorage.clear()');p.goto(url+'?lang=ja'+query+'&again');p.wait_for_selector('.welcome');look('start');p.click('[data-start]')
+            for name in ('who','when','what'):
+                look(name)
+                if name=='who':p.click('.ask label:has(>[name=age][value="1"])')
+                if name!='what':p.click('[data-next-question]')
+            if p.evaluate("(s=>s.fontSize+' '+parseFloat(s.lineHeight).toFixed(1))(getComputedStyle(document.documentElement))")!='16px 27.2':problems.append((engine,'body text is not 16px / 1.7'))
+            p.context.close()
+        b.close()
+    return engine,problems,['Japanese line breaks']
 failed=0
 with ThreadPoolExecutor(4) as pool:
     for width,problems,done in pool.map(run,[320,360,390,430,768,1024,1440]):
         print('FAIL' if problems else 'PASS',width,', '.join(done));failed+=len(problems)
         for x in problems[:40]:print('  ',x)
-    for lang,problems,done in pool.map(phone,langs):
+    for lang,problems,done in [*pool.map(phone,langs),*pool.map(rows,langs),*pool.map(japanese,['chromium','webkit'])]:
         print('FAIL' if problems else 'PASS',lang,', '.join(done));failed+=len(problems)
         for x in problems[:40]:print('  ',x)
 server.shutdown()

@@ -90,7 +90,7 @@ with sync_playwright() as pw:
     # Before the trip: the first day's plan and the packing list.
     p=page(360,first_visit=True)
     ev=p.evaluate
-    click('[data-menu]');p.select_option('#lang','3');click('[data-menu-close]')
+    click('[data-menu]');click('[data-app-settings]');p.select_option('#lang','3');click('[data-close]')
     assert ev('lang===3') and '福冈' in p.title()
     click('.ask label:has(>[name=age][value="1"])');click('[data-next-question]')
     first=ev('addDays(today,5)');pick_dates(p,first)
@@ -199,7 +199,7 @@ with sync_playwright() as pw:
     assert '국내선' in p.inner_text('dialog')
     click('[data-close]')
     for i,l in enumerate(['ja','ko','en','zh']):
-        click('[data-menu]');p.select_option('#lang',str(i));click('[data-menu-close]')
+        click('[data-menu]');click('[data-app-settings]');p.select_option('#lang',str(i));click('[data-close]')
         assert ev('document.documentElement.lang')==l
         for t in [0,1,2,3]:
             click('nav [data-tab="'+str(t)+'"]')
@@ -336,13 +336,13 @@ with sync_playwright() as pw:
         ev("id=>{setHere(id);render()}",base)
         assert p.locator('.place .open').first.get_attribute('data-place')==first,base
         rows=ev("""[...document.querySelectorAll('.place .open')].map(r=>{
-          const q=byId(r.dataset.place),state=[...r.querySelectorAll('.badges')].find(x=>x.previousElementSibling?.textContent===tr(tags.n))
-          return {d:distance(q,homePoint()),label:state.querySelector('.badge').textContent,cond:level(q,'n')===1,
+          const q=byId(r.dataset.place),state=[...r.querySelectorAll('.marks .badge')].find(x=>x.textContent.startsWith(tr(shortTags.n)))
+          return {d:distance(q,homePoint()),label:state.textContent,cond:level(q,'n')===1,
             women:r.innerText.includes('여성 전용'),only:q.facilities.n.access==='women_only',
-            note:!q.facilities.n.note||state.nextElementSibling.textContent===tr(q.facilities.n.note)}})""")
+            note:!q.facilities.n.note||r.querySelector('.why').textContent.endsWith(firstPart(q.facilities.n.note))}})""")
         assert len(rows)==12 and any(not r['cond'] for r in rows) and any(r['cond'] for r in rows)
         assert [r['d'] for r in rows]==sorted(r['d'] for r in rows)
-        for r in rows:assert r['label']==('조건 있음' if r['cond'] else '이용 가능') and r['note'] and (r['women'] or not r['only']),r
+        for r in rows:assert r['label']==('수유 조건 있음' if r['cond'] else '수유') and r['note'] and (r['women'] or not r['only']),r
         ev("id=>{setHere(id);sos={need:'n',message:''};sosView()}",base)
         found=p.locator('.sosRow:not(.more *)>[data-place]').evaluate_all('l=>l.map(b=>b.dataset.place)')
         assert found[0]==first,(base,found)

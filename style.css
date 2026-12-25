@@ -2,16 +2,43 @@
 @font-face{font-family:TabionSans;src:url(TabionSans.woff2) format('woff2');font-weight:100 900;font-display:swap}
 @font-face{font-family:TabionJP;src:url(TabionJP.woff2) format('woff2');font-weight:100 900;font-display:swap}
 :root{
- --ink:#14253E;--sub:#5B6673;--brand:#135BB4;--navy:#183854;--bg:#F6F8FC;--surface:#FFFFFF;
+ --ink:#14253E;--sub:#5B6673;--brand:#135BB4;--navy:#183854;--on-navy:#FFFFFF;--bg:#F6F8FC;--surface:#FFFFFF;
  --line:#D9E2ED;--brand-wash:#EAF3FF;--warn:#8A4B00;--warn-bg:#FFF4DF;--danger:#B3261E;--danger-bg:#FDECEA;--sky:#E4EFFC;
  --scrim:0 0 0 200vmax #183854B3;--lift:0 4px 16px #1838541F;
  --credit:12px;--xs:13px;--base:15px;--md:17px;--lg:20px;--xl:24px;--xxl:30px;
+ --lh:1.6;
  --r1:8px;--r2:12px;--r3:20px;--round:999px;
  /* weight 400 / 600 / 700 · space 4 / 8 / 12 / 16 / 24 / 32 · breakpoints 640 / 1024 / 1280 */
  color:var(--ink);background:var(--bg);accent-color:var(--brand);
- font:400 var(--base)/1.6 TabionSans,TabionJP,system-ui,sans-serif;font-synthesis:none;letter-spacing:0;text-size-adjust:100%;-webkit-text-size-adjust:100%
+ font:400 var(--base)/var(--lh) TabionSans,TabionJP,system-ui,sans-serif;font-synthesis:none;letter-spacing:0;text-size-adjust:100%;-webkit-text-size-adjust:100%
 }
-:lang(ja){font-family:TabionJP,TabionSans,"Hiragino Sans",sans-serif;line-break:strict}
+/* Colours the family can choose in the settings. Only these three change; text, warning and danger stay. */
+[data-color=blue]{--brand:#135BB4;--brand-wash:#EAF3FF;--sky:#E4EFFC}
+[data-color=sky]{--brand:#006C9E;--brand-wash:#E8F2F6;--sky:#DEECF2}
+[data-color=navy]{--brand:#1B2F7A;--brand-wash:#EAECF3;--sky:#E1E4EE}
+[data-color=violet]{--brand:#6A35B0;--brand-wash:#F3EDFC;--sky:#EDE4FA}
+[data-color=magenta]{--brand:#9C2D9C;--brand-wash:#FBECFB;--sky:#F6E3F6}
+[data-color=green]{--brand:#1B6E3C;--brand-wash:#E8F5EC;--sky:#E1F1E6}
+[data-color=olive]{--brand:#4A6B00;--brand-wash:#EFF2E8;--sky:#E7ECDE}
+[data-color=mono]{--brand:#1F2933;--brand-wash:#EBECED;--sky:#E2E3E4}
+/* Dark screen: the same roles with light text on dark, and a lighter tone of each colour. A filled button then has dark text. */
+[data-mode=dark]{color-scheme:dark;--ink:#E6EBF2;--sub:#A3AFBD;--bg:#10161F;--surface:#1A222E;--line:#313C4A;--warn:#F2B866;--warn-bg:#3A2B12;--danger:#FF9C94;--danger-bg:#42201E;--scrim:0 0 0 200vmax #000000B3;--lift:0 4px 16px #00000066}
+:is([data-mode=dark],[data-mode=dark] *)[data-color=blue]{--brand:#7FB4FF;--brand-wash:#28364B;--sky:#2E3F58}
+:is([data-mode=dark],[data-mode=dark] *)[data-color=sky]{--brand:#5CCBFA;--brand-wash:#233A4B;--sky:#274457}
+:is([data-mode=dark],[data-mode=dark] *)[data-color=navy]{--brand:#93A5FF;--brand-wash:#2B344B;--sky:#323C58}
+:is([data-mode=dark],[data-mode=dark] *)[data-color=violet]{--brand:#C4A1FF;--brand-wash:#32344B;--sky:#3C3B58}
+:is([data-mode=dark],[data-mode=dark] *)[data-color=magenta]{--brand:#F08BF0;--brand-wash:#383149;--sky:#453755}
+:is([data-mode=dark],[data-mode=dark] *)[data-color=green]{--brand:#6FD08F;--brand-wash:#263A3C;--sky:#2B4541}
+:is([data-mode=dark],[data-mode=dark] *)[data-color=olive]{--brand:#C2DB6A;--brand-wash:#323C36;--sky:#38433A}
+:is([data-mode=dark],[data-mode=dark] *)[data-color=mono]{--brand:#F2F5F9;--brand-wash:#343B46;--sky:#3A424D}
+/* The logo has navy letters and the maps are light pictures. Photos stay as they are. */
+[data-mode=dark] :is(.logo,.boot) img{filter:brightness(0) invert(1)}
+[data-mode=dark] .leaflet-image-layer{filter:invert(.9) hue-rotate(180deg) brightness(1.2)}
+[data-mode=dark] .art{stroke:var(--ink)}
+/* Japanese body text: 16px, 14px for small print, line height 1.7 (Digital Agency design system). */
+:root:lang(ja){--base:16px;--xs:14px;--credit:14px;--lh:1.7}
+/* Lines end between phrases. Where auto-phrase is missing (Safari), app.js marks those places. */
+:lang(ja){font-family:TabionJP,TabionSans,"Hiragino Sans",sans-serif;line-break:strict;word-break:keep-all;word-break:auto-phrase}
 :lang(zh){font-family:TabionSans,TabionJP,"PingFang SC","Microsoft YaHei",sans-serif;line-break:strict}
 :lang(ko){word-break:keep-all}
 
@@ -87,7 +114,7 @@ legend{padding:0;font-weight:600;margin-bottom:4px}
 .more[open]>summary::after{content:'−'}
 summary::-webkit-details-marker{display:none}
 .more>:not(summary){margin-bottom:12px}
-.open{display:flex;align-items:flex-start;justify-content:flex-start;gap:12px;flex:1;min-width:0;width:100%;padding:0;border:0;background:transparent;text-align:left;font-weight:400;line-height:1.6;color:var(--ink)}
+.open{display:flex;align-items:flex-start;justify-content:flex-start;gap:12px;flex:1;min-width:0;width:100%;padding:0;border:0;background:transparent;text-align:left;font-weight:400;line-height:var(--lh);color:var(--ink)}
 .text{display:grid;gap:4px;min-width:0;flex:1}
 .text strong{font-size:var(--md);line-height:1.35}
 .thumb{display:grid;place-items:center;flex:none;width:72px;height:48px;border-radius:var(--r1);background:var(--brand-wash);color:var(--brand);overflow:hidden}
@@ -99,7 +126,7 @@ summary::-webkit-details-marker{display:none}
 .thumb.cityPhoto{border-radius:0}
 .frame,.frame img{min-height:0;min-width:0;overflow:hidden}
 .tile{aspect-ratio:auto;height:96px;border-radius:var(--r1)}
-figcaption,.credit{font-size:var(--credit);color:var(--sub);line-height:1.6}
+figcaption,.credit{font-size:var(--credit);color:var(--sub);line-height:var(--lh)}
 :is(figcaption,.credit) a{display:inline-block;padding:4px 0;color:var(--sub)}
 .clock{color:var(--brand);font-weight:600;font-variant-numeric:tabular-nums}
 .notice{display:grid;gap:8px;padding:12px;border:1px solid var(--brand);border-radius:var(--r2);background:var(--brand-wash)}
@@ -168,6 +195,8 @@ html:has(.askfoot){scroll-padding-bottom:96px}
 .greeting .tabi{width:48px;height:40px}
 .greeting>div{flex:1;min-width:0}
 .greeting h1{font-size:var(--lg)}
+/* Labels, not reading text: a tight line keeps the four response buttons on the first screen. */
+.cond1,.sectiontitle,.next .text{line-height:1.35}
 .cond1{display:flex;align-items:center;gap:8px;color:var(--sub)}
 .cond1 span{flex:1;min-width:0}
 .cond1 button{flex:none}
@@ -185,7 +214,7 @@ svg.art[aria-hidden=true],.portal svg[aria-hidden=true]{width:32px;height:32px}
 .poster .heart{justify-self:end}
 .wideRow{justify-content:flex-start;width:100%;min-height:56px;padding:8px 16px;text-align:left;border-radius:var(--r2)}
 .wideRow span{flex:1;min-width:0}
-.helpRows{gap:8px}
+.helpRows{display:grid;gap:8px}
 .tip{display:flex;align-items:center;gap:8px;padding:8px 8px 8px 16px;border-radius:var(--r3);background:var(--brand-wash)}
 .tip .tabi{width:48px;height:40px}
 .tip p{flex:1;min-width:0}
@@ -260,12 +289,31 @@ p.leg span{text-decoration:none}
 .from{display:flex;gap:12px;align-items:center;justify-content:space-between}
 .list,.found,.found>section{display:grid;min-width:0}
 .found,.found>section{gap:8px}
+/* A place in four lines: the name, two lines beside the picture, then the facilities across the whole row. */
+.place{position:relative}
+.place .open{display:grid;grid-template-columns:72px minmax(0,1fr);gap:4px 12px}
+.place .text{display:contents}
+.place strong{grid-column:1/-1;padding-right:32px}
+.place .thumb{grid-row:2/4}
+.place small{line-height:1.35}
+.place :is(.marks,.why){grid-column:1/-1}
+.place .badge{padding:0 4px;border:0;line-height:1.35}
+.place .marks{gap:4px 8px}
+.place .badge.ok{padding:0;background:transparent;font-weight:400}
+.oneline{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.place .heart{position:absolute;top:4px;right:-12px}
 .place,.venueCard,.fest{display:flex;gap:8px;align-items:flex-start;padding:16px 0;border-top:1px solid var(--line)}
 .fest{display:grid}
 .events{display:grid;gap:12px}
 .heart{flex:none;padding:0;width:44px;height:44px;border-color:transparent;background:transparent;color:var(--sub)}
 .heart[aria-pressed=true]{background:transparent;border-color:transparent;color:var(--danger)}
 .heart[aria-pressed=true] svg{fill:currentColor}
+.homeCol{display:grid;gap:16px;align-content:start;min-width:0}
+.homeCol:empty{display:none}
+.colors .segments{grid-auto-flow:row;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;border:0;background:transparent}
+.colors .segments label,.colors .segments>:first-child{border:1px solid var(--sub);border-radius:var(--r1);background:var(--surface)}
+.colors .segments span{display:flex;align-items:center;justify-content:center;gap:8px}
+.swatch{width:24px;height:24px;border:2px solid var(--surface);border-radius:var(--round);background:var(--brand)}
 .pager{display:flex;align-items:center;justify-content:center;gap:16px;padding:16px 0}
 .split{display:grid;gap:16px;min-width:0}
 .split>*{min-width:0}
@@ -274,11 +322,17 @@ p.leg span{text-decoration:none}
 .showmap .list{display:none}
 #map{width:100%;height:60dvh;min-height:320px;border-radius:var(--r2);z-index:0;background:var(--bg)}
 .leaflet-container{font-family:inherit}
+.leaflet-container :is(.leaflet-bar a,.leaflet-tooltip,.leaflet-control-attribution){border-color:var(--line);background:var(--surface);color:var(--ink)}
+.leaflet-container .leaflet-bar .leaflet-disabled{color:var(--sub)}
+/* Lines on the map follow the colour and the dark screen without drawing it again. */
+.halo{stroke:var(--surface)}
+.route{stroke:var(--brand)}
+.pinline{stroke:var(--ink)}
 /* The point that will be used is the middle of the map. */
 #pickMap{position:relative;width:100%;height:45dvh;min-height:240px;border-radius:var(--r2);z-index:0;background:var(--bg)}
 #pickMap::after{content:'';position:absolute;top:50%;left:50%;width:24px;height:24px;transform:translate(-50%,-50%);border:4px solid var(--danger);border-radius:var(--round);z-index:450;pointer-events:none}
 #map.loading::after{content:attr(data-loading);position:absolute;inset:0;display:grid;place-items:center;z-index:450;background:var(--bg);color:var(--sub);pointer-events:none}
-.marker{display:grid;place-items:center;border-radius:var(--round);border:2px solid var(--surface);background:var(--navy);color:var(--surface);font-size:var(--xs);font-weight:700}
+.marker{display:grid;place-items:center;border-radius:var(--round);border:2px solid var(--on-navy);background:var(--navy);color:var(--on-navy);font-size:var(--xs);font-weight:700}
 .help{display:flex;flex-wrap:wrap;gap:4px 16px;align-items:center}
 .help a{display:inline-flex;align-items:center;min-height:44px}
 
@@ -392,8 +446,8 @@ input#plDateInput{position:absolute;inset:0;height:100%;opacity:0;cursor:pointer
 .prize{display:grid;place-items:center;border-radius:var(--r1);background:var(--warn-bg);color:var(--warn);font-weight:700}
 
 /* Messages */
-#status:not(:empty){position:fixed;z-index:1200;left:16px;right:16px;bottom:calc(80px + env(safe-area-inset-bottom));width:fit-content;max-width:560px;margin:auto;display:flex;align-items:center;gap:12px;padding:12px 16px;border-radius:var(--r2);background:var(--navy);color:var(--surface)}
-#status button{background:transparent;border-color:var(--surface);color:var(--surface)}
+#status:not(:empty){position:fixed;z-index:1200;left:16px;right:16px;bottom:calc(80px + env(safe-area-inset-bottom));width:fit-content;max-width:560px;margin:auto;display:flex;align-items:center;gap:12px;padding:12px 16px;border-radius:var(--r2);background:var(--navy);color:var(--on-navy)}
+#status button{background:transparent;border-color:var(--on-navy);color:var(--on-navy)}
 #update{position:fixed;z-index:1250;left:16px;right:16px;bottom:calc(80px + env(safe-area-inset-bottom));max-width:560px;margin:auto;display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:12px 16px;border:2px solid var(--brand);border-radius:var(--r2);background:var(--surface)}
 #update span{flex:1 1 240px}
 #update [data-update]{background:var(--brand);border-color:var(--brand);color:var(--surface)}
@@ -415,7 +469,11 @@ body:has(#update) #status:not(:empty){bottom:calc(208px + env(safe-area-inset-bo
  nav button{flex-direction:row;min-height:56px;margin:4px 0;padding:8px 16px;font-size:var(--base)}
  main,footer{max-width:1200px;padding-inline:32px}
  .welcome,.ask{min-height:calc(100svh - 96px)}
- main:is([data-view="2"],[data-view="3"]),main:is([data-view="2"],[data-view="3"])+footer{max-width:784px}
+ main[data-view="2"],main[data-view="2"]+footer{max-width:784px}
+ /* Home: the trip card on the left, everything else on the right, under the day strip. */
+ main[data-view="3"]{grid-template-columns:repeat(2,minmax(0,1fr));column-gap:32px}
+ main[data-view="3"]>:not(.homeCol){grid-column:1/-1}
+ .homeCol .posters{grid-template-columns:repeat(2,minmax(0,1fr))}
  .narrow,.viewtoggle{display:none}
  .findbar{grid-template-columns:320px}
  .split{grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:32px;align-items:start}

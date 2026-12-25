@@ -245,6 +245,19 @@ function placeOptions(id,includeBases=false){
 // Searches start from the family's chosen place, then the stay, then Hakata Station.
 function homePoint(){return db[dayProgress().here]||baseOf()||db.hakata}
 let entered=false,nickname=readLocal('guest.name').slice(0,12)
+// How the app looks on this device: a colour, and a light or dark screen. Values are in style.css; warning and danger do not follow the colour.
+// Keep the number of colours even: the settings show two in a row.
+const colors={blue:'青|파랑|Blue|蓝色',sky:'水色|하늘|Sky|天蓝色',navy:'ネイビー|남색|Navy|深蓝色',violet:'紫|보라|Violet|紫色',magenta:'赤紫|자주|Magenta|紫红色',green:'緑|초록|Green|绿色',olive:'オリーブ|올리브|Olive|黄绿色',mono:'モノトーン|흑백|Black & white|黑白'}
+const modes={auto:'自動|자동|Auto|自动',light:'ライト|밝게|Light|日间',dark:'ダーク|어둡게|Dark|夜间'}
+let color=readLocal('color');if(!Object.hasOwn(colors,color))color='blue'
+let mode=readLocal('mode');if(!Object.hasOwn(modes,mode))mode='auto'
+const deviceDark=matchMedia('(prefers-color-scheme:dark)')
+function paint(){
+ const root=document.documentElement
+ root.dataset.color=color;root.dataset.mode=mode==='dark'||mode==='auto'&&deviceDark.matches?'dark':'light'
+ document.querySelector('meta[name=theme-color]').content=getComputedStyle(root).getPropertyValue('--surface').trim()
+}
+deviceDark.addEventListener('change',paint)
 // Step 0 is the start screen, 1 to 3 the questions. Nothing is stored and no route is worked out until they are answered.
 // dated: the family picked the dates. open: the next tap in the calendar sets the last day. late: nothing was left today. cut: over maxTrip.
 const ask={step:0,age:-1,second:false,end:'',nap:false,feed:null,land:'',takeoff:'',week:'',dated:false,open:false,late:false,cut:false}
@@ -256,7 +269,7 @@ const napDefaults=()=>({napAt:'13:00',napMin:youngest()<2?90:0})
 function welcome(){
  return `<section class="welcome"><figure class="scene"><img src="place-ohori.webp" alt="" width="800" height="533">${mascot()}<figcaption>${photoSource('ohori')}</figcaption></figure>
  <h1 tabindex="-1">${tr('子どもと過ごす福岡の一日|아이와 함께하는 후쿠오카 하루|A day in Fukuoka with kids|带孩子玩福冈的一天')}</h1>
- <p class="lead">${tr('年齢とお昼寝に合わせて日程を組み、授乳室やおむつもすぐ探せます。|나이와 낮잠에 맞춰 일정을 짜고, 수유실과 기저귀도 바로 찾아 드려요.|Plans that fit age and naps. Find nursing rooms and diapers right away.|按年龄和午睡安排行程，也能马上找到哺乳室和尿布。')}</p>
+ <p class="lead">${tr('年齢とお昼寝に合う日程を。授乳室やおむつもすぐ探せます。|나이와 낮잠에 맞춰 일정을 짜고, 수유실과 기저귀도 바로 찾아 드려요.|Plans that fit age and naps. Find nursing rooms and diapers right away.|按年龄和午睡安排行程，也能马上找到哺乳室和尿布。')}</p>
  ${baseOf()?`<p class="notice">${tr('出発地|출발 기준|Starting point|出发地')} · ${name(baseOf())}</p>`:''}
  <label class="field">${tr('言語|언어|Language|语言')}<select id="startLang">${langNames.map((l,i)=>`<option value="${i}" ${lang===i?'selected':''}>${l}</option>`).join('')}</select></label>
  <div class="askfoot"><button class="primary" data-start>${tr('はじめる|시작하기|Start|开始')}${icon('chevron')}</button>
@@ -507,15 +520,15 @@ function shortcutsBar(){
 }
 const hasPhoto=p=>!!(photos[p.id]||commons[p.id])
 let theme='all'
-// Places in the chosen theme that fit the family on this date, nearest first. No hand-picked order.
+// Places in the chosen theme that fit the family on this date, from the same point the search uses: nearest first, by area without one.
 function discover(){
- const from=homePoint(),stops=recommend().stops
+ const from=nearPoint(),stops=recommend().stops
  const list=Object.values(db).filter(p=>hasPhoto(p)&&p!==from&&!stops.includes(p)&&!closed(p)&&!ageBlocked(p)&&!strollerBlocked(p)&&(plan.kids||!kidsOnly(p))&&(!plan.rain||rainReady(p))&&(theme==='all'||interests[theme][1].split(' ').includes(p.id)))
-  .sort((a,b)=>distance(from,a)-distance(from,b)).slice(0,4)
+  .sort((a,b)=>from?distance(from,a)-distance(from,b):byArea(a,b)).slice(0,4)
  return `<div class="sectiontitle"><h2>${tr('どこに行く？|어디로 떠날까요?|Where shall we go?|去哪里玩？')}</h2><button class="textlink" data-tab="1">${tr('すべて見る|전체 보기|View all')}</button></div>
  <div class="chips themes">${destinations.map(([k])=>`<button data-theme="${k}" aria-pressed="${theme===k}">${tr(k==='all'?'すべて|전체|All':interests[k][0])}</button>`).join('')}</div>
  ${theme==='all'?'':`<button class="wideRow" data-preview="${theme}">${icon('calendar')}<span>${md(plan.date)} · ${tr('このテーマの日程を見る|이 테마로 하루 미리 보기|Preview a day with this theme|预览这个主题的一天')}</span>${icon('chevron')}</button>`}
- ${list.length?`<p class="aside">${name(from)} · ${tr('近い順|가까운 순|Nearest first|由近到远')}</p>
+ ${list.length?`<div class="from"><p>${from?name(from)+' · '+tr('近い順|가까운 순|Nearest first|由近到远'):tr(nearHint)}</p>${from?'':`<button data-near>${tr('基準を選ぶ|기준 고르기|Choose|选择')}</button>`}</div>
  <div class="posters">${list.map(p=>`<div class="poster"><button class="posterview" data-place="${p.id}"><span class="frame${photos[p.id]?' cityPhoto':''}"><img src="place-${p.id}.webp" alt="" loading="lazy" decoding="async"></span><b>${name(p)}</b><small>${purpose(p)}</small></button>${loveButton(p)}</div>`).join('')}</div>${thumbCredits(list)}`:
  `<p class="aside">${tr('この日に合う場所が見つかりません。|이날 조건에 맞는 곳을 찾지 못했어요.|Nothing here fits your needs on this day.|当天没有符合条件的地点。')}</p>`}`
 }
@@ -531,9 +544,9 @@ function previewTheme(key){
 }
 function homeView(){
  const same=plan.date===today,places=`<section class="discover">${discover()}</section>`
- return `${dayBar()}${same?conditionLine(greetName()):greeting()}${todayView()}${tipCard()}${plan.date>today?packing():''}${shortcutsBar()}
+ return `${dayBar()}${same?conditionLine(greetName()):greeting()}<div class="homeCol">${todayView()}</div><div class="homeCol">${tipCard()}${plan.date>today?packing():''}${shortcutsBar()}
  ${same?`<details class="more"><summary>${tr('他の場所を見る|다른 곳 둘러보기|See other places|看看其他地方')}</summary>${places}</details>`:places}
- ${plan.kids?`<section class="helpRows"><button class="wideRow" data-kids="home">${icon('play')}<span>${tr(campaign.title)}</span>${icon('chevron')}</button></section>`:''}${installCard()}`
+ ${plan.kids?`<section class="helpRows"><button class="wideRow" data-kids="home">${icon('play')}<span>${tr(campaign.title)}</span>${icon('chevron')}</button></section>`:''}${installCard()}</div>`
 }
 function homeAction(d){
  if(['near','rest'].includes(d.portal)){directory('all');filter=d.portal==='near'?'n':'r';return render()}

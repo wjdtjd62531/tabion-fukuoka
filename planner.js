@@ -182,17 +182,33 @@ document.addEventListener('keydown',e=>{
  if(e.target.id==='plItem'){e.preventDefault();plAction({plItem:''})}
 })
 
-// Right drawer: language, trip tools, guide, data tools and credits.
+// Right drawer: app settings, trip tools, guide and credits.
 const menu=document.createElement('dialog')
 menu.className='drawer';menu.id='menu';menu.setAttribute('aria-labelledby','menuTitle')
 document.body.append(menu)
 function menuView(){
  const item=(attrs,ic,label)=>`<button ${attrs}>${icon(ic)}<span>${tr(label)}</span></button>`
  return `<div class="drawerIn"><div class="top"><h2 id="menuTitle">${tr('メニュー|전체 메뉴|Menu|菜单')}</h2><button data-menu-close aria-label="${tr('閉じる|닫기|Close|关闭')}">${icon('close')}</button></div>
- <label class="field">${tr('言語|언어|Language|语言')}<select id="lang">${langNames.map((l,i)=>`<option value="${i}" ${lang===i?'selected':''}>${l}</option>`).join('')}</select></label>
- <div class="drawerList">${entered?item('data-settings','sliders','旅の条件|여행 조건|Trip settings|行程条件')+item('data-days','calendar','日付ごとの日程|날짜별 일정 관리|Trips by date|按日期管理')+item('data-planner','planner','マイプランナー|내 플래너|My planner|我的计划')+item('data-postcard','heart','旅の絵はがき|여행 엽서|Trip postcard|旅行明信片'):''}
+ <div class="drawerList">${item('data-app-settings','gear','設定 · Language|설정 · Language|Settings|设置 · Language')}${entered?item('data-settings','sliders','旅の条件|여행 조건|Trip settings|行程条件')+item('data-days','calendar','日付ごとの日程|날짜별 일정 관리|Trips by date|按日期管理')+item('data-planner','planner','マイプランナー|내 플래너|My planner|我的计划')+item('data-postcard','heart','旅の絵はがき|여행 엽서|Trip postcard|旅行明信片'):''}
  ${item('data-sos','bottle',sosTitle)}${item('data-desk','care','お願いカード|직원 요청 카드|Ask staff|求助卡')}${item('data-directory="medical"','sos','医療案内|진료 안내|Medical help|医疗信息')}
- ${entered?item('data-guide','info','この画面の使い方|이 화면 사용법|Guide to this screen|本页使用说明'):''}${installed()?'':item('data-install','home',installLabel)}${item('data-tools','info','利用案内・データ管理|이용 안내 및 데이터 관리|Help & local data|使用说明与数据管理')}${item('data-credits','info',creditsTitle)}</div></div>`
+ ${entered?item('data-guide','info','この画面の使い方|이 화면 사용법|Guide to this screen|本页使用说明'):''}${item('data-credits','info',creditsTitle)}</div></div>`
+}
+// What belongs to the app on this device, not to a trip: language, light or dark, colour, home screen and stored data.
+const appTitle='設定|설정|Settings|设置'
+function appSettings(){
+ const row=(attrs,ic,label)=>`<button class="wideRow" ${attrs}>${icon(ic)}<span>${tr(label)}</span>${icon('chevron')}</button>`
+ screen={key:'app',fn:appSettings}
+ familyDialog(tr(appTitle),`<div class="dataTools">
+ <label class="field">${tr('言語|언어|Language|语言')}<select id="lang">${langNames.map((l,i)=>`<option value="${i}" ${lang===i?'selected':''}>${l}</option>`).join('')}</select></label>
+ <fieldset><legend>${tr('画面の明るさ|화면 밝기 모드|Light or dark|明暗')}</legend><div class="segments">${Object.entries(modes).map(([k,t])=>segment('mode',k,tr(t),mode===k)).join('')}</div></fieldset>
+ <fieldset class="colors"><legend>${tr('テーマの色|테마 색|Theme colour|主题颜色')}</legend><div class="segments">${Object.entries(colors).map(([k,t])=>segment('color',k,`<i class="swatch" data-color="${k}"></i>${tr(t)}`,color===k)).join('')}</div></fieldset>
+ <p class="aside">${tr('この端末に保存されます。自動は端末の設定に合わせます。|이 기기에 저장돼요. 자동은 기기 설정을 따라요.|Saved on this device. Auto follows your device.|保存在本机。自动会跟随设备设置。')}</p>
+ <section class="helpRows">${entered?row('data-settings','sliders','旅の条件|여행 조건|Trip settings|行程条件'):''}${installed()?'':row('data-install','home',installLabel)}${row('data-tools','info',toolTitle)}</section></div>`)
+}
+function setLook(key,value){
+ if(key==='color')color=value;else mode=value
+ if(!writeLocal(key,value))statusMessage(tr('保存できませんでした|저장할 수 없어요|Storage unavailable'))
+ paint()
 }
 function openMenu(){menu.innerHTML=menuView();menu.showModal();syncLayers();menu.querySelector('h2').tabIndex=-1;menu.querySelector('h2').focus()}
 menu.addEventListener('click',e=>{

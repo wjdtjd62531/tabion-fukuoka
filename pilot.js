@@ -1,5 +1,5 @@
 // Only these three public backup sections are portable. Private coordinates are opt-in.
-const portableKey=k=>/^tabion\.(v1|planner|guest\.name|bookmarks|seen|note\..+|reward\.[a-z0-9_-]+|stars\.[a-z0-9_-]+\.\d{4}-\d\d-\d\d)$/i.test(k)
+const portableKey=k=>/^tabion\.(v1|planner|guest\.name|color|mode|bookmarks|seen|note\..+|reward\.[a-z0-9_-]+|stars\.[a-z0-9_-]+\.\d{4}-\d\d-\d\d)$/i.test(k)
 const localSnapshot=()=>Object.fromEntries(Object.keys(localStorage).filter(portableKey).map(k=>[k,localStorage.getItem(k)]))
 const backupLimit=4*1024*1024
 function makeBackup(personal=false){
@@ -58,6 +58,8 @@ function parseBackup(raw){
    check(obj(x)&&dated(x.items)&&list(x.checks,80,t=>obj(t)&&ident(t.id)&&typeof t.done==='boolean'&&(Object.hasOwn(plPacking,t.key)&&typeof t.key==='string'||str(t.text,60)&&t.text.trim())))
    for(const items of Object.values(x.items))check(list(items,60,t=>obj(t)&&ident(t.id)&&str(t.title,60)&&t.title.trim()&&str(t.memo,200)&&typeof t.done==='boolean'&&typeof t.cat==='string'&&Object.hasOwn(plCats,t.cat)&&typeof t.time==='string'&&(!t.time||plTimeRe.test(t.time))&&typeof t.src==='string'&&(!t.src||t.src.startsWith('trip:')&&place(t.src.slice(5)))))
   }else if(key==='tabion.guest.name')check(b.personal&&str(v,12))
+  else if(key==='tabion.color')check(Object.hasOwn(colors,v))
+  else if(key==='tabion.mode')check(Object.hasOwn(modes,v))
   else if(key==='tabion.seen')check(/^[a-z,]{0,80}$/.test(v))
   else if(key==='tabion.bookmarks')check(!v||v.split(',').every(id=>ident(id)&&(byId(id)||evidence.restaurants.some(f=>f.id===id))))
   else if(key.startsWith('tabion.note.')){

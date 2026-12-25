@@ -109,6 +109,17 @@ def start():
         assert p.inner_text('dialog').count('오늘 · 휴업')==2;done(p)
         b.close()
 
+# Places on home are ordered from the same point as the search, and only called nearest when there is one.
+def discover():
+    with sync_playwright() as pw:
+        b=getattr(pw,os.getenv('ENGINE','chromium')).launch();p=visit(b);ev=p.evaluate;home(p)
+        near="(()=>{const s=document.querySelector('.posters').parentElement;return [s.textContent.includes('· 가까운 순'),!!s.querySelector('[data-near]')]})()"
+        shown="[...document.querySelectorAll('.posters [data-place]')].map(e=>e.dataset.place).filter((x,i,a)=>a.indexOf(x)===i)"
+        assert ev('nearPoint()') is None and ev(near)==[False,True] and len(ev(shown))==4
+        ev("near='metro367';render()");got=ev(shown)
+        assert ev(near)==[True,False] and ev("ids=>ids.map(id=>distance(nearPoint(),db[id])).every((m,i,a)=>!i||a[i-1]<=m)",got),got
+        done(p);b.close()
+
 def point():
     with sync_playwright() as pw:
         b=getattr(pw,os.getenv('ENGINE','chromium')).launch();p=visit(b,geolocation=dict(latitude=33.5902,longitude=130.3988),permissions=['geolocation']);ev=p.evaluate
@@ -222,8 +233,8 @@ def names():
             for i,w in enumerate(l):assert w in p.evaluate('([id,i])=>{lang=i;return tr(db[id].extra.water.note)}',[id,i]),(id,i)
         done(p);b.close()
 
-jobs=[start,point,words,offline,names]
-with ThreadPoolExecutor(5) as pool:
+jobs=[start,point,discover,words,offline,names]
+with ThreadPoolExecutor(4) as pool:
     results=[(f.__name__,pool.submit(f)) for f in jobs]
     failed=[(n,r.exception()) for n,r in results if r.exception()]
 server.shutdown()

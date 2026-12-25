@@ -35,7 +35,7 @@ const reasons={
  late:'営業時間外|영업시간 초과|Outside hours|超出营业时间',
  last:'最終入場後|최종 입장 마감|Past last admission|已过最晚入场时间',
  unknown:'時間未確認|운영시간 미확인|Hours unknown|时间未确认',
- stale:'営業時間の再確認が必要|운영시간 재확인 필요|Hours need rechecking|开放时间需重新确认'
+ stale:'営業時間は要再確認|운영시간 재확인 필요|Hours need rechecking|开放时间需重新确认'
 }
 const scheduleCache=new WeakMap()
 function dayInfo(p,date,scope='visit'){
@@ -70,11 +70,12 @@ function resolveAvailability(p,date,arrival,departure,scope='visit'){
 }
 function windowOf(p,date){return dayInfo(p,date).windows[0]||null}
 function outside(r){return resolveAvailability(r.p,r.date,r.arrive,r.leave).blocked}
-function hoursLabel(p,date=plan.date){
+// short: a list row leaves out the word "hours" when the times are there.
+function hoursLabel(p,date=plan.date,short=false){
  const info=dayInfo(p,date)
  if(info.blocked)return tr(reasons[info.status])
  const list=info.windows.map(([a,b])=>clock(a)+'–'+clock(b)+(info.last?' · '+tr('最終入場|최종 입장|Last entry|最晚入场')+' '+clock(b-info.last):''))
- return [info.status==='scheduled'?tr('利用時間|이용시간|Hours|开放时间'):tr(reasons[info.status]),...list].join(' · ')
+ return [info.status!=='scheduled'?tr(reasons[info.status]):short&&list.length?'':tr('利用時間|이용시간|Hours|开放时间'),...list].filter(Boolean).join(' · ')
 }
 function hoursPanel(p){
  const info=dayInfo(p,plan.date)
