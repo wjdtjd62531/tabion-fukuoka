@@ -268,7 +268,8 @@ def twice():
             p=visit(b,'11:30')
             def double(sel):
                 p.click(sel,trial=True);box=p.locator(sel).bounding_box();x,y=box['x']+box['width']/2,box['y']+box['height']/2
-                p.mouse.click(x,y);p.wait_for_timeout(gap);p.mouse.click(x,y);p.wait_for_timeout(100)
+                # Both taps are timed inside the page, so a busy machine cannot stretch the gap. elementFromPoint honours pointer-events.
+                p.evaluate("([x,y,gap])=>new Promise(end=>{const tap=()=>document.elementFromPoint(x,y)?.click();tap();setTimeout(()=>{tap();end()},gap)})",[x,y,gap]);p.wait_for_timeout(100)
             double('[data-start]');assert p.evaluate("[ask.step,!!document.querySelector('.ask [name=age]:checked')]")==[1,False],gap
             p.click('.ask label:has(>[name=age][value="1"])')
             for step in (2,3):double('[data-next-question]');assert p.evaluate('ask.step')==step,(gap,step)

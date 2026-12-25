@@ -40,6 +40,13 @@ measure="""()=>{
   if(e.scrollWidth>e.clientWidth+1&&!['INPUT','SELECT'].includes(e.tagName))out.push('spill '+label(e))
   if(b.height<43.5||b.width<43.5)out.push('target '+Math.round(b.width)+'x'+Math.round(b.height)+' '+label(e))
  }
+ // One group of actions: equal widths and heights, and no button left alone beside an empty cell.
+ for(const g of box.querySelectorAll('.tools,.dayTools,.sosLinks,.dataTools')){
+  if(!seen(g)||g.closest('.sosRow'))continue
+  const all=[...g.children].filter(e=>seen(e)&&e.matches('button,a.button,a.primary')).map(e=>e.getBoundingClientRect()),full=g.getBoundingClientRect().width
+  const part=all.filter(r=>r.width<full-1.5),spread=a=>a.length?Math.max(...a)-Math.min(...a):0,tops=new Set(part.map(r=>Math.round(r.top)))
+  if(spread(part.map(r=>r.width))>1.5||!g.matches('.dataTools')&&spread(all.map(r=>r.height))>1.5||[...tops].some(t=>part.filter(r=>Math.round(r.top)===t).length<2))out.push('uneven group '+label(g))
+ }
  return [...new Set(out)]
 }"""
 def run(width):
@@ -116,6 +123,9 @@ def run(width):
         for tab in ('place','note','day','pack'):everywhere('saved' if tab=='place' else 'saved-'+tab,f"plTab='{tab}';view=2;render()")
         everywhere('detail','show(db.tower)')
         everywhere('detail-stay',"show(byId('okura'))")
+        everywhere('dish','dialog.close();mealDetails(evidence.restaurants[1].id)')
+        everywhere('tired','dialog.close();tiredView()')
+        everywhere('nothing',"dialog.close();view=1;category='all';searchTerm='zzzz';render()");ev("searchTerm=''")
         everywhere('settings','settingsView()')
         everywhere('sos-shut',"dialog.close();sos={need:'f',message:''};sosView();document.querySelector('dialog .more')?.setAttribute('open','')")
         everywhere('sos',"dialog.close();sos={need:'n',message:''};sosView()")
@@ -164,7 +174,9 @@ def phone(lang):
                 if size[0]==1440 and p.evaluate("new Set([...document.querySelectorAll('.welcome :is(select,.askfoot button)')].map(e=>Math.round(e.getBoundingClientRect().width))).size")!=1:problems.append((lang,'widths differ'))
                 p.click('[data-start]');look('who');p.click('[data-add-sibling]');look('two children');p.click('[data-add-sibling]')
                 p.click('.ask label:has(>[name=age][value="1"])');p.click('[data-next-question]');look('when')
-                first=p.locator('[data-pick]:not(:disabled)').nth(3).get_attribute('data-pick');p.click(f'[data-pick="{first}"]');look('first day');p.evaluate("pickDate(addDays(plan.date,20))");look('too long')
+                first=p.locator('[data-pick]:not(:disabled)').nth(3).get_attribute('data-pick')
+                # Clicking while the new step still holds taps makes Playwright retry by scrolling, which a finger does not do.
+                p.wait_for_selector('body:not(.taphold)');p.click(f'[data-pick="{first}"]');look('first day');p.evaluate("pickDate(addDays(plan.date,20))");look('too long')
                 p.click('[data-next-question]');look('what');p.context.close()
         b.close()
     return lang,problems,['start and questions']

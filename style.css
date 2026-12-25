@@ -93,7 +93,18 @@ legend{padding:0;font-weight:600;margin-bottom:4px}
 .segments button:last-child{border-radius:0 var(--r1) var(--r1) 0}
 
 /* Shared pieces */
-.tools{display:flex;flex-wrap:wrap;gap:8px}
+/* A group of actions is two equal columns with rows of one height. A primary button, or one left alone, takes the row. */
+.tools,.dayTools,.sosLinks{display:grid;justify-self:stretch;grid-template-columns:repeat(2,minmax(0,1fr));grid-auto-rows:1fr;gap:8px}
+:is(.tools,.dayTools,.sosLinks)>.primary{grid-column:1/-1}
+:is(.tools,.dayTools,.sosLinks):not(.trio)>:nth-child(odd of :not(.primary)):last-child{grid-column:1/-1}
+/* Three short ones share one row, the icon above the words. */
+:is(.sosLinks,.dayTools).trio{grid-template-columns:repeat(3,minmax(0,1fr))}
+.trio>*{flex-direction:column;gap:4px;padding:8px 4px;text-align:center}
+.tools.one{grid-template-columns:minmax(0,1fr)}
+.heart span{display:none}
+.tools>button.heart{width:auto;height:auto;padding:8px 12px;border-color:var(--sub);background:var(--surface)}
+.tools>.heart span{display:inline}
+.tools>button.heart:not([aria-pressed=true]){color:var(--ink)}
 .lead{color:var(--sub)}
 .warn{color:var(--warn);background:var(--warn-bg);border-radius:var(--r1);padding:8px 12px}
 .aside{color:var(--sub)}
@@ -351,7 +362,6 @@ dialog>*+*{margin-top:12px}
 .top button{flex:none;padding:0;border-color:transparent;background:var(--bg);border-radius:var(--round)}
 .settings,.dataTools,.addDate,.notebook,.where{display:grid;gap:16px}
 .settings>*,.dataTools>*,.settings .more>*{min-width:0}
-.dataTools>button,.dataTools>a{justify-self:start}
 .dataTools label{display:grid;gap:4px}
 .dataTools label:has([type=checkbox]){grid-template-columns:24px 1fr;gap:12px;align-items:center;min-height:44px}
 .dataTools article{padding-top:12px;border-top:1px solid var(--line)}
@@ -363,10 +373,11 @@ dialog>*+*{margin-top:12px}
 .dayHours{display:grid;gap:4px}
 .dayRow,.sosRow,.bookline,.food{display:grid;gap:8px;padding:12px 0;border-top:1px solid var(--line)}
 .dayRow.active{border-top:2px solid var(--brand)}
+.bookline{grid-template-columns:minmax(0,1fr) auto;align-items:center}
 .sosRow>button,.food button{justify-content:flex-start;text-align:left}
 .sosRow>button{display:grid}
 .sosRow>button span{font-weight:400;color:var(--sub)}
-.sosLinks,.dayTools,.editTools{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.editTools,.sosRow>.sosLinks{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
 .sosLinks a{display:inline-flex;align-items:center;gap:8px;min-height:44px}
 .sosChoices,.deskgrid,.kidnav,.playgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
 .showcard{display:grid;align-content:center;gap:24px;min-height:calc(100dvh - 160px);padding:16px;border-radius:var(--r2);background:var(--brand-wash);text-align:center}
