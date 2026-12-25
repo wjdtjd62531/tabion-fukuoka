@@ -888,7 +888,7 @@ function photo(p){
 }
 function thumb(p){
  const city=photos[p.id];
- return `<span class="thumb${city?' cityPhoto':''}">${city||commons[p.id]?`<img src="place-${p.id}.webp" alt="" loading="lazy" decoding="async">`:placeIcon(p)}</span>`;
+ return `<span class="thumb${city?' cityPhoto':''}">${city||commons[p.id]?`<img src="place-${p.id}.webp" alt="" loading="lazy" decoding="async">`:catArt(p)}</span>`;
 }
 function thumbCredits(list){
  const shown=list.filter(p=>photos[p.id]||commons[p.id]);
@@ -1050,15 +1050,12 @@ function tripView(){
  // Offered only when it changes something.
  const breaks=d=>d.events.some(isBreak),canBreak=plan.play?breaks(day):breaks(withPlan({...plan,play:true},()=>schedule(stops)));
  const baseName=base&&(['pin','zone'].includes(base.type)?name(base):`<button class="textlink" data-place="${base.id}">${name(base)}</button>`);
- return `${dayBar()}${tipCard()}${hotelBanner()}${familyCard(stops)}
- <div class="split"><section id="result"><h1>${md(plan.date)}</h1>
- ${stops.length?`<p class="lead">${clock(day.start)} → ${clock(day.end)} · ${stops.length}${tr('か所|곳| stops')} <span class="badge">${tr(estimate)}</span></p>`:''}
+ return `${dayBar(true)}${hotelBanner()}${conditionLine()}
+ <div class="split"><section id="result"><div class="dayHead"><h1>${md(plan.date)}</h1>
+ ${stops.length?`<p class="lead">${clock(day.start)} → ${clock(day.end)} · ${stops.length}${tr('か所|곳| stops')} <span class="badge">${tr(estimate)}</span></p>`:''}</div>
  ${flightNote()}
  ${laterNote(day)}
  ${day.half?`<p class="lead"><span class="badge cond">${tr('午前だけのお出かけ|오전만 다녀오는 일정|Morning outing only|仅上午出行')}</span></p>`:''}
- ${zonePick(day)}
- ${chosen&&options.length>1?`<p class="aside">${tr(chosen.label)} · ${tr('徒歩 |걷는 거리 |Walking |步行 ')}${km(walkMetres(day))} · ${tr('屋内 |실내 |Indoors |室内 ')}${indoorCount(stops)}/${stops.length}${nap?' · '+napHead(nap):''}</p>`:''}
- ${afternoonCard(stops,day,noAfternoon)}
  ${noMain?`<p class="aside">${noMain}</p>`:''}
  ${plan.again?`<p class="warn">${tr('他の日の日程が変わり、場所が重なっています。|다른 날 일정이 바뀌어 겹치는 곳이 있어요.|Another day changed and now shares a place.|其他日期的行程已变更，地点有重复。')} <button data-again>${tr('おすすめを取り直す|다시 추천받기|Suggest again|重新推荐')}</button></p>`:
  repeated.length&&!custom()?`<p class="aside">${tr('他に合う場所がないため、もう一度入れています：|다른 후보가 부족해 다시 넣었어요 · |Repeated for lack of other options: |没有其他合适地点，再次安排：')}${repeated.map(name).join(' · ')}</p>`:''}
@@ -1077,7 +1074,10 @@ function tripView(){
   ${r.delay?`<p class="aside">+${r.delay}${tr(perMin)}</p>`:''}
   ${r.meal?`<p class="aside">${tr('食事・営業時間を確認|식사 · 매장 영업시간 확인|Meal · verify restaurant hours')} · ${name(r.meal)} · ${r.meal.floor} +45${tr(perMin)} <button data-clearmeal>${tr('外す|제거|Remove')}</button></p>`:r.pause?`<p class="aside">${tr('食事・休憩30分込み（場所は要確認）|식사·휴식 30분 포함 (장소 확인 필요)|Includes 30 min meal / rest, verify facilities')}</p>`:''}
   ${[...links[i]].map(([q,ks])=>`<p class="aside">${ks.map(k=>tr(tags[k])).join(' · ')} → ${stops.indexOf(q)+1}. ${name(q)} · ${tr('直線 |직선 |Direct ')}${km(distance(p,q)*1000)}</p>`).join('')}</article>${eventRows(day,i)}`}).join('')}
- ${day.home?legRow(stops.at(-1),base,day.home)+`<p class="event">${icon('home')}<span><b>${clock(day.end)}</b> ${tr('到着|도착|Back')} · ${baseName}</span></p>`:''}${rest?.closing?napStay(rest):''}</div>${thumbCredits(stops)}`:''}
+ ${day.home?legRow(stops.at(-1),base,day.home)+`<p class="event">${icon('home')}<span><b>${clock(day.end)}</b> ${tr('到着|도착|Back')} · ${baseName}</span></p>`:''}${rest?.closing?napStay(rest):''}</div>`:''}
+ ${zonePick(day)}${afternoonCard(stops,day,noAfternoon)}${stayAsk(stops)}
+ ${chosen&&options.length>1?`<p class="aside">${tr(chosen.label)} · ${tr('徒歩 |걷는 거리 |Walking |步行 ')}${km(walkMetres(day))} · ${tr('屋内 |실내 |Indoors |室内 ')}${indoorCount(stops)}/${stops.length}${nap?' · '+napHead(nap):''}</p>`:''}
+ ${stops.length?thumbCredits(stops):''}
  <div class="tools"><button class="primary narrow" data-filter="course" ${stops.length?'':'disabled'}>${icon('map')}${tr('地図|지도 보기|Map')}</button>
  <button data-edit>${icon('edit')}${tr(routeTitle)}</button>
  <button data-share ${stops.length||moving()?'':'disabled'}>${icon('share')}${tr('コースを共有|일정 공유|Share trip')}</button>
@@ -1177,9 +1177,9 @@ function stayFilters(){
 function zonePick(day){
  const on=zoneStays.get(plan.base)
  if(!zoneStays.size||!on&&(plan.base||!day.half))return ''
- return `<div><p class="aside">${on?tr('宿の場所は想定です。道案内には使いません。|숙소 위치는 가정이에요. 길찾기에는 쓰지 않아요.|The stay location is assumed and never used for directions.|住处位置为假定，不用于导航。'):
+ return `<section><p class="aside">${on?tr('宿の場所は想定です。道案内には使いません。|숙소 위치는 가정이에요. 길찾기에는 쓰지 않아요.|The stay location is assumed and never used for directions.|住处位置为假定，不用于导航。'):
  tr('宿が未定なら、近くに泊まると想定して午後も組めます。|숙소가 미정이면 근처 숙소로 가정해 오후까지 짤 수 있어요.|No stay yet? Assume one nearby to plan the afternoon too.|住处未定时，可假定住在附近来安排下午。')}</p>
- <div class="chips" role="group" aria-label="${tr('宿と想定するエリア|숙소로 가정할 지역|Area of the assumed stay|假定住处的区域')}">${[...zoneStays.values()].map(z=>`<button data-zone="${z.id}" aria-pressed="${z===on}">${tr(z.near)}</button>`).join('')}${on?`<button data-zone="">${tr('想定をやめる|가정 해제|Remove assumption|取消假定')}</button>`:''}</div></div>`
+ <div class="chips" role="group" aria-label="${tr('宿と想定するエリア|숙소로 가정할 지역|Area of the assumed stay|假定住处的区域')}">${[...zoneStays.values()].map(z=>`<button data-zone="${z.id}" aria-pressed="${z===on}">${tr(z.near)}</button>`).join('')}${on?`<button data-zone="">${tr('想定をやめる|가정 해제|Remove assumption|取消假定')}</button>`:''}</div></section>`
 }
 // Nothing planned from the nap (or 13:00) on. The departure day does not count: the family is on its way home.
 const emptyAfternoon=day=>!leaving()&&!moving()&&mins(startOf())<rules.free.until&&!day.rows.some(r=>plan.napMin?r.arrive>=napTime():r.leave>rules.free.from)
@@ -1197,16 +1197,15 @@ function afternoonCard(stops,day,noAfternoon){
  const play=plan.kids&&near(playgrounds),seat=near(seats)
  const link=(q,glyph,label)=>`<a class="button" target="_blank" rel="noopener" href="${directions(from===q?null:from,q)}">${icon(glyph)}${label}${icon('external')}</a>`
  const away=q=>' · '+tr('直線 |직선 |Direct |直线 ')+km(distance(from,q)*1000),rest='近くの休める場所|가까운 쉴 곳|A place to rest nearby|附近可休息处'
- return `<div><p class="aside">${why}</p><div class="tools">
+ return `<section><p class="aside">${why}</p><div class="tools">
  ${stay?link(stay,'home',tr('宿で休む|숙소에서 쉬기|Rest at your stay|回住处休息')):''}
  ${play?link(play,'play',tr('近くの遊び場・公園|가까운 놀이터·공원|Playground or park nearby|附近游乐场·公园')+away(play)):''}
  ${seat?link(seat,'bench',tr(rest)+away(seat)):`<button data-filter="r">${icon('bench')}${tr(rest)}</button>`}
  <button data-edit>${icon('plus')}${tr('場所を自分で追加|장소 직접 더하기|Add a place yourself|自行添加地点')}</button></div>
- ${play||seat?`<small>${mapNote()} · <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">© OpenStreetMap</a></small>`:''}</div>`
+ ${play||seat?`<small>${mapNote()} · <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">© OpenStreetMap</a></small>`:''}</section>`
 }
-// The family's settings and, while there is no stay, the way to find one.
-const familyCard=stops=>`<section class="familycard"><div class="conditions"><p><b>${who('わが家の条件|우리 가족 조건|Our family|我家的条件','旅の条件|내 여행 조건|My trip settings|我的行程条件')}</b><br>${summary()}</p><button data-settings>${tr('条件を変更|조건 수정|Edit|修改条件')}</button></div>
- ${knownStay()?'':`<div class="conditions"><p>${zoneStays.has(plan.base)?name(baseOf())+tr('。実際の宿を選ぶと計算し直します。|. 실제 숙소를 고르면 다시 계산해요.|. Choose your stay to recalculate.|。选定实际住处后会重新计算。'):plan.napMin&&stops.length?who('宿を選ぶと、お昼寝に戻る時間も計算します。|숙소를 정하면 낮잠 때 돌아가는 시간까지 계산해요.|Choose a stay and we plan the way back for the nap.|确定住处后，即可计算回去午睡的时间。','宿を選ぶと、休みに戻る時間も計算します。|숙소를 정하면 쉬러 돌아가는 시간까지 계산해요.|Choose a stay and we plan the way back to rest.|确定住处后，即可计算回去休息的时间。'):tr('宿はまだ未定ですか？|숙소를 아직 안 정했나요?|No stay chosen yet?|还没确定住处吗？')}</p><button data-staycheck>${tr('宿を探す|숙소 찾기|Find a stay|查找住处')}</button></div>`}</section>`
+// While there is no stay, the way to find one.
+const stayAsk=stops=>knownStay()?'':`<div class="conditions"><p>${zoneStays.has(plan.base)?name(baseOf())+tr('。実際の宿を選ぶと計算し直します。|. 실제 숙소를 고르면 다시 계산해요.|. Choose your stay to recalculate.|。选定实际住处后会重新计算。'):plan.napMin&&stops.length?who('宿を選ぶと、お昼寝に戻る時間も計算します。|숙소를 정하면 낮잠 때 돌아가는 시간까지 계산해요.|Choose a stay and we plan the way back for the nap.|确定住处后，即可计算回去午睡的时间。','宿を選ぶと、休みに戻る時間も計算します。|숙소를 정하면 쉬러 돌아가는 시간까지 계산해요.|Choose a stay and we plan the way back to rest.|确定住处后，即可计算回去休息的时间。'):tr('宿はまだ未定ですか？|숙소를 아직 안 정했나요?|No stay chosen yet?|还没确定住处吗？')}</p><button data-staycheck>${tr('宿を探す|숙소 찾기|Find a stay|查找住处')}</button></div>`
 // The chosen stay also goes to the trip's coming days that have none, or only an assumed one. A day with its own stay is left alone.
 const fillStay=id=>changeDays(p=>(!p.base||zoneStays.has(p.base))&&(p.base||'')!==id,()=>({base:id}))
 function changeDays(pick,change){
@@ -1346,7 +1345,7 @@ function explore(){
  pageNo=Math.max(0,Math.min(pageNo,pageCount-1))
  const items=matches.slice(pageNo*size,pageNo*size+size)
  const pager=pageCount<=1?'':`<div class="pager"><button data-page="-1" ${pageNo?'':'disabled'}>${tr('前|이전|Previous')}</button><span>${pageNo+1} / ${pageCount}</span><button data-page="1" ${pageNo+1<pageCount?'':'disabled'}>${tr('次|다음|Next')}</button></div>`
- return `<section class="find ${findMap?'showmap':''}">${entered?'':`<div class="tools"><button data-tostart>${icon('back')}${tr('開始画面へ|시작 화면으로|Back to start|返回开始页面')}</button><button data-sos>${icon('sos')}${tr(sosTitle)}</button></div>`}<h1>${tr('場所を探す|장소 찾기|Find places|查找地点')}</h1>${entered?tipCard():''}
+ return `<section class="find ${findMap?'showmap':''}">${entered?'':`<div class="tools"><button data-tostart>${icon('back')}${tr('開始画面へ|시작 화면으로|Back to start|返回开始页面')}</button><button data-sos>${icon('sos')}${tr(sosTitle)}</button></div>`}<h1>${tr('場所を探す|장소 찾기|Find places|查找地点')}</h1>
  <label class="search">${icon('search')}<input type="search" maxlength="60" id="findPlace" aria-label="${tr('場所や必要なもの|장소나 필요한 것 검색|A place or what you need|地点或需要的东西')}" placeholder="${tr('場所や必要なもの|장소나 필요한 것 검색|A place or what you need|地点或需要的东西')}" value="${escapeText(searchTerm)}"></label>
  <div class="findbar"><select id="category" aria-label="${tr('分類|분류|Category')}">${Object.entries(categories).map(([k,v])=>`<option value="${k}" ${!course&&category===k?'selected':''}>${tr(v)}</option>`).join('')}</select>
  <div class="segments viewtoggle" role="group" aria-label="${tr('表示|보기|View')}">${[tr('一覧|목록|List|列表'),tr('地図|지도|Map')].map((t,i)=>`<button data-findmap="${i}" aria-pressed="${+findMap===i}">${t}</button>`).join('')}</div></div>
@@ -1471,8 +1470,9 @@ function render(){
  if(view===1&&(wide()||findMap)||entered&&view===0&&wide())drawMap();
  $('footer').innerHTML=`<p>${storage?tr('日程とメモはこのブラウザにのみ保存されます。|일정과 메모는 이 브라우저에만 저장돼요|Trips and notes are saved only in this browser.'):tr('保存不可|저장 불가|Storage unavailable')}</p><p id="network"></p>`;
  network();
- const day=$('.daystrip [aria-pressed=true]');
- if(day)day.parentElement.scrollLeft=day.offsetLeft-(day.parentElement.clientWidth-day.clientWidth)/2;
+ // The strip starts at the trip's first day; it moves only when the shown day would be out of sight.
+ const day=$('.daystrip [aria-pressed=true]'),strip=day?.parentElement,x=day&&day.offsetLeft-strip.offsetLeft;
+ if(day&&x+day.offsetWidth>strip.clientWidth)strip.scrollLeft=x-(strip.clientWidth-day.offsetWidth)/2;
  if(focus&&document.activeElement===document.body)(document.querySelector('nav '+focus)||document.querySelector('main '+focus))?.focus({preventScroll:true});
  syncLayers();
 }
@@ -1919,13 +1919,14 @@ function departure({day,cur,at,n,next}){
  const arrive=now+leg.min,date=addDays(plan.date,Math.floor(arrive/1440)),x=resolveAvailability(next,date,arrive,arrive+row.leave-row.arrive);
  return {row,from,leg,arrive,stop:x.blocked?tr(reasons[x.status])+(x.windows.length&&!['partial','closed'].includes(x.status)?' · '+hoursLabel(next,date):''):''};
 }
-const homeLink=(at,base)=>base&&base!==at?`<a class="primary" href="${directions(at,base)}" target="_blank" rel="noopener">${icon('home')}${name(base)}</a>`:'';
-// What still helps today when there is nothing left to visit. Tomorrow is planned only when it is tapped.
-function restOfToday(again){
- const next=addDays(today,1);
- return `<div class="tools"><button data-portal="${plan.kids?'near':'rest'}">${tr('近くの必要な設備|가까운 필요 시설|Facilities nearby|附近的所需设施')}</button>
- ${again?`<button data-fromnow>${tr('今からの日程を作り直す|지금부터 다시 짜기|Plan again from now|从现在重新安排')}</button>`:''}
- ${leaving()?'':`<button data-day="${next}">${tr(days[next]?'明日の日程を見る|내일 일정 보기|See tomorrow|查看明天行程':'明日の日程を作る|내일 일정 만들기|Plan tomorrow|安排明天行程')}</button>`}</div>`;
+const homeLink=(at,base,cls='primary')=>base&&base!==at?`<a class="${cls}" href="${directions(at,base)}" target="_blank" rel="noopener">${icon('home')}${name(base)}</a>`:'';
+// What still helps today when there is nothing left to visit. Tomorrow is planned only when it is tapped,
+// and is the main button (main) when today has nothing else to do.
+function restOfToday(again,main){
+ const next=addDays(today,1)
+ const tomorrow=leaving()?'':`<button ${main?'class="primary" ':''}data-day="${next}">${tr(days[next]?'明日の日程を見る|내일 일정 보기|See tomorrow|查看明天行程':'明日の日程を作る|내일 일정 만들기|Plan tomorrow|安排明天行程')}</button>`
+ return `<div class="tools">${main?tomorrow:''}<button data-portal="${plan.kids?'near':'rest'}">${tr('近くの必要な設備|가까운 필요 시설|Facilities nearby|附近的所需设施')}</button>
+ ${again?`<button data-fromnow>${tr('今からの日程を作り直す|지금부터 다시 짜기|Plan again from now|从现在重新安排')}</button>`:''}${main?'':tomorrow}</div>`
 }
 const isOver='今日の日程の時刻を過ぎました。|오늘 일정 시간이 지났어요.|Today’s plan is over.|今天行程的时间已过。';
 // Facts to look at again on the day, from the same checks the itinerary shows. At most three.
@@ -1985,34 +1986,39 @@ function packing(){
 }
 function todayView(){
  const now=tripNow(),{stops,day,done,cur,at,i,n,next,late}=now,base=realBase();
- const cover=stops.find(p=>hasPhoto(p)&&!tall.has(p.id))||stops.find(hasPhoto);
- if(plan.date>today)return `${hotelBanner()}<section class="tripcard"><div class="${cover&&tall.has(cover.id)?'beside':'above'}">${cover?photo(cover):''}<div><h2>${md(plan.date)}</h2><p class="lead">${tr(Object.keys(days).some(d=>d<today)?'次の旅の日です。|다음 여행 날이에요.|Your next trip day.|下一个旅行日。':'旅の初日です。|여행 첫날이에요.|The first day of your trip.|旅行的第一天。')}</p></div></div>${flightNote()}
- <ol class="plain">${stops.map((p,j)=>`<li><b>${clock(day.rows[j].arrive)}</b><span>${name(p)}</span></li>`).join('')}</ol>${stops.length?recheck(day):nextChoices()}
- <button class="primary" data-tab="0">${tr('日程を見る|일정 보기|View itinerary|查看行程')}</button></section>`;
+ if(plan.date>today)return `${hotelBanner()}<section class="tripcard"><h2>${tr('この日の予定|이날 일정|Plan for this day|当天行程')}</h2>
+ <p class="lead">${tr(Object.keys(days).some(d=>d<today)?'次の旅の日です。|다음 여행 날이에요.|Your next trip day.|下一个旅行日。':'旅の初日です。|여행 첫날이에요.|The first day of your trip.|旅行的第一天。')}</p>${flightNote()}
+ <ol class="plain">${stops.map((p,j)=>`<li><b>${clock(day.rows[j].arrive)}</b><span>${name(p)}</span></li>`).join('')}</ol>${stops.length?'':nextChoices()}
+ <button class="primary" data-tab="0">${tr('日程を見る|일정 보기|View itinerary|查看行程')}</button>
+ <button class="wideRow" data-sos>${icon('sos')}<span>${tr(sosTitle)}</span>${icon('chevron')}</button>${stops.length?recheck(day):''}</section>`;
  const {row,from,leg,leave,arrive,stop}=next?departure(now):{},nap=day.events.find(e=>e.type==='nap');
  const ref=plan.date===today?nowJST():day.rows[Math.max(i,0)]?.arrive??0;
- const upcoming=day.events.filter(e=>(e.end??e.at)>=ref).sort((a,b)=>a.at-b.at).slice(0,3);
- const care=plan.kids?['n','d']:['r'];
- return `${hotelBanner()}<section class="tripcard"><div class="sectiontitle"><h2>${md(plan.date)}</h2><span>${tr('訪問 |방문 |Visited ')}${stops.filter(p=>done.has(p.id)).length}/${stops.length}</span></div>${flightNote()}
+ const care=plan.kids?['n','d']:['r'],lost=next&&!at&&!base,back=leaving()?'primary':'button';
+ // What is left after the next stop: visits, feeds, meals and the nap, by time.
+ const left=[...day.events.filter(e=>(e.end??e.at)>=ref),...(n<0?[]:day.rows.slice(n+1).filter(r=>!done.has(r.p.id)).map(r=>({at:r.arrive,p:r.p})))].sort((a,b)=>a.at-b.at).slice(0,4);
+ const where=lost?'':`<button data-location>${icon('pin')}<span>${at?tr('現在地 · |지금 · |Now · |当前 · ')+name(at):base?name(base):tr('現在地を設定|현재 위치 설정|Set your location')}</span></button>`;
+ const visit=at&&i>=0?done.has(at.id)?`<button data-undone="${at.id}">${tr('訪問済みを取り消す|방문 완료 취소|Undo visit')}</button>`:`<button data-done="${at.id}">${icon('check')}${tr('訪問完了|방문 완료|Visited')}</button>`:'';
+ return `${hotelBanner()}<section class="tripcard"><div class="sectiontitle"><h2 class="label">${tr(next?'次の場所|다음 장소|Next stop|下一站':'今日の日程|오늘 일정|Today|今日行程')}</h2>${stops.length?`<span>${tr('訪問 |방문 |Visited ')}${stops.filter(p=>done.has(p.id)).length}/${stops.length}</span>`:''}</div>${flightNote()}
  ${constraints(day).map(s=>`<p class="warn">${s}</p>`).join('')}${nap?.status==='clash'?`<p class="warn">${napHead(nap)}</p>`:''}
  ${late&&next?`<p class="warn">${tr(isOver)}</p>${restOfToday(true)}`:''}
- ${next?`<section class="next"><p class="label">${tr('次の場所|다음 장소|Next stop')}</p>
+ ${next?`<section class="next">
  <button class="open" data-place="${next.id}">${thumb(next)}<span class="text"><strong>${name(next)}</strong>${arrive||!leg&&row.arrive<nowJST()?'':`<span class="clock">${tr('到着予定|도착 예정|Arrive')} ${clock(row.arrive)}</span>`}<small>${closed(next,row.date)?tr(shut):hoursLabel(next,row.date)}</small></span></button>
- ${leg?`<p class="clock">${arrive?tr('今出ると |지금 나서면 |Leave now, arrive around |现在出发，约')+clock(arrive)+tr('ごろ到着|쯤 도착||到达'):tr('||Leave by |请在')+clock(leave)+tr('には出発してください|에는 나서세요||前出发')}</p>${stop?`<p class="warn">${stop}</p>`:''}`:`<p class="aside">${tr('いまいる場所を設定すると、出発時刻がわかります。|지금 있는 곳을 정하면 나설 시각을 알려 드려요.|Set where you are to see when to leave.|设置当前位置后，即可查看出发时间。')}</p>`}
- ${leg?`<p>${name(from)} → ${legHow(leg)} · ${tr(about)}${leg.min}${tr(perMin)} <span class="badge">${tr(estimate)}</span></p>`:''}
- <dl class="care">${care.map(k=>`<div><dt>${tr(tags[k])}</dt><dd>${facilityUse(next,k)}</dd></div>`).join('')}</dl>
+ ${leg?`<p class="clock">${arrive?tr('今出ると |지금 나서면 |Leave now, arrive around |现在出发，约')+clock(arrive)+tr('ごろ到着|쯤 도착||到达'):tr('||Leave by |请在')+clock(leave)+tr('には出発してください|에는 나서세요||前出发')}</p>${stop?`<p class="warn">${stop}</p>`:''}
+ <p>${name(from)} → ${legHow(leg)} · ${tr(about)}${leg.min}${tr(perMin)} <span class="badge">${tr(estimate)}</span></p>`:''}
  <div class="visitflow"><a class="primary" href="${from&&from!==next?directions(from,next):'https://www.google.com/maps/dir/?api=1&destination='+encodeURIComponent(next.names[0]+' 福岡')}" target="_blank" rel="noopener">${icon('route')}${tr('経路検索|길찾기|Directions')}</a>
- <button data-located="${next.id}">${tr('着きました|도착했어요|We’re here|已到达')}</button></div>${thumbCredits([next])}</section>`:
- stops.length&&stops.some(p=>!done.has(p.id))?`<section class="next"><h2>${tr(late?isOver:'この後の訪問先はありません。|이 뒤로 남은 방문지가 없어요.|No more stops after this.|之后没有其他地点。')}</h2>${homeLink(at,base)}${late?restOfToday(true):''}</section>`:
- stops.length?`<section class="next"><h2>${tr('すべての訪問先を回りました。|모든 방문지를 마쳤어요.|All stops visited.')}</h2><button data-postcard>${icon('heart')}${tr('旅の絵はがき|여행 엽서|Trip postcard|旅行明信片')}</button>${homeLink(at,base)}</section>`:`<section>${nextChoices()}</section>`}
- <div class="visitflow"><button data-location>${icon('pin')}<span>${at?tr('現在地 · |지금 · |Now · |当前 · ')+name(at):base?name(base):tr('現在地を設定|현재 위치 설정|Set your location')}</span></button>
- ${at&&i>=0?done.has(at.id)?`<button data-undone="${at.id}">${tr('訪問済みを取り消す|방문 완료 취소|Undo visit')}</button>`:`<button data-done="${at.id}">${icon('check')}${tr('訪問完了|방문 완료|Visited')}</button>`:''}</div>
- ${stops.length||at?`<small>${tr(howText[cur.how])}</small>`:''}
+ <button data-located="${next.id}">${tr('着きました|도착했어요|We’re here|已到达')}</button></div></section>`:
+ stops.length&&stops.some(p=>!done.has(p.id))?`<section class="next"><h2>${tr(late?isOver:'この後の訪問先はありません。|이 뒤로 남은 방문지가 없어요.|No more stops after this.|之后没有其他地点。')}</h2>${late?restOfToday(true,true)+homeLink(at,base,back):homeLink(at,base)}</section>`:
+ stops.length?`<section class="next"><h2>${tr('すべての訪問先を回りました。|모든 방문지를 마쳤어요.|All stops visited.')}</h2>${restOfToday(false,true)}<button data-postcard>${icon('heart')}${tr('旅の絵はがき|여행 엽서|Trip postcard|旅行明信片')}</button>${homeLink(at,base,back)}</section>`:`<section>${nextChoices()}</section>`}
  <div class="now"><button data-sos>${icon('sos')}${tr(sosTitle)}</button><button data-delay ${next||at?'':'disabled'}>${icon('clock')}${tr('遅れています|늦어졌어요|Running late|晚点了')}</button><button data-rain aria-pressed="${plan.rain}">${icon('rain')}${tr('雨です|비가 와요|It’s raining|下雨了')}</button><button data-tired>${icon('bench')}${tiredTitle()}</button></div>
- ${upcoming.length?`<section><h2>${who('次の授乳・食事・お昼寝・遊び|다음 수유·식사·낮잠·놀이|Next feeds, nap and play|接下来的喂奶、用餐、午睡和玩耍','次の食事と休む時間|다음 식사와 쉬는 시간|Next meal and rest|接下来的用餐和休息')}</h2><ul class="plain">${upcoming.map(e=>`<li><b>${clock(e.at)}</b><span>${e.type==='nap'?napHead(e):isBreak(e)?breakHead(e):tr(youngest()<2?'授乳|수유|Feed':'食事|식사|Meal')+' · '+(e.place?name(e.place):tr('場所未確認|장소 미확인|no confirmed place'))}</span></li>`).join('')}</ul></section>`:''}
+ ${lost?`<button class="wideRow" data-location>${icon('pin')}<span>${tr('いまいる場所を選ぶと、出発時刻がわかります。|지금 있는 곳을 고르면 나설 시각을 알려 드려요.|Choose where you are to see when to leave.|选择当前位置后，即可查看出发时间。')}</span>${icon('chevron')}</button>`:''}
+ ${next?`<dl class="care">${care.map(k=>`<div><dt>${tr(tags[k])}</dt><dd>${facilityUse(next,k)}</dd></div>`).join('')}</dl>`:''}
+ ${left.length?`<section><h2>${tr('今日のこのあと|오늘 남은 순서|Rest of today|今天接下来')}</h2><ul class="plain">${left.map(e=>`<li><b>${clock(e.at)}</b><span>${e.p?name(e.p):e.type==='nap'?napHead(e):isBreak(e)?breakHead(e):tr(youngest()<2?'授乳|수유|Feed':'食事|식사|Meal')+' · '+(e.place?name(e.place):tr('場所未確認|장소 미확인|no confirmed place'))}</span></li>`).join('')}</ul></section>`:''}
+ ${where||visit?`<div class="visitflow">${where}${visit}</div>`:''}
+ ${stops.length||at?`<small>${tr(howText[cur.how])}</small>`:''}
+ ${day.half&&!plan.base?`<p class="aside">${tr('宿が未定のため、午前だけの日程です。|숙소가 미정이라 오전만 짰어요.|Morning only, as there is no stay yet.|住处未定，仅安排了上午。')} <button class="textlink" data-tab="0">${tr('午後も組む|오후도 채우기|Plan the afternoon|安排下午')}</button></p>`:''}
  ${stops.length?`<details class="more"><summary>${tr('今日の訪問記録|오늘 방문 기록|Today’s visits|今日到访记录')}</summary><ol class="todayList">${stops.map((p,j)=>`<li><span><b>${clock(day.rows[j].arrive)}</b> ${j+1}. ${name(p)}</span>
  ${done.has(p.id)?`<button data-undone="${p.id}" aria-label="${tr('訪問済みを取り消す|방문 완료 취소|Undo visit')} · ${name(p)}">${tr('取消|취소|Undo')}</button>`:`<button data-done="${p.id}" aria-label="${tr('訪問完了|방문 완료|Visited')} · ${name(p)}">${tr('完了|완료|Done')}</button>`}</li>`).join('')}</ol></details>`:''}
- ${undoStack.length?`<div class="tools"><button data-undo>${tr(undoLabel)}</button></div>`:''}</section>`;
+ ${undoStack.length?`<div class="tools"><button data-undo>${tr(undoLabel)}</button></div>`:''}${next?thumbCredits([next]):''}</section>`;
 }
 function markVisit(id,on){
  const pr=dayProgress(),list=new Set(pr.done);
@@ -2022,10 +2028,22 @@ function markVisit(id,on){
  statusMessage(on?tr('訪問完了|방문 완료|Visited')+' · '+name(db[id]):tr('訪問済みを取り消しました|방문 완료를 취소했어요|Visit undone')+' · '+name(db[id]));
 }
 // Saved days. Every date you plan is kept on this device; deleting asks first and can be undone.
-function dayBar(){
- const list=[...new Set([...Object.keys(days),plan.date])].sort();
- return `<div class="days"><div class="daystrip" role="group" aria-label="${tr('日付|날짜|Dates|日期')}">${list.map(d=>`<button data-day="${d}" aria-pressed="${d===plan.date}">${md(d)}</button>`).join('')}</div>
- <button data-add-date aria-label="${tr('日付を追加|날짜 추가|Add date|添加日期')}">${icon('plus')}</button><button data-days>${tr('管理|관리|Manage')}</button></div>`;
+const weekName=d=>new Intl.DateTimeFormat(langs[lang],{weekday:lang===2?'short':'narrow',timeZone:'UTC'}).format(Date.parse(d+'T00:00:00Z'));
+// The trip the shown day belongs to: planned days less than a week apart, from its first day, then a free day to add.
+function tripDays(){
+ const list=[...new Set([...Object.keys(days),plan.date])].sort(),near=(a,b)=>Date.parse(b)-Date.parse(a)<7*864e5;
+ let i=list.indexOf(plan.date),j=i;
+ while(i&&near(list[i-1],list[i]))i--;
+ while(j<list.length-1&&near(list[j],list[j+1]))j++;
+ const n=Math.max(7,(Date.parse(list[j])-Date.parse(list[i]))/864e5+2);
+ return Array.from({length:n},(_,k)=>addDays(list[i],k));
+}
+function dayBar(manage){
+ const cells=tripDays().map(d=>{
+  const p=d===plan.date?plan:days[d]&&restore(days[d]),n=p?withPlan(p,()=>recommend().stops.length):0;
+  // A free day only opens the add-date sheet, so a slip makes nothing.
+  return `<button ${p?`data-day="${d}" class="has"`:`data-add-date="${d}" ${d<today?'disabled':''}`} aria-pressed="${d===plan.date}" aria-label="${md(d)}${d===today?' · '+tr('今日|오늘|Today|今天'):''} · ${p?n+tr('か所|곳| stops|处'):tr('日付を追加|날짜 추가|Add date|添加日期')}"><span>${d===today?tr('今日|오늘|Today|今天'):weekName(d)}</span><b>${d.slice(8)==='01'?+d.slice(5,7)+'/1':+d.slice(8)}</b><span>${p?n+tr('か所|곳||处'):d<today?'&nbsp;':'+'}</span></button>`}).join('');
+ return `<div class="days"><div class="daystrip" role="group" aria-label="${tr('日付|날짜|Dates|日期')}">${cells}</div>${manage?`<button data-days aria-label="${tr('日付別の日程|날짜별 일정 관리|Trips by date|按日期管理')}">${icon('calendar')}</button>`:''}</div>`;
 }
 let dayPanel=null;
 function daysView(){
@@ -2354,7 +2372,7 @@ document.addEventListener('click',e=>{
   if(view===2||view===1&&category==='hotel')render()
   return
  }
- if('addDate'in d){dayPanel=null;return addDate()}
+ if('addDate'in d){dayPanel=null;return addDate(d.addDate)}
  if('openDate'in d){const input=$('#tripDate');if(input.reportValidity())openDate(input.value);return}
  if('location'in d)return locationPanel()
  if('gps'in d)return locateOnce(btn)

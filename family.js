@@ -387,7 +387,7 @@ const tours={
   ['.themes','テーマで一日を作る|테마로 하루를 바꿔요|Theme your day|按主题安排一天','日程を確認してから適用できます。|일정을 미리 보고 마음에 들면 적용해요.|Preview the day before you apply it.|可以先预览行程，再决定是否应用。']],
  trip:[
   ['.days','日付ごとの日程|날짜마다 일정이 따로 있어요|A plan for each date|每天都有单独的行程','＋で日付を追加。旅の条件は引き継ぎます。|+를 눌러 날짜를 더해요. 여행 조건은 그대로 이어받아요.|Tap + to add a date. Your trip settings carry over.|点＋添加日期，行程条件会保留。'],
-  ['.familycard','旅の条件|여행 조건이에요|Your trip settings|行程条件','旅のメンバーや休む時間、宿を変えると日程を作り直します。|함께 가는 사람과 쉬는 시간, 숙소를 바꾸면 일정을 다시 짜요.|Change who is going, rest times or your stay and the day is planned again.|修改同行人员、休息时间或住处后会重新安排行程。'],
+  ['.cond1','旅の条件|여행 조건이에요|Your trip settings|行程条件','旅のメンバーや休む時間、宿を変えると日程を作り直します。|함께 가는 사람과 쉬는 시간, 숙소를 바꾸면 일정을 다시 짜요.|Change who is going, rest times or your stay and the day is planned again.|修改同行人员、休息时间或住处后会重新安排行程。'],
   ['[data-edit]','自由に直せます|마음대로 고쳐도 돼요|Change it your way|可以自由调整','場所を足したり、順番を入れ替えたりできます。直した日程が優先です。|장소를 더하거나 순서를 바꿔요. 직접 고친 일정이 항상 먼저예요.|Add stops or reorder them. Your own version always comes first.|可以添加地点或调整顺序，修改后的行程优先。']],
  find:[
   ['.search','名前で探す|이름으로 찾아요|Search by name|按名称查找','場所やお店の名前を入れてください。|장소나 식당 이름을 적어 보세요.|Type the name of a place or restaurant.|请输入地点或餐厅名称。'],
@@ -399,7 +399,7 @@ const tours={
 let tourAt=-1
 const tourSteps=()=>tours[pageKey()].filter(([s])=>$(s)?.checkVisibility())
 function tipCard(){
- return seen.has(pageKey())?'':`<div class="tip">${view===3?icon('info'):mascot()}<p>${tr('はじめての画面ですか？|이 화면은 처음이죠?|New to this screen?|第一次来这里吗？')}</p>
+ return seen.has('home')?'':`<div class="tip">${icon('info')}<p>${tr('はじめての画面ですか？|이 화면은 처음이죠?|New to this screen?|第一次来这里吗？')}</p>
  <button data-guide>${tr('見てみる|둘러보기|Show me|看看')}</button><button data-tip-close aria-label="${tr('閉じる|닫기|Close')}">${icon('close')}</button></div>`
 }
 function showTour(i){
@@ -441,12 +441,14 @@ function install(){
  familyDialog(tr(installLabel),`<ol class="steps">${steps.map(s=>`<li>${tr(s)}</li>`).join('')}</ol>
  ${iPhone()?`<p class="warn">${tr('今の日程がアプリに移らないことがあります。先にバックアップを保存してください。|지금 일정이 홈 화면 앱으로 옮겨지지 않을 수 있어요. 백업 파일을 먼저 저장해 주세요.|Your trip may not carry over to the home screen app. Save a backup file first.|当前行程可能不会转到安装后的应用，请先保存备份。')}</p><button data-tools>${tr('バックアップ保存|백업 파일 저장|Download backup|下载备份')}</button>`:''}`)
 }
-// Home: greeting, the trip card (todayView in app.js), shortcuts, themes and help.
+// Home: day strip, settings line, the trip card (todayView in app.js), shortcuts, places and help.
+// The family's settings in one line; home and the itinerary both start with it.
+const conditionLine=(lead='')=>`<p class="cond1"><span>${lead}${summary()}</span><button class="textlink" data-settings>${tr('変更|바꾸기|Change|修改')}</button></p>`
+const greetName=()=>nickname?escapeText(nickname)+' · ':''
+// Before the trip: how long until it starts. On the day the strip says it.
 function greeting(){
  const left=Math.round((Date.parse(plan.date)-Date.parse(today))/864e5)
- let nth=1;for(let d=addDays(plan.date,-1);days[d];d=addDays(d,-1))nth++
- return `<div class="greeting">${mascot()}<div><h1>${nickname?tr('||Hello, |')+escapeText(nickname)+tr('さん、こんにちは！|님, 반가워요!|!|，你好！'):tripTitle()}</h1>
- <p class="lead">${left>0?tr(`旅まであと${left}日です|여행까지 ${left}일 남았어요|Days until your trip: ${left}|距离旅行还有${left}天`):left<0?tr('過去の記録|지난 여행 기록|Past trip'):tr(`旅の${nth}日目です|여행 ${nth}일째예요|Day ${nth} of your trip|旅行第${nth}天`)}</p></div></div>`
+ return `<div class="greeting">${mascot()}<div><h1>${left>0?tr(`旅まであと${left}日|여행까지 ${left}일|${left} days to go|距离旅行还有${left}天`):tr('過去の記録|지난 여행 기록|Past trip')}</h1>${conditionLine(greetName())}</div></div>`
 }
 const portals=[['hotel','宿|숙소|Stays'],['spot','体験|체험|Play|体验'],['food','食事|식당|Food|餐厅'],['park','公園|공원|Parks'],['event','行事|행사|Events|活动'],['near','授乳室|수유실|Nursing']]
 function shortcutArt(){
@@ -459,12 +461,13 @@ function shortcutArt(){
  near:'<path fill="#b8e6ed" d="M8 9h8l1 3v8q0 2-2 2H9q-2 0-2-2v-8Z"/><path fill="#ffb465" d="M8 6h8v3H8Z"/><path fill="#ff9471" d="M10 6V4q0-2 2-2t2 2v2Z"/><path d="M10 14h3m-3 4h3"/>'
  }
 }
+const artSvg=paths=>`<svg class="art" viewBox="0 0 24 24" aria-hidden="true" stroke="#183854" stroke-width="1.35" fill="none" stroke-linejoin="round" stroke-linecap="round">${paths}</svg>`
+// A place without its own photo gets the shortcut picture of its kind; a kind without one keeps its icon.
+const catArt=p=>{const k=p.parent?'food':{spot:'spot',park:'park',hotel:'hotel',food:'food',restaurant:'food',event:'event'}[categoryOf(p)];return k?artSvg(shortcutArt()[k]):placeIcon(p)}
 function shortcutsBar(){
  const art=shortcutArt()
- return `<div class="portal">${portals.map(([k,t])=>k==='near'&&!plan.kids?['rest','座れる場所|쉴 곳|Rest|休息处']:[k,t]).map(([k,t])=>`<button data-portal="${k}">${art[k]?`<svg class="art" viewBox="0 0 24 24" aria-hidden="true" stroke="#183854" stroke-width="1.35" fill="none" stroke-linejoin="round" stroke-linecap="round">${art[k]}</svg>`:icon('bench')}${tr(t)}</button>`).join('')}</div>`
+ return `<div class="portal">${portals.map(([k,t])=>k==='near'&&!plan.kids?['rest','座れる場所|쉴 곳|Rest|休息处']:[k,t]).map(([k,t])=>`<button data-portal="${k}">${art[k]?artSvg(art[k]):icon('bench')}${tr(t)}</button>`).join('')}</div>`
 }
-// Upright photos are shown whole, so they need a narrower place.
-const tall=new Set(['faam','kushida'])
 const hasPhoto=p=>!!(photos[p.id]||commons[p.id])
 let theme='all'
 // Places in the chosen theme that fit the family on this date, nearest first. No hand-picked order.
@@ -490,9 +493,10 @@ function previewTheme(key){
  return update
 }
 function homeView(){
- const row=(attr,ic,label)=>`<button class="wideRow" ${attr}>${ic}<span>${label}</span>${icon('chevron')}</button>`
- return `${greeting()}${tipCard()}${todayView()}${shortcutsBar()}${plan.date>today?packing():''}<section class="discover">${discover()}</section>
- <section class="helpRows">${plan.kids?row('data-kids="home"',icon('play'),tr(campaign.title)):''}${row('data-desk',icon('care'),tr('お願いカード|직원 요청 카드|Ask staff|求助卡'))}${row('data-directory="medical"',icon('sos'),tr('医療案内|진료 안내|Medical help|医疗信息'))}</section>${installCard()}`
+ const same=plan.date===today,places=`<section class="discover">${discover()}</section>`
+ return `${dayBar()}${same?conditionLine(greetName()):greeting()}${todayView()}${tipCard()}${plan.date>today?packing():''}${shortcutsBar()}
+ ${same?`<details class="more"><summary>${tr('他の場所を見る|다른 곳 둘러보기|See other places|看看其他地方')}</summary>${places}</details>`:places}
+ ${plan.kids?`<section class="helpRows"><button class="wideRow" data-kids="home">${icon('play')}<span>${tr(campaign.title)}</span>${icon('chevron')}</button></section>`:''}${installCard()}`
 }
 function homeAction(d){
  if(['near','rest'].includes(d.portal)){directory('all');filter=d.portal==='near'?'n':'r';return render()}
@@ -506,9 +510,9 @@ function homeAction(d){
  markSeen('tipClose'in d?pageKey():'install');render()
 }
 const homeKeys=['portal','theme','preview','useTheme','guide','tour','install','tipClose','installClose']
-function addDate(){
- let next=addDays(plan.date<today?addDays(today,-1):plan.date,1)
- while(days[next]&&next<'2099-12-31')next=addDays(next,1)
+function addDate(date){
+ let next=date||addDays(plan.date<today?addDays(today,-1):plan.date,1)
+ while(!date&&days[next]&&next<'2099-12-31')next=addDays(next,1)
  familyDialog(tr('日付を追加|여행 날짜 추가|Add a trip day'),`<div class="addDate">
  <label class="field">${tr('旅行日|여행할 날짜|Travel date')}<input type="date" id="tripDate" value="${next>='2099-12-31'?'2099-12-31':next}" min="${today}" max="${lastDate()}" required></label>
  <p>${tr('新しい日は旅の条件を引き継ぎます。保存済みの日付を選ぶとその日程が開きます。|새 날짜에는 여행 조건을 이어받아요. 이미 있는 날짜를 고르면 그 일정을 그대로 열어요.|New days inherit your trip settings. Existing dates reopen without changes.')}</p>

@@ -64,7 +64,7 @@ const plBar=(done,all)=>`<div class="plBar" role="progressbar" aria-label="${tr(
 function plannerView(){
  plDate||=plan.date
  const tabs=[['place','場所|장소|Places|地点'],['note','メモ|메모|Notes|笔记'],['day','プランナー|플래너|Planner|计划'],['pack','持ち物|준비물|Packing|行李']]
- return `<section class="planner"><h1>${tr('保存|저장|Saved|收藏')}</h1>${tipCard()}
+ return `<section class="planner"><h1>${tr('保存|저장|Saved|收藏')}</h1>
  <div class="segments plTabs" role="group" aria-label="${tr('表示|보기|View|视图')}">${tabs.map(([k,t])=>`<button data-pl-tab="${k}" aria-pressed="${plTab===k}">${tr(t)}</button>`).join('')}</div>
  ${{place:collection,note:noteList,day:plDayView,pack:plPackView}[plTab]()}</section>`
 }

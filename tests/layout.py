@@ -50,6 +50,7 @@ def run(width):
         p=c.new_page();p.set_default_timeout(30000)
         p.clock.set_fixed_time('2026-12-16T01:00:00Z')
         p.on('pageerror',lambda e:problems.append('error '+str(e)))
+        p.on('console',lambda m:m.type=='error' and problems.append('console '+m.text))
         ev=p.evaluate
         def scan(name):
             if not os.getenv('AXE') or width not in (390,1440):return
@@ -80,6 +81,8 @@ def run(width):
         ev("""()=>{Object.assign(plan,{age:2,buggy:true,base:'hilton',manual:['museum','science','art','ohori'],feed:180,napMin:90,needs:['n','s','r']});persist()}""")
         everywhere('trip','view=0;render()')
         assert p.locator('.stop').count()==4
+        # The day strip scrolls sideways, so the sweep above skips it: its days are still full-size targets.
+        if ev("[...document.querySelectorAll('.daystrip button')].some(b=>b.getBoundingClientRect().width<43.5||b.getBoundingClientRect().height<43.5||[...b.children].some(c=>parseFloat(getComputedStyle(c).fontSize)<13))"):problems.append('small day cell')
         if width==390:
             screens=ev('document.documentElement.scrollHeight/innerHeight')
             if screens>3:problems.append(f'4-stop trip is {screens:.2f} screens')
@@ -110,6 +113,12 @@ def run(width):
         # Before the trip starts.
         ev("()=>{for(const d in days)delete days[d];plan={...plan,date:addDays(today,9)};persist()}")
         everywhere('pretrip','view=3;render()')
+        # Late at night, with nothing left to visit.
+        p.clock.set_fixed_time('2026-12-16T12:30:00Z')
+        ev("()=>{plan={...plan,date:today,manual:null,kept:null,from:'21:30'};persist()}")
+        everywhere('night','view=3;render()')
+        p.clock.set_fixed_time('2026-12-16T01:00:00Z')
+        ev("()=>{plan={...plan,date:addDays(today,9),from:''};persist()}")
         # A travel day, and an arrival day with its flight note.
         ev("()=>{plan={...plan,manual:null,kept:null,...flightDay('15:00','')};persist()}")
         everywhere('travelday','view=0;render()')

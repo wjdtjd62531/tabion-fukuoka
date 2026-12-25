@@ -12,9 +12,9 @@ with sync_playwright() as pw:
     engine=os.getenv('ENGINE','chromium')
     b=getattr(pw,engine).launch(executable_path=os.getenv('CHROME') if engine=='chromium' else None)
     errors=[]
-    def visit(width=375,query='?lang=ko',**more):
-        p=b.new_context(viewport=dict(width=width,height=760),has_touch=True,**more).new_page()
-        p.set_default_timeout(8000);p.clock.set_fixed_time('2026-12-24T01:00:00Z')
+    def visit(width=375,query='?lang=ko',height=760,now='2026-12-24T01:00:00Z',**more):
+        p=b.new_context(viewport=dict(width=width,height=height),has_touch=True,**more).new_page()
+        p.set_default_timeout(8000);p.clock.set_fixed_time(now)
         p.on('pageerror',lambda e:errors.append(str(e)))
         p.goto(url+query);p.wait_for_selector('.welcome')
         return p
@@ -65,18 +65,22 @@ with sync_playwright() as pw:
     p.click('[data-sharedkeep]');p.wait_for_timeout(300)
     assert '#' not in p.url and ev("localStorage.getItem('tabion.v1')")==before
 
-    # The tour explains each main screen once, stays closed after that and can be opened again from the menu.
+    # The tour card is on home only, stays closed after that and can be opened again from the menu.
+    # The other screens are explained from the menu.
     ev('lang=1;render()')
-    for tab in (3,0,1,2):
-        p.click(f'nav [data-tab="{tab}"]')
-        if not p.locator('[data-guide]').count():continue
-        p.click('main [data-guide]')
+    def tour():
         for _ in range(8):
             if not p.locator('#tour[open]').count():break
-            box=p.locator('#tour').bounding_box();assert box['y']>=0 and box['y']+box['height']<=761,(tab,box)
+            box=p.locator('#tour').bounding_box();assert box['y']>=0 and box['y']+box['height']<=761,box
             assert 'undefined' not in p.inner_text('#tour')
             p.locator('#tour button').last.click()
-        assert not p.locator('#tour[open]').count() and not p.locator('main [data-guide]').count(),tab
+        assert not p.locator('#tour[open]').count()
+    for tab in (0,1,2):
+        p.click(f'nav [data-tab="{tab}"]');assert not p.locator('main [data-guide]').count(),tab
+        p.click('[data-menu]');p.click('#menu [data-guide]');assert p.locator('#tour[open]').count()==1,tab
+        if tab==0:assert '여행 조건' in ev("JSON.stringify(tourSteps().map(s=>tr(s[1])))")
+        tour()
+    p.click('nav [data-tab="3"]');p.click('main [data-guide]');tour();assert not p.locator('main [data-guide]').count()
     p.reload();assert not p.locator('main [data-guide]').count()
     p.click('[data-menu]');p.click('#menu [data-guide]');assert p.locator('#tour[open]').count()==1
     p.keyboard.press('Escape')
@@ -108,13 +112,13 @@ with sync_playwright() as pw:
         text=qe("s=>{const c=document.querySelector(s).cloneNode(true);c.querySelectorAll('select').forEach(x=>x.remove());return c.textContent}",sel)
         hit=child.search(text);assert not hit,(where,hit and text[max(0,hit.start()-20):hit.end()+20])
         assert qe('document.documentElement.scrollWidth<=innerWidth'),where
-    clean('home','main');q.click('nav [data-tab="0"]');clean('trip','main');assert '쉬는 시간' in q.inner_text('.familycard')
+    clean('home','main');q.click('nav [data-tab="0"]');clean('trip','main');assert '쉬는 시간' in q.inner_text('.cond1')
     for name,open_ in [('settings','settingsView()'),('need it now',"(sos={need:'',message:''},sosView())"),('cards','desk()'),('share','shareInfo()')]:
         qe(open_+';0');clean(name,'dialog');q.click('dialog [data-close]')
     clean('summary text','main');assert not child.search(qe('daySummary()'))
     q.click('nav [data-tab="2"]');q.click('[data-pl-tab="pack"]');clean('packing','main');assert qe('planner.checks.length')>q.locator('main [data-pl-check]').count()
     link=qe('shareUrl()')
-    q.click('nav [data-tab="0"]');q.click('.familycard [data-settings]')
+    q.click('nav [data-tab="0"]');q.click('.cond1 [data-settings]')
     q.click('dialog label:has(>[name=kids][value="1"])')
     assert q.locator('dialog [name=age]:checked').input_value()=='2' and qe('Object.values(days).every(d=>d.kids&&d.age===2)') and qe('document.activeElement.name')=='kids'
     q.click('dialog label:has(>[name=kids][value="0"])')
@@ -136,6 +140,69 @@ with sync_playwright() as pw:
             assert q.evaluate('document.documentElement.scrollWidth<=innerWidth'),(code,tab)
         assert q.evaluate("getComputedStyle(document.querySelector('main')).animationDuration") in ('0s','0.01ms','1e-05s')
         q.context.close()
+    # The first screen as it opens (tour card left open): the answer and its buttons sit above the tab bar.
+    def first(lang='ko',age=1,query='',zone=False,sea=False,offline=False):
+        p=visit(390,'?lang='+lang+query,height=659,now='2026-12-25T01:00:00Z',service_workers='block')
+        p.click('[data-start]')
+        p.click('.ask label:has(>[name=kids][value="0"])' if age is None else f'.ask label:has(>[name=age][value="{age}"])')
+        p.click('[data-next-question]')
+        if sea:p.fill('#tripEnd','2026-12-27')
+        if zone:p.select_option('#askBase',p.evaluate('[...zoneStays.keys()][0]'))
+        p.click('[data-next-question]');p.click('[data-next-question]');p.wait_for_selector('.tripcard')
+        # A blocked service worker shows its own warning; a real first visit does not.
+        p.wait_for_function("cache==='failed'");p.evaluate("cache='ready';network();statusMessage('')")
+        if sea:p.evaluate("revise({interest:'sea'});render()")
+        if offline:p.context.set_offline(True);p.evaluate('network()');assert p.locator('#net').is_visible()
+        return p
+    def above(p,selector,case,count=1):
+        low=p.evaluate("([s,n])=>{const nav=document.querySelector('nav').getBoundingClientRect().top,e=[...document.querySelectorAll(s)].filter(e=>e.checkVisibility()).slice(0,n);return e.length<n?'missing':e.map(x=>x.getBoundingClientRect()).filter(r=>r.bottom>nav||r.top<0).map(r=>[r.top,r.bottom,nav])}",[selector,count])
+        assert low==[],(case,selector,low)
+    states=[dict(),dict(age=0),dict(age=None),dict(query='&hotel=hakatagreen'),dict(zone=True),dict(sea=True),dict(offline=True),dict(lang='ja',query='&hotel=hakatagreen'),dict(lang='ja'),dict(lang='en'),dict(lang='zh')]
+    for state in states:
+        p=first(**state);p.evaluate('scrollTo(0,0)')
+        for s in ('.days [aria-pressed=true]','.next .text strong','.next .clock','.next a.primary','.now [data-sos]'):above(p,s,state)
+        if set(state)<={'lang'}:above(p,'.now button',state,4)
+        p.click('nav [data-tab="0"]');p.evaluate('scrollTo(0,0)')
+        above(p,'.stop .clock',state);above(p,'.stop strong',state)
+        p.context.close()
+
+    # The day strip: a trip starts at its first planned day, shows at least seven days and each day's visits.
+    p=first();ev=p.evaluate
+    cells="()=>[...document.querySelectorAll('.daystrip button')].map(b=>[b.dataset.day||'+'+b.dataset.addDate,b.getAttribute('aria-pressed')==='true',b.lastChild.textContent,b.getBoundingClientRect().width>=44&&b.getBoundingClientRect().height>=44,b.getAttribute('aria-label')])"
+    # planned days, the day being viewed, the first day of its trip: one day, 3 days, 14 days, every other day, two trips
+    for offsets,shown,start in (((0,),0,0),((0,1,2),2,0),(tuple(range(14)),9,0),((0,2,4,6),4,0),((0,9),9,9)):
+        ev("([list,at])=>{const base=plan;days={};for(const i of list){const d=addDays(today,i);days[d]=snapshot({...base,date:d,kept:null})}plan=restore(days[addDays(today,at)]);view=3;render()}",[list(offsets),shown])
+        got=ev(cells)
+        assert got[0][0]==ev('i=>addDays(today,i)',start),(offsets,got[0])
+        assert len(got)==max(7,max(offsets)-start+2),(offsets,len(got))
+        assert [c[0].lstrip('+') for c in got if c[1]]==[ev('i=>addDays(today,i)',shown)],offsets
+        for c in got:
+            day=c[0].lstrip('+');n=ev("d=>days[d]?withPlan(restore(days[d]),()=>recommend().stops.length):null",day)
+            assert c[3] and (c[0]==day and c[2]==f'{n}곳' and f'{n}곳' in c[4] if n is not None else c[0]!=day and c[2]=='+' and '날짜 추가' in c[4]),(offsets,c)
+        assert ev("(()=>{const s=document.querySelector('.daystrip').getBoundingClientRect(),b=document.querySelector('.daystrip [aria-pressed=true]').getBoundingClientRect();return b.left>=s.left-1&&b.right<=s.right+1})()"),offsets
+    # A free day only opens the add-date sheet with that date: closing it leaves the saved days as they were.
+    before=ev("localStorage.getItem('tabion.v1')");keys=ev('Object.keys(days)');free=p.locator('.daystrip [data-add-date]:not(:disabled)').first
+    want=free.get_attribute('data-add-date');free.click();assert p.input_value('#tripDate')==want
+    p.click('dialog [data-close]');assert ev('Object.keys(days)')==keys and ev("localStorage.getItem('tabion.v1')")==before
+    # Keyboard: Tab moves along the strip, keeps the focused day in sight and Enter opens it.
+    ev("()=>{const base=plan;days={};for(let i=0;i<14;i++){const d=addDays(today,i);days[d]=snapshot({...base,date:d,kept:null})}plan=restore(days[today]);render()}")
+    p.locator('.daystrip button').first.focus()
+    for _ in range(10):p.keyboard.press('Tab')
+    assert ev("(()=>{const s=document.querySelector('.daystrip').getBoundingClientRect(),b=document.activeElement.getBoundingClientRect();return document.activeElement.dataset.day===addDays(today,10)&&b.left>=s.left-1&&b.right<=s.right+1})()")
+    p.keyboard.press('Enter');assert ev('[view,plan.date===addDays(today,10)]')==[0,True]
+    p.context.close()
+
+    # Before the trip, first opened at 21:30 and after the day is over: one filled button, and it works.
+    filled="()=>[...document.querySelectorAll('main :is(a,button)')].filter(e=>e.checkVisibility()&&!e.hasAttribute('aria-pressed')&&getComputedStyle(e).backgroundColor==='rgb(19, 91, 180)').map(e=>e.innerText.trim())"
+    def one(p,label,check):
+        assert p.evaluate(filled)==[label],(label,p.evaluate(filled))
+        p.locator('.tripcard .primary').click();assert p.evaluate(check),label
+        p.context.close()
+    p=first();p.evaluate("()=>{const d=addDays(today,5);days={[d]:snapshot({...plan,date:d,kept:null})};plan=restore(days[d]);view=3;render()}")
+    assert '여행까지 5일' in p.inner_text('.greeting');one(p,'일정 보기','view===0')
+    p=visit(390,now='2026-12-25T12:30:00Z');answer(p);assert not p.evaluate('recommend().stops.length');one(p,'내일 일정 만들기','plan.date===addDays(today,1)&&view===0')
+    p=first();p.clock.set_fixed_time('2026-12-25T11:00:00Z');p.evaluate('render()');assert '오늘 일정 시간이 지났어요' in p.inner_text('.next');one(p,'내일 일정 만들기','plan.date===addDays(today,1)')
+    p=first();p.evaluate("recommend().stops.forEach(x=>markVisit(x.id,true));statusMessage('');render()");assert '모든 방문지를 마쳤어요' in p.inner_text('.next');one(p,'내일 일정 만들기','plan.date===addDays(today,1)')
     assert not errors,errors
     b.close()
 server.shutdown()

@@ -67,7 +67,11 @@ with sync_playwright() as pw:
     click('[data-next-question]');click('[data-next-question]');click('[data-skip-question]')
     assert ev("view===3&&plan.buggy&&plan.needs.includes('s')===defaults.needs.includes('s')&&plan.base==='okura'&&Object.keys(days).length===3&&plan.napMin===0")
     assert ev("Object.values(days).every(d=>d.age===3&&d.buggy&&d.base==='okura')")
-    click('nav [data-tab="0"]');click('[data-add-date]');date=p.input_value('#tripDate');click('[data-open-date]')
+    click('nav [data-tab="0"]')
+    # The day strip's free day replaces the old + button: it fills the sheet with that date and makes nothing by itself.
+    free=p.locator('.daystrip [data-add-date]').first.get_attribute('data-add-date')
+    click('[data-add-date]');date=p.input_value('#tripDate');assert date==free and ev('Object.keys(days).length')==3
+    click('[data-open-date]')
     assert ev('plan.date')==date and ev('Object.keys(days).length')==4
     click('nav [data-tab="3"]')
     assert ev('plan.date===today');click('[data-location]');click('.where [data-located]')

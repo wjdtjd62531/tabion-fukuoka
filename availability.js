@@ -97,7 +97,7 @@ function visitAlerts(rows){
  }).join('')
 }
 function nextChoices(){
- if(moving())return `<p class="lead"><span class="badge cond">${tr(movingLabel)}</span></p><p>${tr('使える時間が2時間より短いため、行き先は入れていません。|쓸 수 있는 시간이 2시간보다 짧아 방문지를 넣지 않았어요.|Less than two hours are free, so no stops are planned.|可用时间不足2小时，因此没有安排地点。')}</p>`+(plan.date===today?restOfToday():'')
+ if(moving())return `<p class="lead"><span class="badge cond">${tr(movingLabel)}</span></p><p>${tr('使える時間が2時間より短いため、行き先は入れていません。|쓸 수 있는 시간이 2시간보다 짧아 방문지를 넣지 않았어요.|Less than two hours are free, so no stops are planned.|可用时间不足2小时，因此没有安排地点。')}</p>`+(plan.date===today?restOfToday(false,true):'')
  const options=[],now=plan.date===today
  const check=update=>withPlan({...plan,pick:'',...update},()=>{
   const trip=recommend()
@@ -126,7 +126,8 @@ function nextChoices(){
  const s=mins(startOf()),dusk=rules.breaks.dusk[+![11,12,1,2].includes(+plan.date.slice(5,7))]
  const why=!now?'':plan.until&&mins(plan.until)-s<rules.flight.minDay?tr('帰着期限まで時間が足りません。|귀가 마감까지 시간이 부족해요.|Too little time before you have to be back.|距离返回时间不足。'):
   s>=dusk?tr('遅い時間のため、今から行ける場所がありません。|늦은 시간이라 지금 갈 수 있는 곳이 없어요.|It is late, and no place fits from now.|时间已晚，现在没有合适的地点。'):''
- return (why?`<p class="lead">${why}</p>`:'')+'<p class="warn">'+[md(plan.date),plan.walkOnly?tr('徒歩のみ|도보만|Walking only|仅步行'):'' ,startOf(),tr(areas[plan.area]),plan.rain?tr('屋内|실내|Indoors|室内'):'',plan.mustN?tr(tags.n):'',plan.mustR?tr(tags.r):'',plan.until,plan.focus&&db[plan.focus]?hoursLabel(db[plan.focus]):'',tr('条件を満たすコースがありません|조건과 운영시간을 충족하는 코스가 없어요|No matching route at this time|当前条件下无可用路线')].filter(Boolean).join(' · ')+'</p>'+options.join(' ')+(now?restOfToday():'')
+ // One line of reason: why it is empty today, else the settings nothing matched.
+ return (why?`<p class="lead">${why}</p>`:'<p class="warn">'+[md(plan.date),plan.walkOnly?tr('徒歩のみ|도보만|Walking only|仅步行'):'' ,startOf(),tr(areas[plan.area]),plan.rain?tr('屋内|실내|Indoors|室内'):'',plan.mustN?tr(tags.n):'',plan.mustR?tr(tags.r):'',plan.until,plan.focus&&db[plan.focus]?hoursLabel(db[plan.focus]):'',tr('条件を満たすコースがありません|조건과 운영시간을 충족하는 코스가 없어요|No matching route at this time|当前条件下无可用路线')].filter(Boolean).join(' · ')+'</p>')+options.join(' ')+(now?restOfToday(false,true):'')
 }
 // Confidence in one fact on a visit date. A: seen on site, B: venue publication,
 // C: out of date or conditions unclear (shown as 확인 필요), D: no source or conflicting (never used automatically).

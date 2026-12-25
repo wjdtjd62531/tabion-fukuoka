@@ -51,6 +51,12 @@ TABION은 갈 곳을 어디서 정했든, 아이와 움직이는 하루가 끊�
 
 화면을 다시 쓰더라도 이 값을 유지한다. 색은 사용자가 요청할 때만 바꾼다. 값을 바꾸면 tests/style-audit.mjs의 목록도 함께 바꾼다.
 
+## Screens
+가. 첫 화면에는 답과 누를 버튼을, 한 번 누르거나 내리면 이유와 대안을 둔다.
+나. 채운 색의 주 버튼은 한 화면에 하나만 보인다. 같은 곳으로 가는 버튼도 하나다.
+다. 제목·설명·항목 이름은 왼쪽 정렬이다. 시작 화면과 빈 화면만 가운데로 한다.
+라. 새 색·글자 크기·간격을 만들지 않는다. style.css 맨 위의 값만 쓴다.
+
 ## Workflow
 - Read the relevant functions before editing. Make the smallest change that satisfies the spec.
 - Update tests that assert intentionally changed UI, and list each changed assertion with its reason. Never weaken a data-integrity, offline, or storage test.

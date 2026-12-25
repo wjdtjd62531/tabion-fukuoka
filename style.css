@@ -145,12 +145,14 @@ footer{max-width:720px;margin:auto;padding:16px;color:var(--sub);font-size:var(-
 
 /* Home */
 .greeting{display:flex;align-items:center;gap:12px}
-.greeting .tabi{width:72px;height:60px}
-.tripcard,.familycard,.packing,.stay{padding:16px;border:1px solid var(--line);border-radius:var(--r3);background:var(--surface)}
-.tripcard{box-shadow:var(--lift)}
-.above,.beside{display:grid;gap:12px}
-.beside{grid-template-columns:minmax(0,2fr) minmax(0,3fr);align-items:center;gap:16px}
-.beside .frame{aspect-ratio:3/4}
+.greeting .tabi{width:48px;height:40px}
+.greeting>div{flex:1;min-width:0}
+.greeting h1{font-size:var(--lg)}
+.cond1{display:flex;align-items:center;gap:8px;color:var(--sub)}
+.cond1 span{flex:1;min-width:0}
+.cond1 button{flex:none}
+.tripcard,.packing,.stay{padding:16px;border:1px solid var(--line);border-radius:var(--r3);background:var(--surface)}
+.tripcard{padding:12px 16px;box-shadow:var(--lift)}
 .sectiontitle{display:flex;align-items:center;justify-content:space-between;gap:12px;color:var(--sub)}
 .sectiontitle h2{color:var(--ink)}
 .portal{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px;padding:8px;border-radius:var(--r3);background:var(--sky)}
@@ -181,27 +183,37 @@ svg.art[aria-hidden=true],.portal svg[aria-hidden=true]{width:32px;height:32px}
 .coachFoot button{min-height:48px}
 
 /* Trip day */
-.next{gap:12px}
-.next .label{color:var(--sub);font-weight:600}
+.next{gap:8px}
+.sectiontitle .label{font-size:var(--base);color:var(--sub);font-weight:600}
 .next .text strong{font-size:var(--lg)}
 .care{display:grid;gap:8px}
 .care>div{display:flex;flex-wrap:wrap;gap:4px 12px}
 .care dt{min-width:96px}
 .care dd{flex:1;min-width:160px}
 .visitflow{display:flex;flex-wrap:wrap;gap:8px}
-.visitflow button{flex:1 1 144px}
+.visitflow>*{flex:1 1 144px}
+.visitflow .primary{width:auto}
 .now{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
-.now button{flex-direction:column;min-height:72px;padding:8px 4px}
+.now button{min-height:48px;padding:8px 4px}
 .plain li,.todayList li{display:flex;gap:12px;align-items:center;min-height:44px;padding:4px 0;border-top:1px solid var(--line)}
 .plain li>span,.todayList li>span{flex:1;min-width:0}
 .plain b{font-variant-numeric:tabular-nums;color:var(--brand)}
 
 /* Itinerary */
-.days{display:flex;gap:8px;align-items:center;min-width:0}
-.daystrip,.plDates{display:flex;gap:8px;overflow-x:auto;flex:1;min-width:0;padding:4px}
-.daystrip button,.plDates button,.days>button,.plPick{flex:none;white-space:nowrap}
+.days{display:flex;gap:4px;align-items:center;min-width:0}
+.days>button{flex:none;padding:0}
+.plDates{display:flex;gap:8px;overflow-x:auto;flex:1;min-width:0;padding:4px}
+.plDates button,.plPick{flex:none;white-space:nowrap}
+.daystrip{display:flex;overflow-x:auto;scrollbar-width:none;flex:1;min-width:0;border:1px solid var(--line);border-radius:var(--r2);background:var(--surface)}
+.daystrip button{flex:0 0 calc(100%/7);flex-direction:column;gap:0;min-width:44px;min-height:56px;padding:4px 0;border:0;border-radius:var(--r2);background:transparent;color:var(--sub);font-weight:400}
+.daystrip span{font-size:var(--xs);line-height:1.35;color:inherit}
+.daystrip b{font-size:var(--md);line-height:1.35}
+.daystrip .has{color:var(--brand)}
+.daystrip [aria-pressed=true]{background:var(--brand);color:var(--surface)}
+.daystrip :focus-visible{outline-offset:-3px}
+.daystrip [aria-pressed=true]:focus-visible{outline-color:var(--surface)}
+.dayHead{display:flex;flex-wrap:wrap;align-items:baseline;gap:0 12px}
 .conditions{display:flex;gap:12px;align-items:center;justify-content:space-between}
-.conditions+.conditions{padding-top:12px;border-top:1px solid var(--line)}
 .conditions p{color:var(--sub);min-width:0}
 .conditions button{flex:none}
 .timeline{display:grid;gap:12px;margin-left:8px;padding-left:16px;border-left:2px solid var(--line)}
@@ -224,7 +236,7 @@ p.leg span{text-decoration:none}
 .search input#findPlace{padding-left:calc(12px + 32px)}
 .findbar{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);gap:8px}
 .chips{display:flex;flex-wrap:wrap;gap:8px}
-.chips button,.daystrip button,.plDates button{border-radius:var(--round);padding:8px 12px}
+.chips button,.plDates button{border-radius:var(--round);padding:8px 12px}
 .from{display:flex;gap:12px;align-items:center;justify-content:space-between}
 .list,.found,.found>section{display:grid;min-width:0}
 .found,.found>section{gap:8px}
