@@ -114,12 +114,12 @@ function hoursPanel(p){
  const source=info.source
  const label=f=>f?.source?.startsWith('https:')?`<a target="_blank" rel="noopener" href="${f.source}">${tr('出典|출처|Source|来源')} · ${f.at}</a>`:''
  return `<div class="dayHours"><strong>${md(plan.date)} · ${hoursLabel(p)}</strong> ${label(source)}
- ${['food','loan','kuten'].map(k=>{
+ ${['food','loan','kuten'].filter(k=>plan.kids||k!=='loan').map(k=>{
   const x=dayInfo(p,plan.date,k)
   if(!x.windows.length&&!ruleFor(p,plan.date,k))return ''
   return '<p>'+tr({food:'飲食店|식당|Dining|餐饮',loan:'ベビーカー貸出|유모차 대여|Stroller loan|婴儿车租借',kuten:'くうてん|쿠텐|Kuten|餐厅街'}[k])+' · '+(x.blocked?tr(reasons[x.status]):x.windows.map(w=>w.map(clock).join('–')).join(', '))+' '+label(x.source)+'</p>'
  }).join('')}
- ${p.id==='canal'?'<p>'+tr('3歳・20kgの境界、在庫、年末の貸出時間は要確認|만 3세·20kg 경계, 재고 및 연말 대여시간은 현장 확인|Confirm age 3, weight of 20 kg, stock and holiday loan hours|满3岁、20公斤、库存与节日租借时间请现场确认')+'</p>':''}
+ ${p.id==='canal'&&plan.kids?'<p>'+tr('3歳・20kgの境界、在庫、年末の貸出時間は要確認|만 3세·20kg 경계, 재고 및 연말 대여시간은 현장 확인|Confirm age 3, weight of 20 kg, stock and holiday loan hours|满3岁、20公斤、库存与节日租借时间请现场确认')+'</p>':''}
  </div>`
 }
 function visitAlerts(rows){

@@ -299,7 +299,55 @@ def offline():
         p.context.set_offline(True);p.reload();p.wait_for_selector('.next');p.click('.now [data-tired]');p.click('dialog [data-tired=next]')
         assert p.evaluate("!navigator.onLine&&recommend().stops.length===1");done(p);b.close()
 
-jobs=[(forty,'11:30'),(forty,'15:30'),(forty,'18:30'),(forty,'21:30'),(edges,),(ending,),(moving,),(offline,),(dates,),(twice,)]+[(opening,t) for t in ('11:30','15:30','18:30','21:30')]+[(likes,a) for a in (0,1,2)]+[(screens,l) for l in ('ja','ko','en','zh')]
+# Every screen and dialog, as text. Names of places are taken out first: "어린이" in a name stays.
+CHILD={'ko':'수유|기저귀|분유|이유식|유모차|아기|아이|어린이|아동|놀이터|놀이방|젖병|물티슈|육아|자녀|미취학|초등|중학|영유아|키즈',
+ 'ja':'授乳|おむつ|ミルク|離乳|ベビー|赤ちゃん|子ども|子供|キッズ|お子|こども|乳幼児|未就学|小学|中学|遊び場|おしりふき|調乳',
+ 'en':r'\b(nursing|diapers?|nappy|changing table|formula|bab(y|ies)|child(ren)?|kids?|strollers?|crib|playgrounds?|wipes|toddlers?|infants?|preschool)',
+ 'zh':'哺乳|喂奶|尿布|奶粉|辅食|婴|儿童|孩子|游乐场|湿巾|亲子|学龄|小学'}
+READ='''([re,where])=>{const root=dialog.open?dialog:document.body
+ root.querySelectorAll('details').forEach(d=>d.open=true)
+ const names=[...Object.values(db),...lodgings,...evidence.restaurants,...seats,...playgrounds].flatMap(p=>[...p.names||[],p.name,p.names&&name(p)]).filter(s=>typeof s==="string"&&s).sort((a,b)=>b.length-a.length)
+ let text=root.innerText+'\\n'+[...root.querySelectorAll('option,[placeholder],[aria-label]')].filter(e=>e.tagName!=='OPTION'||e.closest('select').checkVisibility()).map(e=>e.tagName==='OPTION'?e.text:e.getAttribute('placeholder')||e.getAttribute('aria-label')).join('\\n')
+ for(const n of names)text=text.split(n).join('·')
+ // The switch itself and the words for travelling without children say "아이" on purpose.
+ for(const s of [soloLabel,'子どもと|아이와 함께|With kids|带孩子','子どもと|아이와 함께|With kids|带儿童',appTitle])text=text.split(tr(s)).join('·')
+ return [...new Set(text.split('\\n').filter(line=>new RegExp(re,'i').test(line)).map(line=>where+' :: '+line.trim().slice(0,90)))]}'''
+def child_words(p,lang):
+    found=[]
+    def read(where):found.extend(p.evaluate(READ,[CHILD[lang],where]))
+    def open(where,js):
+        p.evaluate("()=>{if(dialog.open)dialog.close();statusMessage('')}");p.evaluate(js);p.wait_for_timeout(20);p.evaluate("statusMessage('')");read(where)
+    for v in (0,1,2,3):open(f'view {v}',f"view={v};category='all';searchTerm='';filter='all';render()")
+    for c in p.evaluate('Object.keys(categories)'):
+        open('find '+c,f"view=1;category='{c}';searchTerm='';filter='all';render()")
+    open('nothing',"view=1;category='all';searchTerm='zzzz';render()")
+    for tab in ('place','note','day','pack'):open('saved '+tab,f"view=2;plTab='{tab}';render()")
+    for id in p.evaluate("Object.keys(db).concat(lodgings.map(h=>h.id)).filter(id=>!kidsOnly(byId(id)))"):open('place '+id,f"view=3;render();show(byId('{id}'))")
+    for id in p.evaluate("evidence.restaurants.filter(f=>!(f.parent&&kidsOnly(byId(f.parent)))).map(f=>f.id)"):open('meal '+id,f"view=3;render();mealDetails('{id}')")
+    open('sos',"view=3;render();sos={need:'',message:''};sosView()")
+    for need in p.locator('dialog [data-need]').evaluate_all('els=>els.map(e=>e.dataset.need)'):
+        if need not in ('rain','finish','home'):open('sos '+need,f"view=3;render();sos={{need:'{need}',message:''}};sosView()")
+    for name,js in (('tired','tiredView()'),('days','dayPanel={confirm:null};daysView()'),('conditions','settingsView()'),('settings','appSettings()'),('menu','openMenu()'),('cards','desk(0)')):
+        open(name,'view=3;render();'+js)
+    p.evaluate("()=>{if(dialog.open)dialog.close()}")
+    return found
+# Without children no screen or dialog words anything for a child; the data is kept and comes back with children.
+def adults(lang):
+    with sync_playwright() as pw:
+        b=pw.chromium.launch()
+        p=visit(b,'11:30',lang=lang);answer(p,None,'hakatagreen');ev=p.evaluate
+        found=child_words(p,lang);assert not found,found[:12]
+        # A need typed by hand is still found, and a plan saved as feeding and rest is still read.
+        ev("view=1;category='all';filter='all';searchTerm=tr('授乳室|수유실|nursing room|哺乳室');render()");assert p.locator('.list .place').count()
+        ev("planner.items={[plan.date]:[{id:'x1',title:'memo',cat:'care',time:'',memo:'',done:false}]};plDate=plan.date;view=2;plTab='day';render()");assert p.locator('.plBody b').inner_text()=='memo'
+        chips="view=1;category='all';filter='all';searchTerm='zzzz';render()"
+        ev(chips);assert p.locator('main .empty [data-say]').count()==3
+        ev("plan={...plan,...kidsStart()};persist()");ev(chips);assert p.locator('main .empty [data-say]').count()==11
+        ev("view=3;render();show(byId('okura'))");assert ev("tr(labels.crib)") in p.inner_text('dialog')
+        ev("dialog.close();mealDetails('hakata-soupstocktokyo')");assert ev("tr(evidence.restaurants.find(f=>f.id==='hakata-soupstocktokyo').note)") in p.inner_text('dialog')
+        done(p);b.close()
+
+jobs=[(forty,'11:30'),(forty,'15:30'),(forty,'18:30'),(forty,'21:30'),(edges,),(ending,),(moving,),(offline,),(dates,),(twice,)]+[(adults,l) for l in ('ja','ko','en','zh')]+[(opening,t) for t in ('11:30','15:30','18:30','21:30')]+[(likes,a) for a in (0,1,2)]+[(screens,l) for l in ('ja','ko','en','zh')]
 with ThreadPoolExecutor(6) as pool:
     results=[(f[0].__name__,pool.submit(*f)) for f in jobs]
     failed=[(n,r.exception()) for n,r in results if r.exception()]

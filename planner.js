@@ -9,6 +9,8 @@ const plCats={
  stay:['home','宿|숙소|Stay|住宿'],
  etc:['info','その他|기타|Other|其他']
 }
+// The stored key stays 'care'; without children it reads as rest only.
+const catName=k=>k==='care'?who(plCats.care[1],'休憩|휴식|Rest|休息'):tr(plCats[k][1])
 const plPacking={
  passport:'パスポート|여권|Passports|护照',
  card:'交通系ICカード|교통카드(IC 카드)|Transit IC card|交通IC卡',
@@ -72,14 +74,14 @@ function plDayView(){
  const dates=[...new Set([plan.date,plDate,...Object.keys(days),...Object.keys(planner.items)])].filter(validDate).sort()
  const list=plSorted(plDate),done=list.filter(i=>i.done).length,edit=list.find(i=>i.id===plEdit)
  const have=new Set(list.map(i=>i.src)),fresh=plTripRows(plDate).filter(r=>!have.has('trip:'+r.p.id))
- const cat=k=>`<span class="badge">${tr(plCats[k][1])}</span>`
+ const cat=k=>`<span class="badge">${catName(k)}</span>`
  return `<div class="plDates" role="group" aria-label="${tr('日付|날짜|Dates|日期')}">${dates.map(d=>{const n=(planner.items[d]||[]).length
   return `<button data-pl-date="${d}" aria-pressed="${d===plDate}">${md(d)}${n?`<b>${n}</b>`:''}</button>`}).join('')}
   <label class="plPick">${icon('plus')}<span>${tr('日付を追加|날짜 추가|Add date|添加日期')}</span><input type="date" id="plDateInput" min="2024-01-01" max="${lastDate()}" value="${plDate}"></label></div>
  <div class="plSummary"><div><strong>${md(plDate)}</strong><span>${list.length?tr(`予定 ${list.length}件 · 完了 ${done}件|일정 ${list.length}개 · 완료 ${done}개|${list.length} plans · ${done} done|日程 ${list.length} 项 · 完成 ${done} 项`):tr('まだ予定がありません|아직 일정이 없어요|Nothing planned yet|还没有日程')}</span></div>${plBar(done,list.length)}</div>
  <div class="plForm" id="plForm"><h2>${edit?tr('予定を編集|일정 수정|Edit plan|编辑日程'):tr('予定を追加|새 일정 추가|Add a plan|添加日程')}</h2>
   <div class="pair"><label class="field">${tr('時間|시간|Time|时间')}<select id="plTime">${timeOptions(edit?.time||'',360,1425,15,'時間未定|시간 미정|Any time|时间待定')}</select></label>
-  <label class="field">${tr('種類|분류|Type|类别')}<select id="plCat">${Object.entries(plCats).map(([k,[,t]])=>`<option value="${k}" ${(edit?.cat||'visit')===k?'selected':''}>${tr(t)}</option>`).join('')}</select></label></div>
+  <label class="field">${tr('種類|분류|Type|类别')}<select id="plCat">${Object.keys(plCats).map(k=>`<option value="${k}" ${(edit?.cat||'visit')===k?'selected':''}>${catName(k)}</option>`).join('')}</select></label></div>
   <label class="field">${tr('内容|할 일|What|内容')}<input id="plTitle" maxlength="60" autocomplete="off" value="${escapeText(edit?.title||'')}" placeholder="${tr('例：水族館の近くでランチ|예: 수족관 근처에서 점심|e.g. Lunch near the aquarium|例如：在水族馆附近吃午饭')}"></label>
   <label class="field">${tr('メモ（任意）|메모 (선택)|Note (optional)|备注（可选）')}<textarea id="plMemo" maxlength="200" rows="2" placeholder="${tr('予約番号、集合場所など|예약 번호, 만날 장소 등|Booking number, meeting point…|预订号、集合地点等')}">${escapeText(edit?.memo||'')}</textarea></label>
   <p class="plError" id="plError" role="alert"></p>

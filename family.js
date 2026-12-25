@@ -51,7 +51,7 @@ function walkBreak(a,b,leg){
  return `<details class="more reststop"><summary>${tr('途中で休む|가는 길에 쉬기|Rest along the way')}</summary>
  ${p?`<button data-place="${p.id}">${name(p)} ↗</button>
  <small>${tr('直線の中間点から約|두 지점의 직선 중간점에서 약 |From the straight-line midpoint, about ')}${Math.round(distance(p,mid)*1000)} m · ${tr('道順・空席・利用条件は要確認|실제 동선·빈자리·이용 조건 확인 필요|Check walking route, seating and access')}</small>
- ${p.facilities.r.note?`<p>${tr(p.facilities.r.note)}</p>`:''}`:''}
+ ${p.facilities.r.note&&forParty(tr(p.facilities.r.note),p)?`<p>${forParty(tr(p.facilities.r.note),p)}</p>`:''}`:''}
  ${seat?`<p>${spotLink(a,seat,tr(seatLabel))} · ${tr('前の場所から直線 |앞 장소에서 직선 |Direct from the last stop |距上一处直线 ')}${km(distance(a,seat)*1000)}</p><small>${mapNote()} · © OpenStreetMap</small>`:''}
  ${p||seat?'':`<small>${tr('途中の休憩所は未確認です。|중간에 쉴 수 있는 곳은 확인되지 않았어요.|No verified rest stop midway.')}</small>`}</details>`
 }
@@ -651,18 +651,18 @@ function venueHead(item){
  const hotel=item.type==='hotel',menu=plan.kids&&juniorMenus[item.id]
  return `<div class="venueHead">
  <a href="${venueSites[item.id]||item.source}" target="_blank" rel="noopener">${tr(hotel?'ホテルのサイトで写真を見る|호텔 사이트에서 사진 보기|Photos on hotel website':'店舗情報・写真を見る|매장 안내와 사진 보기|Venue info & photos')} ↗</a>
- <div class="venueFacts">${hotel?Object.entries(item.extra).filter(([key])=>labels[key]&&(plan.kids||!childLabels.includes(key))).slice(0,4).map(([key,f])=>`<div><b>${tr(labels[key])}</b>${tr(f.note||stateLabels[f.s]||unmatched)}</div>`).join(''):menu?`<div><b>${tr('キッズメニュー|어린이 메뉴|Kids menu')}</b>${menu[0]} · ¥${menu[1]}</div><div><b>${tr('子ども椅子|아동 의자|High chairs')}</b>${tr(menu[2]?'あり（空き要確認）|있음 · 잔여 수량 문의|Listed · check availability':'なし|없음|None listed')}</div>`:''}</div></div>`
+ <div class="venueFacts">${hotel?Object.entries(item.extra).filter(([key,f])=>labels[key]&&(plan.kids||!childLabels.includes(key)&&(!f.note||forParty(tr(f.note),item)))).slice(0,4).map(([key,f])=>`<div><b>${tr(labels[key])}</b>${f.note?forParty(tr(f.note),item):tr(stateLabels[f.s]||unmatched)}</div>`).join(''):menu?`<div><b>${tr('キッズメニュー|어린이 메뉴|Kids menu')}</b>${menu[0]} · ¥${menu[1]}</div><div><b>${tr('子ども椅子|아동 의자|High chairs')}</b>${tr(menu[2]?'あり（空き要確認）|있음 · 잔여 수량 문의|Listed · check availability':'なし|없음|None listed')}</div>`:''}</div></div>`
 }
 function bookLine(item){
  const menu=plan.kids&&juniorMenus[item.id]
- return `<div class="venueCard"><button class="open" data-dish="${item.id}"><span class="thumb">${placeIcon(item)}</span><span class="text"><strong>${name(item)}</strong><small>${[name(byId(item.parent)),item.floor].filter(Boolean).join(' · ')}</small>${item.bring?`<small>${tr(item.note)}</small>`:''}
+ return `<div class="venueCard"><button class="open" data-dish="${item.id}"><span class="thumb">${placeIcon(item)}</span><span class="text"><strong>${name(item)}</strong><small>${[name(byId(item.parent)),item.floor].filter(Boolean).join(' · ')}</small>${item.bring&&forParty(tr(item.note),byId(item.parent))?`<small>${forParty(tr(item.note),byId(item.parent))}</small>`:''}
  ${menu?`<small>${tr('キッズ|어린이 메뉴|Kids meal')} · ¥${menu[1]}</small>`:''}</span></button>${keepButton(item)}</div>`
 }
 function mealDetails(id){
  const f=evidence.restaurants.find(x=>x.id===id),p=byId(f.parent)
  screen={key:'dish:'+id,fn:()=>mealDetails(id)}
  familyDialog(name(f),`<div data-restaurant="${id}">${venueHead(f)}<div class="bookline"><button data-place="${p.id}">${name(p)} · ${f.floor}\u00a0↗</button>${keepButton(f)}</div>
- <p lang="ja">${f.names[0]}</p><div class="tools">${showButton(f.id)}${plan.kids?`<button data-desk="8"><span>${tr(deskCards[8][0])} · <span lang="ja">日本語</span></span></button><button data-desk="15">${tr('子ども用の椅子を聞く|아동 의자 문의 카드|Ask about high chairs')}</button>`:''}</div><p>${tr(f.note)}</p><small>${tr('価格・対象年齢・アレルギーは店舗でご確認ください。|가격·대상 연령·알레르기는 매장에 확인하세요.|Check prices, ages and allergens with the venue.')}<br><a href="${f.source}" target="_blank" rel="noopener">${tr(originLabels.official)} ↗</a> · ${f.at}</small>
+ <p lang="ja">${f.names[0]}</p><div class="tools">${showButton(f.id)}${plan.kids?`<button data-desk="8"><span>${tr(deskCards[8][0])} · <span lang="ja">日本語</span></span></button><button data-desk="15">${tr('子ども用の椅子を聞く|아동 의자 문의 카드|Ask about high chairs')}</button>`:''}</div><p>${forParty(tr(f.note),byId(f.parent))}</p><small>${tr('価格・対象年齢・アレルギーは店舗でご確認ください。|가격·대상 연령·알레르기는 매장에 확인하세요.|Check prices, ages and allergens with the venue.')}<br><a href="${f.source}" target="_blank" rel="noopener">${tr(originLabels.official)} ↗</a> · ${f.at}</small>
  ${p.type==='hotel'||!entered?'':`<button class="primary" data-meal="${f.id}">${md(plan.date)} · ${tr('食事を追加（45分）|식사 추가 (45분)|Add meal (45 min)')}</button>`}
  </div>`)
 }
@@ -700,7 +700,7 @@ const outing={
 }
 function purpose(p){
  const text=outing[p.id]||snippets[p.id]||highlights[p.id]
- if(text)return tr(text)
+ if(text)return forParty(tr(text),p)
  if(p.id.endsWith('play'))return tr('親子で室内遊び|아이와 함께 실내 놀이|Play together indoors')
  if(isFood(p))return tr('食事でひと休み|식사하며 쉬어 가기|Stop for a meal|用餐休息')
  if(categoryOf(p)==='park')return tr('緑の中でお散歩|초록길 따라 산책하기|Walk among the trees')
@@ -962,9 +962,9 @@ const zh={
  "ベッド": "婴儿床和床栏",
  "調乳": "冲奶用热水",
  "朝食": "早餐过敏原",
- "休憩": "休息和换尿布",
+ "休憩": "休息",
  "移動": "婴儿车和出租车",
- "食事": "亲子餐厅",
+ "食事": "用餐",
  "客室": "房型、拼床和毛巾",
  "受診": "儿童就诊",
  "離乳食の持ち込み・温め": "自带及加热辅食",
