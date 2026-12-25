@@ -4777,5 +4777,227 @@
   "source": "https://www.marizon-kankyo.jp/park/",
   "s": "unknown",
   "note": "公式案内に記載なし|공식 안내에 없음|Not stated in official info"
+ },
+ {
+  "id": "hakata",
+  "key": "address",
+  "kind": "official",
+  "at": "2026-12-25",
+  "source": "https://www.jrhakatacity.com/access/",
+  "value": "福岡市博多区博多駅中央街1番1号"
+ },
+ {
+  "id": "canal",
+  "key": "address",
+  "kind": "official",
+  "at": "2026-12-25",
+  "source": "https://canalcity.co.jp/access/",
+  "value": "福岡市博多区住吉1丁目2"
+ },
+ {
+  "id": "ohori",
+  "key": "address",
+  "kind": "official",
+  "at": "2026-12-25",
+  "source": "https://www.ohorikouen.jp/access/",
+  "value": "福岡市中央区大濠公園1番2号"
+ },
+ {
+  "id": "tower",
+  "key": "address",
+  "kind": "official",
+  "at": "2026-12-25",
+  "source": "https://www.fukuokatower.co.jp/company/",
+  "value": "福岡市早良区百道浜2丁目3番26号"
+ },
+ {
+  "id": "art",
+  "key": "address",
+  "kind": "official",
+  "at": "2026-12-25",
+  "source": "https://www.fukuoka-art-museum.jp/guide/access/",
+  "value": "福岡市中央区大濠公園1-6"
+ },
+ {
+  "id": "museum",
+  "key": "address",
+  "kind": "official",
+  "at": "2026-12-25",
+  "source": "https://museum.city.fukuoka.jp/",
+  "value": "福岡市早良区百道浜3丁目1-1"
+ },
+ {
+  "id": "shika",
+  "key": "address",
+  "kind": "public",
+  "at": "2026-12-25",
+  "source": "https://www.crossroadfukuoka.jp/spot/12478",
+  "value": "福岡市東区志賀島"
+ },
+ {
+  "id": "noko",
+  "key": "address",
+  "kind": "public",
+  "at": "2026-12-25",
+  "source": "https://www.crossroadfukuoka.jp/spot/12340",
+  "value": "福岡市西区能古島"
+ },
+ {
+  "id": "umi",
+  "key": "address",
+  "kind": "official",
+  "at": "2026-12-25",
+  "source": "https://uminaka-park.jp/other/access/",
+  "value": "福岡市東区大字西戸崎18-25"
+ },
+ {
+  "id": "marine",
+  "key": "address",
+  "kind": "official",
+  "at": "2026-12-25",
+  "source": "https://marine-world.jp/access/",
+  "value": "福岡市東区大字西戸崎18-28"
+ },
+ {
+  "id": "island",
+  "key": "address",
+  "kind": "official",
+  "at": "2026-12-25",
+  "source": "https://ic-centralpark.jp/access/",
+  "value": "福岡市東区香椎照葉4丁目1番"
+ },
+ {
+  "id": "odo",
+  "key": "address",
+  "kind": "public",
+  "at": "2026-12-25",
+  "source": "https://www.crossroadfukuoka.jp/spot/14516",
+  "value": "福岡市西区小戸2-6-1"
+ },
+ {
+  "id": "imazu",
+  "key": "address",
+  "kind": "official",
+  "at": "2026-12-25",
+  "source": "https://imazu-sportspark.jp/access/",
+  "value": "福岡市西区今津字津本2201"
+ },
+ {
+  "id": "seinan",
+  "key": "address",
+  "kind": "public",
+  "at": "2026-12-25",
+  "source": "https://www.midorimachi.jp/park/detail.php?code=502001",
+  "value": "福岡市城南区七隈6丁目11"
+ },
+ {
+  "id": "hibaru",
+  "key": "address",
+  "kind": "official",
+  "at": "2026-12-25",
+  "source": "https://hibaru-sports-park.com/access",
+  "value": "福岡市南区桧原5丁目30-1"
+ },
+ {
+  "id": "abura",
+  "key": "address",
+  "kind": "official",
+  "at": "2026-12-25",
+  "source": "https://www.aburayama-fukuoka.com/",
+  "value": "福岡市南区柏原710-2（牧場側）"
+ },
+ {
+  "id": "zoo",
+  "key": "address",
+  "kind": "official",
+  "at": "2026-12-25",
+  "source": "https://zoo.city.fukuoka.lg.jp/",
+  "value": "福岡市中央区南公園1番1号"
+ },
+ {
+  "id": "science",
+  "key": "address",
+  "kind": "official",
+  "at": "2026-12-25",
+  "source": "https://www.fukuokacity-kagakukan.jp/",
+  "value": "福岡市中央区六本松4-2-1"
+ },
+ {
+  "id": "aikuru",
+  "key": "address",
+  "kind": "official",
+  "at": "2026-12-25",
+  "source": "https://kodomo.city.fukuoka.lg.jp/outing/9621/",
+  "value": "福岡市中央区今泉1丁目19-22"
+ },
+ {
+  "id": "lalaport",
+  "key": "address",
+  "kind": "official",
+  "at": "2026-12-25",
+  "source": "https://mitsui-shopping-park.com/lalaport/fukuoka/access/",
+  "value": "福岡市博多区那珂6丁目23-1"
+ },
+ {
+  "id": "bayside",
+  "key": "address",
+  "kind": "official",
+  "at": "2026-12-25",
+  "source": "https://www.baysideplace.jp/access/",
+  "value": "福岡市博多区築港本町13番6号"
+ },
+ {
+  "id": "kushida",
+  "key": "address",
+  "kind": "public",
+  "at": "2026-12-25",
+  "source": "https://www.crossroadfukuoka.jp/spot/12510",
+  "value": "福岡市博多区上川端町1-41"
+ },
+ {
+  "id": "faam",
+  "key": "address",
+  "kind": "official",
+  "at": "2026-12-25",
+  "source": "https://faam.city.fukuoka.lg.jp/",
+  "value": "福岡市博多区下川端町3-1 リバレインセンタービル7・8階"
+ },
+ {
+  "id": "momochi",
+  "key": "address",
+  "kind": "public",
+  "at": "2026-12-25",
+  "source": "https://www.crossroadfukuoka.jp/spot/12437",
+  "value": "福岡市早良区百道浜2-902-1"
+ },
+ {
+  "id": "library",
+  "key": "hours",
+  "kind": "official",
+  "at": "2026-12-25",
+  "source": "https://toshokan.city.fukuoka.lg.jp/infos/",
+  "s": "yes",
+  "note": "平日・土曜は20時まで、日曜・休日は19時まで|평일·토요일은 20시까지, 일요일·공휴일은 19시까지|Until 20:00 Mon–Sat, 19:00 Sundays and holidays",
+  "value": "10:00-20:00"
+ },
+ {
+  "id": "library",
+  "key": "closed",
+  "kind": "official",
+  "at": "2026-12-25",
+  "source": "https://toshokan.city.fukuoka.lg.jp/infos/",
+  "s": "yes",
+  "note": "月曜（休日は翌平日）、月末、年末年始、整理期間|월요일(공휴일이면 다음 평일), 월말, 연말연시, 정리 기간|Mondays (next weekday after a holiday), month end, year end, stock-taking",
+  "value": "weekly:1"
+ },
+ {
+  "id": "tenchika",
+  "key": "hours",
+  "kind": "official",
+  "at": "2026-12-25",
+  "source": "https://www.tenchika.com/service/",
+  "s": "yes",
+  "note": "飲食店は21時まで。一部の店は異なる|음식점은 21시까지, 일부 점포는 달라요|Dining until 21:00; some shops differ",
+  "value": "10:00-20:00"
  }
 ]

@@ -655,13 +655,13 @@ function venueHead(item){
 }
 function bookLine(item){
  const menu=plan.kids&&juniorMenus[item.id]
- return `<div class="venueCard"><button class="open" data-dish="${item.id}"><span class="thumb">${placeIcon(item)}</span><span class="text"><strong>${name(item)}</strong><small>${[name(byId(item.parent)),item.floor].filter(Boolean).join(' · ')}</small>${item.bring&&forParty(tr(item.note),byId(item.parent))?`<small>${forParty(tr(item.note),byId(item.parent))}</small>`:''}
+ return `<div class="venueCard"><button class="open" data-dish="${item.id}"><span class="thumb">${placeIcon(item)}</span><span class="text"><strong>${name(item)}</strong>${lang?`<small lang="ja">${item.names[0]}</small>`:''}<small>${[name(byId(item.parent)),floorName(item.floor)].filter(Boolean).join(' · ')}</small>${item.bring&&forParty(tr(item.note),byId(item.parent))?`<small>${forParty(tr(item.note),byId(item.parent))}</small>`:''}
  ${menu?`<small>${tr('キッズ|어린이 메뉴|Kids meal')} · ¥${menu[1]}</small>`:''}</span></button>${keepButton(item)}</div>`
 }
 function mealDetails(id){
  const f=evidence.restaurants.find(x=>x.id===id),p=byId(f.parent)
  screen={key:'dish:'+id,fn:()=>mealDetails(id)}
- familyDialog(name(f),`<div data-restaurant="${id}">${venueHead(f)}<div class="bookline"><button data-place="${p.id}">${name(p)} · ${f.floor}\u00a0↗</button>${keepButton(f)}</div>
+ familyDialog(name(f),`<div data-restaurant="${id}">${venueHead(f)}<div class="bookline"><button data-place="${p.id}">${name(p)} · ${floorName(f.floor)}\u00a0↗</button>${keepButton(f)}</div>
  <p lang="ja">${f.names[0]}</p><div class="tools">${showButton(f.id)}${plan.kids?`<button data-desk="8"><span>${tr(deskCards[8][0])} · <span lang="ja">日本語</span></span></button><button data-desk="15">${tr('子ども用の椅子を聞く|아동 의자 문의 카드|Ask about high chairs')}</button>`:''}</div><p>${forParty(tr(f.note),byId(f.parent))}</p><small>${tr('価格・対象年齢・アレルギーは店舗でご確認ください。|가격·대상 연령·알레르기는 매장에 확인하세요.|Check prices, ages and allergens with the venue.')}<br><a href="${f.source}" target="_blank" rel="noopener">${tr(originLabels.official)} ↗</a> · ${f.at}</small>
  ${p.type==='hotel'||!entered?'':`<button class="primary" data-meal="${f.id}">${md(plan.date)} · ${tr('食事を追加（45分）|식사 추가 (45분)|Add meal (45 min)')}</button>`}
  </div>`)
@@ -882,6 +882,9 @@ const zhNames={
  "marine-reilly": "Reilly餐厅"
 }
 const zh={
+'平日・土曜は20時まで、日曜・休日は19時まで':'周一至周六到20:00，周日和节假日到19:00',
+'月曜（休日は翌平日）、月末、年末年始、整理期間':'周一（逢假日顺延）、月末、年末年初、整理期间',
+'飲食店は21時まで。一部の店は異なる':'餐饮到21:00，部分店铺不同',
  "おまかせ": "自由搭配",
  "体を動かす": "运动玩耍",
  "生き物": "动物与自然",

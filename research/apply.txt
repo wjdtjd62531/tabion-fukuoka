@@ -2,6 +2,7 @@ for(const p of evidence.added){
  if(p.type==='hotel')lodgings.push(p)
  else db[p.id]=p
 }
+for(const [id,a] of Object.entries(evidence.addresses||{}))Object.assign(db[id],{address:a.address,addressFrom:a})
 for(const [path,f] of Object.entries(evidence.effective)){
  const [id,key]=path.split('.'), p=db[id]||lodgings.find(h=>h.id===id)
  if(['n','d','s','f','r'].includes(key)){

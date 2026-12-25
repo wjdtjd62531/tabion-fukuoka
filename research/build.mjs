@@ -16,7 +16,7 @@ const accesses=['private','shared','women_only','ask_staff','unknown']
 const validAccess=(key,v)=>v===undefined||key==='n'&&accesses.includes(v)
 const validHours=v=>typeof v==='string'&&/^([01]\d|2[0-3]):[0-5]\d-([01]\d|2[0-3]):[0-5]\d$/.test(v)&&v.slice(0,5)<v.slice(6)
 export function compile(pub,field=[],food=[],reviews={}){
- const places=JSON.parse(base),added=[],records=[],rejected=[],history={},seen=new Set()
+ const places=JSON.parse(base),addresses={},added=[],records=[],rejected=[],history={},seen=new Set()
  for(const [id,p] of Object.entries(places))for(const [key,f] of Object.entries(p.facilities)){
   if(!validAccess(key,f.access))rejected.push('data:'+id+'.'+key)
   history[id+'.'+key]=[{id,key,...f,source:f.u||p.urls[0],kind:'legacy'}]
@@ -36,7 +36,11 @@ export function compile(pub,field=[],food=[],reviews={}){
    const path=id+'.'+key+(route?':'+r.to:'')
    const token=[path,kind,source,at,survey].join('/')
    if(seen.has(token)){fail();continue}
-   if(key==='place'){
+   if(key==='address'){
+    // Where to take a taxi, for a place the data already has.
+    if(!Object.hasOwn(places,id)||places[id].address||addresses[id]||!clean(value)||!['official','public'].includes(kind)||s!==undefined){fail();continue}
+    addresses[id]={address:value,kind,source,at}
+   }else if(key==='place'){
     if(kind==='estimate'||places[id]||!['hotel','spot','transport','restaurant','park','medical'].includes(type)||!Array.isArray(names)||names.length!==3||!names.every(clean)||!clean(address)||!url(geo)||!Array.isArray(point)||point.length!==2||!point.every(Number.isFinite)||point[0]<33.428||point[0]>33.738||point[1]<130.12||point[1]>130.576||Object.values(places).some(p=>p.names[0]===names[0])){fail();continue}
     added.push(places[id]={id,names,point,address,geo,type,at,source,kind,survey,urls:local?[]:[source],facilities:{},closures:{},tags:''})
    }else{
@@ -71,7 +75,7 @@ export function compile(pub,field=[],food=[],reviews={}){
   if(conflict)conflicts.push(path)
   if(list.length>1||f.kind!=='legacy')effective[path]=conflict?{s:'unknown',conflict:true}:f
  }
- return {added,records,history,effective,conflicts,rejected,resolved,restaurants}
+ return {added,addresses,records,history,effective,conflicts,rejected,resolved,restaurants}
 }
 export function loadField(path){
  if(!fs.existsSync(path))return []
@@ -85,8 +89,8 @@ export function validateCalendar(c,out){
  const h=c.holidays
  check(official(h)&&span(h)&&h.dates.every(d=>calendar(d)&&d>=h.from&&d<=h.to)&&new Set(h.dates).size===h.dates.length,'holidays')
  for(const [id,r] of Object.entries(c.policies)){
-  check(ids.has(id)&&official(r)&&Object.keys(r).every(k=>'source at food loan winter last through shift'.split(' ').includes(k)),id)
-  for(const k of ['food','loan','winter'])if(k in r)check(validHours(r[k]),id)
+  check(ids.has(id)&&official(r)&&Object.keys(r).every(k=>'source at food loan winter holiday last through shift'.split(' ').includes(k)),id)
+  for(const k of ['food','loan','winter','holiday'])if(k in r)check(validHours(r[k]),id)
   if('last'in r)check(Number.isInteger(r.last)&&r.last>=0&&r.last<720,id)
   if('through'in r)check(calendar(r.through),id)
   if('shift'in r)check(['tomorrow','weekday'].includes(r.shift),id)

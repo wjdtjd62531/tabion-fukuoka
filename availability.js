@@ -49,7 +49,7 @@ function dayInfo(p,date,scope='visit'){
  const policy=calendarData.policies[p.id]||{},rule=ruleFor(p,date,scope)
  const normal=usualWindow(p,date),parse=w=>w.split('-').map(mins)
  const visit=scope==='visit'
- const windows=rule?.windows?.map(parse)??(visit?(policy.winter&&[12,1,2].includes(+date.slice(5,7))?[parse(policy.winter)]:normal?[normal]:[]):policy[scope]?[parse(policy[scope])]:[])
+ const windows=rule?.windows?.map(parse)??(visit?(policy.winter&&[12,1,2].includes(+date.slice(5,7))?[parse(policy.winter)]:policy.holiday&&(dayOf(date)===0||jpDays.has(date))?[parse(policy.holiday)]:normal?[normal]:[]):policy[scope]?[parse(policy[scope])]:[])
  const holidayGap=['solaria','stage','aeonk','itoaeon','markis','praliva','daimyo','bayside'].includes(p.id)&&['12-31','01-01','01-02'].includes(date.slice(5))
  const stale=!rule&&(policy.through&&date>policy.through||holidayGap||policy.shift&&date>calendarData.holidays.to||p.extra?.hours?.at&&!missing(p.extra.hours)&&date>addDays(p.extra.hours.at,rules.fresh.official))
  const blocked=rule?.status==='partial'?'partial':rule?.status==='closed'||(!rule&&closed(p,date))?'closed':''

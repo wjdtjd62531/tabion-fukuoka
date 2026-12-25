@@ -284,10 +284,10 @@ def screens(lang):
         for width in (320,390):
             p=visit(b,'11:30',width=width,lang=lang);answer(p,1,'hakatagreen');ev=p.evaluate;fits(p,(lang,width,'home'))
             p.click('.now [data-tired]');fits(p,(lang,width,'tired'));p.click('dialog [data-close]')
-            for id in ev("[baseOf().id,Object.values(db).find(p=>p.address).id,Object.values(db).find(p=>!p.address).id,evidence.restaurants[0].id]"):
+            for id in ev("[baseOf().id,Object.values(db).find(p=>p.address).id,(db.tower.address='','tower'),evidence.restaurants[0].id]"):
                 ev("id=>{const f=evidence.restaurants.find(f=>f.id===id);f?mealDetails(id):show(byId(id))}",id);p.click(f'dialog [data-show="{id}"]')
                 card=p.locator('.showcard');box=card.bounding_box();assert box['height']>=600,(id,box)
-                want=ev("id=>{const f=evidence.restaurants.find(f=>f.id===id),q=byId(f?f.parent:id);return [(f||q).names[0],q.address||tr('住所未確認|주소 미확인|Address not verified|地址未确认')]}",id)
+                want=ev("id=>{const f=evidence.restaurants.find(f=>f.id===id),q=byId(f?f.parent:id);return [(f||q).names[0],q.address||'住所未確認']}",id)
                 assert all(w in card.inner_text() for w in want),(id,want);fits(p,(lang,width,id));p.click('dialog [data-close]')
             ev('desk(lostCard)');text=p.inner_text('.showcard');stay=ev('baseOf().names[0]');assert stay in text and not any(c.isdigit() for c in text.replace(stay,''));fits(p,(lang,width,'lost'));p.click('dialog [data-close]')
             at(p,'21:30');fits(p,(lang,width,'over'));ev("revise({from:'21:30'});render()");assert not ev('recommend().stops.length');fits(p,(lang,width,'empty'));done(p)
@@ -347,7 +347,38 @@ def adults(lang):
         ev("dialog.close();mealDetails('hakata-soupstocktokyo')");assert ev("tr(evidence.restaurants.find(f=>f.id==='hakata-soupstocktokyo').note)") in p.inner_text('dialog')
         done(p);b.close()
 
-jobs=[(forty,'11:30'),(forty,'15:30'),(forty,'18:30'),(forty,'21:30'),(edges,),(ending,),(moving,),(offline,),(dates,),(twice,)]+[(adults,l) for l in ('ja','ko','en','zh')]+[(opening,t) for t in ('11:30','15:30','18:30','21:30')]+[(likes,a) for a in (0,1,2)]+[(screens,l) for l in ('ja','ko','en','zh')]
+# Small things that read wrong: undo leaves the screen, an answer stays out of sight, a nap with nothing to do is listed.
+def awkward():
+    with sync_playwright() as pw:
+        b=pw.chromium.launch()
+        p=visit(b,'11:30');answer(p,1,'hakatagreen');ev=p.evaluate;bad=[]
+        def check(ok,what):
+            if not ok:bad.append(what)
+        ev("()=>{view=3;render();revise({rain:true});render()}");p.click('#status [data-undo]');check(ev('view')==3,'undo left the screen');ev("()=>{view=3;render()}")
+        p.click('.now [data-sos]');p.click('dialog [data-need=shop]')
+        check(ev("(()=>{const e=dialog.querySelector('.sosResult');if(!e)return false;const r=e.getBoundingClientRect();return document.activeElement===e&&r.top>=0&&r.top<innerHeight/2&&!!e.getAttribute('aria-label')})()"),'answer not in view')
+        p.click('dialog [data-close]')
+        ev("()=>{plan={...plan,base:'',napMin:90,napAt:'13:00'};persist();view=3;render()}")
+        assert ev("schedule(recommend().stops).events.some(e=>e.type==='nap'&&e.status==='ok'&&e.mode!=='stroller')")
+        check(ev("tr('お昼寝の時間と重なりません|낮잠 시간과 겹치지 않아요|Clear of nap time')") not in p.inner_text('main'),'nap with nothing to do is listed')
+        # Times that did not move are not reported as new, and a delay the plan absorbs says why.
+        said=ev("(()=>{remember();before.times=before.times.map((t,i)=>i?t:t-1);return changeText()})()");check('→' not in said,'same end shown as new: '+said)
+        said=ev("(()=>{remember();before.start='00:00';return changeText()})()");check('여유가 있어서' in said,'no reason: '+said)
+        ev("show(byId('urgent'))");check(p.inner_text('dialog').count('현장에서 확인하세요')==1,'explanation repeated')
+        # A sheet for a driver without an address is still in Japanese.
+        ev("()=>{dialog.close();db.tower.address='';showCard('tower')}");check('住所未確認' in p.inner_text('dialog'),'driver sheet not in Japanese')
+        # The map picture has no names, so stations from the data are written on it.
+        ev("()=>{view=1;findMap=true;render()}");p.wait_for_function("!!map");ev("()=>{map.setView(db.hakata.point,14,{animate:false})}")
+        check(any(t.endswith('역') for t in p.locator('#map .station').all_inner_texts()),'no station names on the map')
+        # A button keeps its words whole on a narrow phone.
+        broken="""s=>[...document.querySelectorAll(s)].filter(b=>{const w=document.createTreeWalker(b,4);let n;while(n=w.nextNode())for(const m of n.data.matchAll(/[A-Za-z\u30a0-\u30ff\u3040-\u309f\u4e00-\u9fff]+/g)){const r=document.createRange();r.setStart(n,m.index);r.setEnd(n,m.index+m[0].length);if(r.getClientRects().length>1)return true}return false}).map(b=>b.textContent.trim())"""
+        for lang,selector,view in (('en','.from button',"view=1;category='all';filter='all';findMap=false;render()"),('ja','.now button',"view=3;render()")):
+            q=visit(b,'11:30',width=320,lang=lang,offline=True);answer(q,1,'hakatagreen');q.evaluate('()=>{'+view+'}')
+            assert q.locator(selector).count();words=q.evaluate(broken,selector);check(not words,'broken words '+str(words));done(q)
+        assert not bad,bad
+        done(p);b.close()
+
+jobs=[(forty,'11:30'),(forty,'15:30'),(forty,'18:30'),(forty,'21:30'),(edges,),(ending,),(moving,),(offline,),(dates,),(twice,),(awkward,)]+[(adults,l) for l in ('ja','ko','en','zh')]+[(opening,t) for t in ('11:30','15:30','18:30','21:30')]+[(likes,a) for a in (0,1,2)]+[(screens,l) for l in ('ja','ko','en','zh')]
 with ThreadPoolExecutor(6) as pool:
     results=[(f[0].__name__,pool.submit(*f)) for f in jobs]
     failed=[(n,r.exception()) for n,r in results if r.exception()]

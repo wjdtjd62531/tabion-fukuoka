@@ -25,6 +25,18 @@
     ]
   },
   "policies": {
+    "library": {
+      "source": "https://toshokan.city.fukuoka.lg.jp/infos/",
+      "at": "2026-12-25",
+      "holiday": "10:00-19:00",
+      "shift": "weekday",
+      "through": "2027-06-30"
+    },
+    "tenchika": {
+      "source": "https://www.tenchika.com/service/",
+      "at": "2026-12-25",
+      "food": "10:00-21:00"
+    },
     "canal": {
       "source": "https://canalcity.co.jp/service",
       "at": "2026-12-16",
@@ -145,6 +157,144 @@
   }
  },
  "exceptions": [
+    {
+      "id": "library",
+      "from": "2026-12-25",
+      "to": "2026-12-27",
+      "source": "https://toshokan.city.fukuoka.lg.jp/",
+      "at": "2026-12-25",
+      "status": "hours",
+      "windows": [
+        "10:00-18:00"
+      ]
+    },
+    {
+      "id": "library",
+      "from": "2026-12-28",
+      "to": "2027-01-04",
+      "source": "https://toshokan.city.fukuoka.lg.jp/calendar/",
+      "at": "2026-12-25",
+      "status": "closed"
+    },
+    {
+      "id": "library",
+      "from": "2027-02-02",
+      "to": "2027-02-02",
+      "source": "https://toshokan.city.fukuoka.lg.jp/calendar/",
+      "at": "2026-12-25",
+      "status": "closed"
+    },
+    {
+      "id": "library",
+      "from": "2027-03-02",
+      "to": "2027-03-02",
+      "source": "https://toshokan.city.fukuoka.lg.jp/calendar/",
+      "at": "2026-12-25",
+      "status": "closed"
+    },
+    {
+      "id": "library",
+      "from": "2027-03-08",
+      "to": "2027-03-16",
+      "source": "https://toshokan.city.fukuoka.lg.jp/calendar/",
+      "at": "2026-12-25",
+      "status": "closed"
+    },
+    {
+      "id": "library",
+      "from": "2027-03-31",
+      "to": "2027-03-31",
+      "source": "https://toshokan.city.fukuoka.lg.jp/calendar/",
+      "at": "2026-12-25",
+      "status": "closed"
+    },
+    {
+      "id": "library",
+      "from": "2027-04-30",
+      "to": "2027-04-30",
+      "source": "https://toshokan.city.fukuoka.lg.jp/calendar/",
+      "at": "2026-12-25",
+      "status": "closed"
+    },
+    {
+      "id": "library",
+      "from": "2027-06-01",
+      "to": "2027-06-01",
+      "source": "https://toshokan.city.fukuoka.lg.jp/calendar/",
+      "at": "2026-12-25",
+      "status": "closed"
+    },
+    {
+      "id": "library",
+      "from": "2027-06-30",
+      "to": "2027-06-30",
+      "source": "https://toshokan.city.fukuoka.lg.jp/calendar/",
+      "at": "2026-12-25",
+      "status": "closed"
+    },
+    {
+      "id": "tenchika",
+      "from": "2026-12-31",
+      "to": "2026-12-31",
+      "source": "https://www.tenchika.com/topics/detail.php?id=585",
+      "at": "2026-12-25",
+      "status": "hours",
+      "windows": [
+        "10:00-17:00"
+      ]
+    },
+    {
+      "id": "tenchika",
+      "from": "2026-12-31",
+      "to": "2026-12-31",
+      "source": "https://www.tenchika.com/topics/detail.php?id=585",
+      "at": "2026-12-25",
+      "status": "hours",
+      "windows": [
+        "10:00-17:00"
+      ],
+      "scope": "food"
+    },
+    {
+      "id": "tenchika",
+      "from": "2027-01-01",
+      "to": "2027-01-01",
+      "source": "https://www.tenchika.com/topics/detail.php?id=585",
+      "at": "2026-12-25",
+      "status": "closed"
+    },
+    {
+      "id": "tenchika",
+      "from": "2027-01-01",
+      "to": "2027-01-01",
+      "source": "https://www.tenchika.com/topics/detail.php?id=585",
+      "at": "2026-12-25",
+      "status": "closed",
+      "scope": "food"
+    },
+    {
+      "id": "tenchika",
+      "from": "2027-01-02",
+      "to": "2027-01-02",
+      "source": "https://www.tenchika.com/topics/detail.php?id=585",
+      "at": "2026-12-25",
+      "status": "hours",
+      "windows": [
+        "10:00-20:00"
+      ]
+    },
+    {
+      "id": "tenchika",
+      "from": "2027-01-02",
+      "to": "2027-01-02",
+      "source": "https://www.tenchika.com/topics/detail.php?id=585",
+      "at": "2026-12-25",
+      "status": "hours",
+      "windows": [
+        "10:00-23:00"
+      ],
+      "scope": "food"
+    },
     {
       "id": "hakata",
       "from": "2026-12-31",

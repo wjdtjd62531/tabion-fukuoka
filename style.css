@@ -257,7 +257,7 @@ svg.art[aria-hidden=true],.portal svg[aria-hidden=true]{width:32px;height:32px}
 .visitflow>*{flex:1 1 144px}
 .visitflow .primary{width:auto}
 .now{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
-.now button{min-height:48px;padding:8px 4px}
+.now button{flex-wrap:wrap;align-content:center;row-gap:4px;min-height:48px;padding:8px 4px}
 .plain li,.todayList li{display:flex;gap:12px;align-items:center;min-height:44px;padding:4px 0;border-top:1px solid var(--line)}
 .plain li>span,.todayList li>span{flex:1;min-width:0}
 .plain b{font-variant-numeric:tabular-nums;color:var(--brand)}
@@ -301,6 +301,7 @@ p.leg span{text-decoration:none}
 .chips{display:flex;flex-wrap:wrap;gap:8px}
 .chips button,.plDates button{border-radius:var(--round);padding:8px 12px}
 .from{display:flex;gap:12px;align-items:center;justify-content:space-between}
+.from button{flex:none}
 .list,.found,.found>section{display:grid;min-width:0}
 .found,.found>section{gap:8px}
 /* A place in four lines: the name, two lines beside the picture, then the facilities across the whole row. */
@@ -354,7 +355,8 @@ p.leg span{text-decoration:none}
 /* A sheet from the bottom on phones, a centred window from 640px. */
 dialog{width:100%;max-width:100%;max-height:calc(100dvh - 32px);margin:auto 0 0;padding:0 16px calc(24px + env(safe-area-inset-bottom));border:0;border-radius:var(--r3) var(--r3) 0 0;background:var(--surface);color:var(--ink);overflow-x:hidden;overscroll-behavior:contain}
 dialog::backdrop{background:var(--navy);opacity:.6}
-dialog>*+*{margin-top:12px}
+dialog>*+*,.sosResult>*+*{margin-top:12px}
+.sosResult{scroll-margin-top:72px}
 .sheetFoot{position:sticky;bottom:-24px;z-index:1;display:flex;gap:8px;margin-inline:-16px;padding:12px 16px 24px;border-top:1px solid var(--line);background:var(--surface)}
 .sheetFoot>*{flex:1;min-height:48px}
 .top{position:sticky;top:0;z-index:2;display:flex;align-items:center;gap:8px;min-height:64px;background:var(--surface);border-bottom:1px solid var(--line)}

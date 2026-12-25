@@ -185,7 +185,7 @@ def words():
         r=look(p,'기저귀 교환');assert '살 곳' not in r['text'] and r['places']
         assert ev("[...document.querySelectorAll('.list .open')].length") and look(p,'쓰루하')['text'].count('쓰루하 드러그')==3
         r=look(p,'아카짱혼포');assert r['shops']==1 and '재고와 사이즈는 확인하지 않았어요' in r['text'] and '확인 2026-12-23' in r['text']
-        r=look(p,'수프스톡도쿄');assert sorted(r['dishes'])==['hakata-soupstocktokyo','tenchika-soupstock'] and 'JR 하카타시티 · AMU B1F' in r['text'] and '텐진 지하상가 · 11番街' in r['text']
+        r=look(p,'수프스톡도쿄');assert sorted(r['dishes'])==['hakata-soupstocktokyo','tenchika-soupstock'] and 'JR 하카타시티 · AMU B1F' in r['text'] and '텐진 지하상가 · 11번가(11番街)' in r['text']
         r=look(p,'아이쿠루');assert r['places']==['aikuru'] ;r=look(p,'담화');assert '가져온 음식을 먹는 곳' in r['text'] and '주문하는 식당' not in r['text']
         r=look(p,'돈가스');assert r['dishes']==['hakata-kurokatsutei'] and '주문하는 식당' in r['text']
         r=look(p,'이유식');assert set(r['places'])=={'museum','marine','science','aikuru','anpan','kidzania'} and p.locator('.found [data-desk="8"]').count()==1

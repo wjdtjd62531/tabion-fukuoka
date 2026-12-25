@@ -163,5 +163,17 @@ const edit=engine()(`(()=>{
  return {marked,same,shown,fresh:!days['2027-01-15'].again&&!recommend().stops.some(p=>days['2027-01-14'].manual.includes(p.id))}
 })()`)
 assert.deepEqual({...edit},{marked:true,same:true,shown:true,fresh:true})
+// Every place a driver may be shown has a Japanese address with its source, and the two sets of published hours hold.
+assert.deepEqual([...engine()("Object.values(db).filter(p=>!p.address||p.addressFrom&&!(p.addressFrom.source.startsWith('https://')&&p.addressFrom.at)).map(p=>p.id)")],[])
+const hours=(id,d)=>engine()(`(i=>i.status+' '+i.windows.map(w=>w.map(clock).join('-')))(dayInfo(db.${id},'${d}'))`)
+assert.equal(hours('library','2027-01-05'),'scheduled 10:00-20:00')
+assert.equal(hours('library','2027-01-10'),'scheduled 10:00-19:00')
+for(const d of ['2027-01-02','2027-01-12','2027-02-02'])assert.match(hours('library',d),/^closed/,d)
+assert.equal(hours('tenchika','2027-01-14'),'scheduled 10:00-20:00')
+assert.equal(hours('tenchika','2026-12-31'),'scheduled 10:00-17:00')
+assert.match(hours('tenchika','2027-01-01'),/^closed/)
+// In Korean a restaurant card reads the name and floor first and keeps the Japanese beside them.
+const card=engine()("lang=1;bookLine(evidence.restaurants.find(f=>f.id==='hakata-kurokatsutei'))")
+for(const t of ['구로카츠테이','鹿児島 黒かつ亭','쿠텐(くうてん) 9F'])assert.ok(card.includes(t),t)
 console.log({base:cases.length,alternatives:alts.length,visits:visits.length,timed:visits.filter(v=>v.hours).length,extended:more,elapsedMS:Math.round(performance.now()-start)})
 if(process.env.MATRIX_FILE)fs.writeFileSync(process.env.MATRIX_FILE,JSON.stringify(cases))
