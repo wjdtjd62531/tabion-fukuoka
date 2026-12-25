@@ -21,6 +21,10 @@ with sync_playwright() as pw:
         return p
     def back(p):
         p.wait_for_timeout(150);p.evaluate('history.back()');p.wait_for_timeout(300)
+    def reload(p):
+        # Closing a layer rewinds history. Reloading in the middle of that aborts the reload.
+        p.wait_for_function('!settling&&depth()===layers()')
+        p.reload()
     def answer(p,day=None):
         p.click('[data-start]');p.click('.ask label:has(>[name=age][value="1"])');p.click('[data-next-question]')
         if day:pick_dates(p,day)
@@ -62,7 +66,7 @@ with sync_playwright() as pw:
     p.click('nav [data-tab="1"]');p.click('[data-menu]');p.click('[data-app-settings]');p.select_option('#lang','2');p.click('dialog [data-close]')
     back(p)
     assert 'lang=en' in p.url,p.url
-    p.reload();p.wait_for_selector('.tripcard');assert ev('lang')==2
+    reload(p);p.wait_for_selector('.tripcard');assert ev('lang')==2
     link=ev("'#p='+encodeURIComponent(JSON.stringify({...snapshot(plan),stops:['ohori']}))")
     before=ev("localStorage.getItem('tabion.v1')")
     ev('h=>{location.hash=h}',link);p.wait_for_selector('[data-sharedkeep]')
@@ -85,7 +89,7 @@ with sync_playwright() as pw:
         if tab==0:assert '여행 조건' in ev("JSON.stringify(tourSteps().map(s=>tr(s[1])))")
         tour()
     p.click('nav [data-tab="3"]');p.click('main [data-guide]');tour();assert not p.locator('main [data-guide]').count()
-    p.reload();assert not p.locator('main [data-guide]').count()
+    reload(p);p.wait_for_selector('.tripcard');assert not p.locator('main [data-guide]').count()
     p.click('[data-menu]');p.click('#menu [data-guide]');assert p.locator('#tour[open]').count()==1
     p.keyboard.press('Escape')
 
@@ -127,7 +131,7 @@ with sync_playwright() as pw:
     assert q.locator('dialog [name=age]:checked').input_value()=='2' and qe('Object.values(days).every(d=>d.kids&&d.age===2)') and qe('document.activeElement.name')=='kids'
     q.click('dialog label:has(>[name=kids][value="0"])')
     assert qe('Object.values(days).every(d=>d.kids===false&&d.sibling===-1&&!d.buggy)') and not q.locator('dialog [name=age]').count()
-    q.reload();q.wait_for_selector('nav button');assert qe('plan.kids')is False
+    reload(q);q.wait_for_selector('nav button');assert qe('plan.kids')is False
     assert qe("restore(JSON.parse(makeBackup().data['tabion.v1']).plan).kids") is False
     assert qe("restore(JSON.parse(parseBackup(JSON.stringify(makeBackup()))['tabion.v1']).plan).kids") is False
     q.goto(link.replace('?lang=ko','?lang=en'));q.wait_for_selector('[data-sharedapply]');assert 'Adults only' in q.inner_text('dialog')
@@ -188,9 +192,9 @@ with sync_playwright() as pw:
     assert ev(paint)=='rgb(106, 53, 176)' and p.locator('dialog[open] [value=violet]:checked').count() and ev("localStorage.getItem('tabion.v1')")==before
     # Each swatch shows its own colour whichever one is on.
     assert len(set(ev("[...document.querySelectorAll('.swatch')].map(e=>getComputedStyle(e).backgroundColor)")))==8
-    p.reload();p.wait_for_selector('.welcome');assert ev(paint)=='rgb(106, 53, 176)';answer(p)
+    reload(p);p.wait_for_selector('.welcome');assert ev(paint)=='rgb(106, 53, 176)';answer(p)
     assert 'color' not in ev('shareUrl()') and 'violet' not in ev('shareUrl()')
-    ev("writeLocal('color','nope')");p.reload();p.wait_for_selector('.tripcard');assert ev('color')=='blue'
+    ev("writeLocal('color','nope')");reload(p);p.wait_for_selector('.tripcard');assert ev('color')=='blue'
     p.set_viewport_size(dict(width=1440,height=900));ev("view=0;render()");p.wait_for_selector('#map path.route')
     # A map already on the screen follows without being drawn again.
     line="getComputedStyle(document.querySelector('#map path.route')).stroke"
@@ -204,8 +208,8 @@ with sync_playwright() as pw:
     dark,light=['dark','rgb(16, 22, 31)','#1A222E'],['light','rgb(246, 248, 252)','#FFFFFF']
     assert ev(now)==dark;p.emulate_media(color_scheme='light');p.wait_for_function("document.documentElement.dataset.mode==='light'");assert ev(now)==light;p.emulate_media(color_scheme='dark')
     p.click('[data-menu]');p.click('[data-app-settings]');assert p.locator('dialog [value=auto]:checked').count()
-    p.click('dialog label:has(>[name=mode][value=light])');assert ev(now)==light;p.reload();p.wait_for_selector('.welcome');assert ev(now)==light
-    ev("setLook('mode','dark')");p.emulate_media(color_scheme='light');p.route('**/*.js',lambda r:r.abort());p.reload();assert ev("getComputedStyle(document.documentElement).backgroundColor")==dark[1]
+    p.click('dialog label:has(>[name=mode][value=light])');assert ev(now)==light;reload(p);p.wait_for_selector('.welcome');assert ev(now)==light
+    ev("setLook('mode','dark')");p.emulate_media(color_scheme='light');p.route('**/*.js',lambda r:r.abort());reload(p);assert ev("getComputedStyle(document.documentElement).backgroundColor")==dark[1]
     p.unroute('**/*.js');p.reload();p.wait_for_selector('.welcome');answer(p)
     # Every text on the main screens reads at 4.5:1 (3:1 when large), with every colour, light and dark.
     faint='''()=>{const rgb=s=>s.match(/[\\d.]+/g).map(Number),lum=c=>c.slice(0,3).map(v=>v/255).map(v=>v<=.04045?v/12.92:((v+.055)/1.055)**2.4).reduce((n,v,i)=>n+v*[.2126,.7152,.0722][i],0),out=new Set()
@@ -259,6 +263,28 @@ with sync_playwright() as pw:
     p=visit(390,now='2026-12-25T12:30:00Z');answer(p,'2026-12-25');assert not p.evaluate('recommend().stops.length');one(p,'내일 일정 만들기','plan.date===addDays(today,1)&&view===0')
     p=first();p.clock.set_fixed_time('2026-12-25T11:00:00Z');p.evaluate('render()');assert '오늘 일정 시간이 지났어요' in p.inner_text('.next');one(p,'내일 일정 만들기','plan.date===addDays(today,1)')
     p=first();p.evaluate("recommend().stops.forEach(x=>markVisit(x.id,true));statusMessage('');render()");assert '모든 방문지를 마쳤어요' in p.inner_text('.next');one(p,'내일 일정 만들기','plan.date===addDays(today,1)')
+    # Reloading in the middle of the questions keeps the step, dates and age in sessionStorage (1, 3 and 14 days, plus back).
+    for first_day,last_day,count in (('2027-01-20','2027-01-20',1),('2027-01-20','2027-01-22',3),('2027-01-20','2027-02-02',14)):
+        q=visit(390,'?lang=ko',now='2027-01-14T01:00:00Z');qe=q.evaluate
+        q.click('[data-start]');q.click('.ask label:has(>[name=age][value="1"])');q.click('.ask label:has(>[name=buggy])');q.click('[data-next-question]')
+        pick_dates(q,first_day,last_day)
+        assert '2 / 3' in q.inner_text('.ask') and qe('[plan.date,ask.end]')==[first_day,last_day]
+        reload(q);q.wait_for_selector('.ask')
+        assert '2 / 3' in q.inner_text('.ask') and qe('[plan.date,ask.end,ask.age,plan.age,plan.buggy]')==[first_day,last_day,1,1,True]
+        assert qe("localStorage.getItem('tabion.v1')") is None and qe("!!sessionStorage.getItem('tabion.ask')")
+        # Back via browser history walks back to question 1 with age preserved, then forward keeps dates.
+        back(q);assert '1 / 3' in q.inner_text('.ask') and q.locator('.ask [name=age]:checked').input_value()=='1' and q.locator('.ask [name=buggy]').is_checked()
+        q.click('[data-next-question]');assert '2 / 3' in q.inner_text('.ask') and qe('[plan.date,ask.end]')==[first_day,last_day]
+        # Back via button to question 1 and welcome, then re-enter and finish.
+        if count==3:
+            q.click('[data-back-question]');assert '1 / 3' in q.inner_text('.ask') and q.locator('.ask [name=age]:checked').input_value()=='1'
+            q.click('[data-back-question]');assert q.locator('.welcome [data-start]').count()
+            q.click('[data-start]');q.click('[data-next-question]');assert qe('[plan.date,ask.end]')==[first_day,last_day]
+        q.click('[data-next-question]');q.click('[data-next-question]');q.wait_for_selector('.tripcard')
+        got=qe('Object.keys(days).sort()')
+        assert len(got)==count and got[0]==first_day and got[-1]==last_day and qe("sessionStorage.getItem('tabion.ask')") is None,got
+        q.context.close()
+
     assert not errors,errors
     b.close()
 server.shutdown()

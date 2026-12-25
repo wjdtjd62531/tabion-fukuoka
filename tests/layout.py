@@ -16,7 +16,8 @@ threading.Thread(target=server.serve_forever,daemon=True).start()
 url=f'http://127.0.0.1:{server.server_port}/'
 langs=['ja','ko','en','zh']
 # Text that spills out of the page or out of its own box, controls under 44px and text under the minimum size.
-measure="""()=>{
+# Also checks non-breaking tokens, button label splits, 3-line names at 320px, alignment, Japanese word breaks, and orphans on core screens.
+measure=r"""screen=>{
  const box=dialog.open?dialog:document.body,out=[],w=document.documentElement.clientWidth
  if(document.documentElement.scrollWidth>innerWidth||dialog.open&&dialog.scrollWidth>dialog.clientWidth+1)out.push('page overflow '+document.documentElement.scrollWidth)
  if(box.innerText.includes('undefined'))out.push('undefined')
@@ -42,11 +43,116 @@ measure="""()=>{
   if(b.height<43.5||b.width<43.5)out.push('target '+Math.round(b.width)+'x'+Math.round(b.height)+' '+label(e))
  }
  // One group of actions: equal widths and heights, and no button left alone beside an empty cell.
- for(const g of box.querySelectorAll('.tools,.dayTools,.sosLinks,.dataTools')){
+ for(const g of box.querySelectorAll('.tools,.dayTools,.sosLinks,.dataTools,.now,.visitflow,.sosChoices,.deskgrid,.kidnav,.playgrid,.sheetFoot,.plActions')){
   if(!seen(g)||g.closest('.sosRow'))continue
   const all=[...g.children].filter(e=>seen(e)&&e.matches('button,a.button,a.primary')).map(e=>e.getBoundingClientRect()),full=g.getBoundingClientRect().width
+  if(all.length<2)continue
   const part=all.filter(r=>r.width<full-1.5),spread=a=>a.length?Math.max(...a)-Math.min(...a):0,tops=new Set(part.map(r=>Math.round(r.top)))
   if(spread(part.map(r=>r.width))>1.5||!g.matches('.dataTools')&&spread(all.map(r=>r.height))>1.5||[...tops].some(t=>part.filter(r=>Math.round(r.top)===t).length<2))out.push('uneven group '+label(g))
+ }
+ // Alignment: headings and descriptions are left-aligned except on start and empty screens (and full-screen driver card).
+ for(const e of box.querySelectorAll('h1,h2,h3,p,.lead,.aside,.warn,small,legend')){
+  if(!seen(e)||e.closest('.welcome,.empty,.showcard,.calGrid'))continue
+  if(getComputedStyle(e).textAlign==='center')out.push('centered '+label(e))
+ }
+ // Toast action buttons (e.g. Undo) stay on one line.
+ for(const b of document.querySelectorAll('#status button,#update button')){
+  if(!seen(b))continue
+  const r=document.createRange();r.selectNodeContents(b)
+  const tops=[...r.getClientRects()].filter(x=>x.width>0).map(x=>x.top)
+  if(tops.length>1&&Math.max(...tops)-Math.min(...tops)>8)out.push('toast wrap '+label(b))
+ }
+ // Hotel and place names stay under 3 lines at 320px.
+ if(w<=320){
+  for(const e of box.querySelectorAll('.place strong,.stayHead strong,.stop strong,.next strong,.venueCard strong')){
+   if(!seen(e))continue
+   const r=document.createRange();r.selectNodeContents(e)
+   const ys=[...r.getClientRects()].filter(b=>b.width>0).map(b=>(b.top+b.bottom)/2).sort((a,b)=>a-b)
+   const n=ys.filter((y,i,a)=>!i||y-a[i-1]>6).length
+   if(n>=3)out.push('3+ lines '+n+' '+label(e))
+  }
+ }
+ // Collect inline text runs per block element, splitting at <br>.
+ const runs=[]
+ const collect=(el)=>{
+  const list=[[]],w2=document.createTreeWalker(el,NodeFilter.SHOW_TEXT|NodeFilter.SHOW_ELEMENT)
+  while(w2.nextNode()){
+   const node=w2.currentNode
+   if(node.nodeType===1){
+    if(node.tagName==='BR')list.push([])
+    continue
+   }
+   if(!node.data||node.parentElement.closest('script,style,option,select,svg,.credit,figcaption,textarea,input')||!seen(node.parentElement))continue
+   let blk=node.parentElement
+   while(blk&&blk!==el&&(getComputedStyle(blk).display==='inline'||blk.tagName==='BDI'))blk=blk.parentElement
+   if(blk===el)list.at(-1).push(node)
+  }
+  for(const nodes of list)if(nodes.length)runs.push([el,nodes])
+ }
+ const blocks=new Set()
+ const w3=document.createTreeWalker(box,NodeFilter.SHOW_TEXT)
+ while(w3.nextNode()){
+  const n=w3.currentNode;let e=n.parentElement
+  if(!n.data.trim()||e.closest('script,style,option,select,svg,.credit,figcaption,textarea,input')||!seen(e))continue
+  while(e.parentElement&&e!==box&&(getComputedStyle(e).display==='inline'||e.tagName==='BDI'))e=e.parentElement
+  blocks.add(e)
+ }
+ for(const el of blocks)collect(el)
+ const spanBreaks=(at,s,e)=>{
+  const tops=at.slice(s,e).map(([n,i])=>{const r=document.createRange();r.setStart(n,i);r.setEnd(n,i+1);return r.getBoundingClientRect()}).filter(b=>b.width>0).map(b=>b.top)
+  return tops.length>1&&Math.max(...tops)-Math.min(...tops)>8
+ }
+ const tokenRes=[
+  /\d{1,2}:\d{2}\s*[–\-→]\s*\d{1,2}:\d{2}/g,
+  /\d{1,2}:\d{2}(?:（翌日）| \(다음 날\)| \(\+1 day\)|（次日）)/g,
+  /(?:最終入場|최종 입장|Last entry|最晚入场)\s+\d{1,2}:\d{2}/g,
+  /\d{1,2}월\s+\d{1,2}일(?:\s*\([^)]+\))?/g,
+  /\d{1,2}月\d{1,2}日(?:（[^）]+）)?/g,
+  /(?:Mon|Tue|Wed|Thu|Fri|Sat|Sun)\s+\d{1,2}\s+[A-Z][a-z]{2}/g,
+  /\d{4}-\d{2}-\d{2}/g,
+  /(?:\d{2,4}-\d{2,4}-\d{3,4}|#\d{4})/g,
+  /\d+-\d+(?:-\d+)?/g,
+  /(?:約|약\s*|≈\s*)?\d+(?:\.\d+)?\s*(?:km|m)(?![a-zA-Z])/g
+ ]
+ const jaWords=Intl.Segmenter?new Intl.Segmenter('ja',{granularity:'word'}):null
+ const coreScreens=['welcome','today','pretrip','night','trip','travelday','arrival']
+ const proper=coreScreens.includes(screen)?[...Object.values(db),...lodgings,...evidence.restaurants,...playgrounds,...seats].flatMap(p=>[p.names&&name(p),...(p.names||[])]).filter(Boolean).concat(['TABION','Fukuoka','OpenStreetMap','Google','JNTO']):[]
+ for(const [el,nodes] of runs){
+  const at=nodes.flatMap(n=>[...Array(n.length)].map((_,i)=>[n,i])),str=nodes.map(n=>n.data).join('')
+  if(w<=390){
+   for(const re of tokenRes){
+    re.lastIndex=0;let m
+    while((m=re.exec(str)))if(spanBreaks(at,m.index,m.index+m[0].length))out.push('split token '+m[0]+' < '+label(el))
+   }
+   const elLang=el.closest('[lang]')?.lang||document.documentElement.lang
+   if(elLang==='ja'&&jaWords){
+    for(const s of jaWords.segment(str)){
+     if(!s.isWordLike||s.segment.length<2)continue
+     if(spanBreaks(at,s.index,s.index+s.segment.length))out.push('ja cut '+s.segment+' < '+label(el))
+    }
+   }
+   if(el.closest('button,a.button,a.primary')&&!el.closest('.open,.posterview,.tripNote,.plImport')){
+    for(const m of str.matchAll(/[A-Za-z가-힣]{2,}/g))if(spanBreaks(at,m.index,m.index+m[0].length))out.push('btn split '+m[0]+' < '+label(el))
+   }
+  }
+  if(coreScreens.includes(screen)&&el.matches('p,small,dd')&&!el.closest('.credit,figcaption,.clock,.badges,.oneline,.cond1,.tripNote,button,a,summary')){
+   const lines=[]
+   for(const [n,i] of at){
+    const ch=n.data[i];if(ch==='\n'||ch==='\r')continue
+    const r=document.createRange();r.setStart(n,i);r.setEnd(n,i+1);const b=r.getBoundingClientRect()
+    if(!b.width&&ch===' ')continue
+    const cy=(b.top+b.bottom)/2;let line=lines.find(l=>Math.abs(l.cy-cy)<8)
+    if(!line){line={cy,text:''};lines.push(line)}
+    line.text+=ch
+   }
+   const texts=lines.sort((a,b)=>a.cy-b.cy).map(l=>l.text.trim()).filter(Boolean)
+   if(texts.length>=2){
+    const last=texts.at(-1),clean=last.replace(/[.。!！?？,、·)）(（:：]/g,'').trim()
+    const words=clean.split(/\s+/).filter(Boolean)
+    const isProper=clean&&proper.some(pn=>pn===clean||pn.includes(clean)&&clean.length>=2)
+    if(clean&&!isProper&&!/^\d/.test(clean)&&words.length===1&&clean.length<=6)out.push('orphan '+last+' < '+label(el))
+   }
+  }
  }
  return [...new Set(out)]
 }"""
@@ -65,7 +171,7 @@ def run(width):
             if not ev('!!window.axe'):p.add_script_tag(path=os.environ['AXE'])
             for v in ev("async()=>(await axe.run()).violations.map(v=>[v.id,v.nodes.slice(0,3).map(n=>n.target)])"):problems.append(('axe',name,v))
         def check(name,lang):
-            for x in ev(measure):problems.append((name,langs[lang],x))
+            for x in ev(measure,name):problems.append((name,langs[lang],x))
             if lang==1:
                 scan(name)
                 if os.getenv('SHOTS') and width in (390,1440):
@@ -107,6 +213,8 @@ def run(width):
                     if hid=='end' or ev("!!document.activeElement.closest('nav')"):break
                     if hid:problems.append(('focus behind the tab bar',langs[l],hid))
         everywhere('today','view=3;render()')
+        everywhere('toast',"view=3;render();revise({rain:true});render()")
+        ev("undo();render();statusMessage('')")
         if ev("document.querySelectorAll('main h1').length")!=1:problems.append('home has no single h1')
         if width==390:
             # Home also holds shortcuts and places, so the limit is on the card used during the day.
@@ -119,7 +227,8 @@ def run(width):
         if width<1024:everywhere('findmap','findMap=true;render()');ev('findMap=false')
         elif ev("(()=>{const l=document.querySelector('.list').getBoundingClientRect(),m=document.querySelector('#map').getBoundingClientRect();return l.right>m.left||!m.height})()"):problems.append('list and map are not side by side')
         everywhere('stays',"category='hotel';render()")
-        everywhere('events',"category='event';render()");ev("category='all'")
+        everywhere('events',"category='event';render()")
+        everywhere('medical',"category='medical';render()");ev("category='all'")
         ev("saved.add('noko');saved.add('tower');bookmarks.add('okura');writeLocal('note.tower','10:00')")
         for tab in ('place','note','day','pack'):everywhere('saved' if tab=='place' else 'saved-'+tab,f"plTab='{tab}';view=2;render()")
         everywhere('detail','show(db.tower)')
@@ -182,10 +291,10 @@ ROWS="""()=>[...document.querySelectorAll('.list .place')].map(a=>{
  const lines=tops.sort((x,y)=>x-y).filter((y,i,all)=>!i||y-all[i-1]>6).length,count=s=>a.querySelectorAll(s).length,text=a.innerText,out=[]
  const keys=facilityKeys().filter(k=>p.tags?.has?.(k)??(p.tags||[]).includes(k)),water=p.extra?.water?.s
  if(lines>4)out.push('lines '+lines)
- if(count('.badge.off:not(.marks *)')!==!!closed(p)+!!zoneOff(p))out.push('closed')
+ if(count('.badge.off:not(.marks *)')!==!!closed(p)+!!closedNow(p)+!!zoneOff(p))out.push('closed')
  if(count('.marks .cond')!==keys.filter(k=>level(p,k)===1).length+(water==='cond'))out.push('conditional')
  if(count('.marks .badge')!==keys.length+['yes','cond'].includes(water))out.push('facilities')
- if(p.type!=='hotel'&&!closed(p)&&!zoneOff(p)&&!text.includes(hoursLabel(p,plan.date,true)))out.push('hours')
+ if(p.type!=='hotel'&&!closed(p)&&!closedNow(p)&&!zoneOff(p)&&!text.includes(hoursLabel(p,plan.date,true)))out.push('hours')
  return out.length?[a.querySelector('strong').innerText,out]:0}).filter(Boolean)"""
 def rows(lang):
     problems,n=[],0
@@ -206,8 +315,8 @@ def rows(lang):
             p.context.close()
         b.close()
     return lang,problems,[f'{n} rows']
-def entered(b,lang,query=''):
-    p=b.new_context(viewport=dict(width=390,height=659),timezone_id='Asia/Tokyo',service_workers='block').new_page();p.set_default_timeout(30000)
+def entered(b,lang,query='',width=390):
+    p=b.new_context(viewport=dict(width=width,height=659),timezone_id='Asia/Tokyo',service_workers='block').new_page();p.set_default_timeout(30000)
     p.clock.set_fixed_time('2026-12-25T10:00:00+09:00');p.goto(url+'?lang='+lang+query);p.wait_for_selector('.welcome')
     p.wait_for_function("cache==='failed'");p.evaluate("cache='ready';network();statusMessage('')")
     p.click('[data-start]');p.click('.ask label:has(>[name=age][value="1"])');p.click('[data-next-question]')
@@ -216,15 +325,26 @@ def entered(b,lang,query=''):
 # Japanese words that a line break cuts in two. Photo credits are names and licences, so they are left out.
 # Safari has no auto-phrase, so there only headings, buttons, questions and short guidance are held to it.
 CUT="""strict=>{
- const words=new Intl.Segmenter('ja',{granularity:'word'}),runs=new Map(),out=[],walk=document.createTreeWalker(document.querySelector('main'),NodeFilter.SHOW_TEXT)
+ const words=new Intl.Segmenter('ja',{granularity:'word'}),runs=[],blocks=new Set(),out=[],walk=document.createTreeWalker(document.querySelector('main'),NodeFilter.SHOW_TEXT)
  while(walk.nextNode()){
   const n=walk.currentNode;let e=n.parentElement
   if(!n.data.trim()||e.closest('option,select,svg,.credit,figcaption,textarea')||!e.checkVisibility())continue
   if(strict&&!e.closest('h1,h2,h3,button,a,legend,label,summary,.lead,.aside,.warn,.notice,.tip,small'))continue
   while(getComputedStyle(e).display==='inline'||e.tagName==='BDI')e=e.parentElement
-  runs.set(e,[...runs.get(e)||[],n])
+  blocks.add(e)
  }
- for(const nodes of runs.values()){
+ for(const el of blocks){
+  const list=[[]],w=document.createTreeWalker(el,NodeFilter.SHOW_TEXT|NodeFilter.SHOW_ELEMENT)
+  while(w.nextNode()){
+   const node=w.currentNode
+   if(node.nodeType===1){if(node.tagName==='BR')list.push([]);continue}
+   if(!node.data||node.parentElement.closest('option,select,svg,.credit,figcaption,textarea')||!node.parentElement.checkVisibility())continue
+   let b=node.parentElement;while(b&&b!==el&&(getComputedStyle(b).display==='inline'||b.tagName==='BDI'))b=b.parentElement
+   if(b===el)list.at(-1).push(node)
+  }
+  for(const nodes of list)if(nodes.length)runs.push(nodes)
+ }
+ for(const nodes of runs){
   const at=nodes.flatMap(n=>[...Array(n.length)].map((_,i)=>[n,i])),text=nodes.map(n=>n.data).join('')
   for(const s of words.segment(text)){
    if(!s.isWordLike||s.segment.length<2)continue
@@ -237,17 +357,19 @@ def japanese(engine):
     problems=[]
     with sync_playwright() as pw:
         b=getattr(pw,engine).launch(executable_path=os.getenv('CHROME') if engine=='chromium' else None)
-        for query in ('','&hotel=hakatagreen'):
-            p=entered(b,'ja',query);look=lambda name:problems.extend((engine,query,name,x) for x in p.evaluate(CUT,engine!='chromium'));look('home')
-            for v,name in ((0,'trip'),(1,'find')):p.evaluate(f'view={v};render()');p.wait_for_timeout(50);look(name)
-            # Start and questions, again from an empty phone.
-            p.evaluate('localStorage.clear()');p.goto(url+'?lang=ja'+query+'&again');p.wait_for_selector('.welcome');look('start');p.click('[data-start]')
-            for name in ('who','when','what'):
-                look(name)
-                if name=='who':p.click('.ask label:has(>[name=age][value="1"])')
-                if name!='what':p.click('[data-next-question]')
-            if p.evaluate("(s=>s.fontSize+' '+parseFloat(s.lineHeight).toFixed(1))(getComputedStyle(document.documentElement))")!='16px 27.2':problems.append((engine,'body text is not 16px / 1.7'))
-            p.context.close()
+        for width in (320,390):
+            for query in ('','&hotel=hakatagreen'):
+                p=entered(b,'ja',query,width);look=lambda name:problems.extend((engine,width,query,name,x) for x in p.evaluate(CUT,engine!='chromium'));look('home')
+                for setup,name in (('view=0;render()','trip'),('view=1;category="all";render()','find'),('view=1;category="hotel";render()','stays'),('view=1;category="event";render()','events'),('view=2;plTab="day";render()','saved-day')):
+                    p.evaluate(setup);p.wait_for_timeout(50);look(name)
+                # Start and questions, again from an empty phone.
+                p.evaluate('localStorage.clear()');p.goto(url+'?lang=ja'+query+'&again');p.wait_for_selector('.welcome');look('start');p.click('[data-start]')
+                for name in ('who','when','what'):
+                    look(name)
+                    if name=='who':p.click('.ask label:has(>[name=age][value="1"])')
+                    if name!='what':p.click('[data-next-question]')
+                if width==390 and p.evaluate("(s=>s.fontSize+' '+parseFloat(s.lineHeight).toFixed(1))(getComputedStyle(document.documentElement))")!='16px 27.2':problems.append((engine,'body text is not 16px / 1.7'))
+                p.context.close()
         b.close()
     return engine,problems,['Japanese line breaks']
 failed=0

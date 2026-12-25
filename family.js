@@ -261,6 +261,36 @@ deviceDark.addEventListener('change',paint)
 // Step 0 is the start screen, 1 to 3 the questions. Nothing is stored and no route is worked out until they are answered.
 // dated: the family picked the dates. open: the next tap in the calendar sets the last day. late: nothing was left today. cut: over maxTrip.
 const ask={step:0,age:-1,second:false,end:'',nap:false,feed:null,land:'',takeoff:'',week:'',dated:false,open:false,late:false,cut:false}
+const askKey='tabion.ask'
+function saveAsk(){
+ if(entered)return
+ try{
+  if(!ask.step){sessionStorage.removeItem(askKey);return}
+  sessionStorage.setItem(askKey,JSON.stringify({ask,plan:{kids:plan.kids,age:plan.age,sibling:plan.sibling,buggy:plan.buggy,date:plan.date,base:plan.base,short:plan.short,pause:plan.pause,napAt:plan.napAt,napMin:plan.napMin,interest:plan.interest}}))
+ }catch{}
+}
+function clearAsk(){try{sessionStorage.removeItem(askKey)}catch{}}
+function loadAsk(){
+ try{
+  const raw=sessionStorage.getItem(askKey)
+  if(!raw)return
+  const o=JSON.parse(raw),a=o?.ask
+  if(!a||typeof a!=='object'||![1,2,3].includes(a.step))return
+  const time=/^([01]\d|2[0-3]):[0-5]\d$/
+  if(o.plan&&typeof o.plan==='object')Object.assign(plan,sanitize(o.plan))
+  ask.step=a.step
+  if([-1,0,1,2,3].includes(a.age))ask.age=a.age
+  for(const k of ['second','nap','dated','open','late','cut'])if(typeof a[k]==='boolean')ask[k]=a[k]
+  if(a.feed===null||typeof a.feed==='boolean')ask.feed=a.feed
+  if(typeof a.land==='string'&&(a.land===''||time.test(a.land)))ask.land=a.land
+  if(typeof a.takeoff==='string'&&(a.takeoff===''||time.test(a.takeoff)))ask.takeoff=a.takeoff
+  if(validDate(a.end))ask.end=a.end
+  if(validDate(a.week))ask.week=a.week
+  if(plan.date<today){plan.date=today;ask.land=''}
+  if(!ask.end||ask.end<plan.date){ask.end=plan.date;ask.takeoff=''}
+  if(ask.week&&ask.week<weekStart(today))ask.week=''
+ }catch{}
+}
 const nursing=()=>plan.kids&&(ask.feed??youngest()===0)
 const answered=()=>!plan.kids||ask.age>=0
 // Neutral until the traveller has said who is going.
@@ -304,9 +334,9 @@ function pickDate(d){
  else plan.date=ask.end=d
  if(ask.end<ask.week)ask.week=weekStart(plan.date) // cut back to a day that is no longer on screen
  Object.assign(ask,{open:!second,dated:true,late:false})
- render();($(`[data-pick="${ask.end}"]`)||$(`[data-pick="${d}"]`)).focus({preventScroll:true})
+ saveAsk();render();($(`[data-pick="${ask.end}"]`)||$(`[data-pick="${d}"]`)).focus({preventScroll:true})
 }
-function turnWeeks(n){ask.week=addDays(ask.week,n);render()}
+function turnWeeks(n){ask.week=addDays(ask.week,n);saveAsk();render()}
 document.addEventListener('keydown',e=>{
  const step={ArrowLeft:-1,ArrowRight:1,ArrowUp:-7,ArrowDown:7}[e.key],at=step&&e.target.dataset?.pick
  if(!at)return
@@ -345,7 +375,7 @@ function answer(t){
   ask.nap=false;ask.feed=null;ask.second=false
   Object.assign(plan,t.value==='1'?{...kidsStart(),age:ask.age<0?defaults.age:ask.age,short:false,pause:false}:soloStart(plan))
   if(plan.kids)Object.assign(plan,napDefaults())
-  render();return $('[name=kids]:checked').focus()
+  saveAsk();render();return $('[name=kids]:checked').focus()
  }
  if(t.name==='age')ask.age=plan.age=+t.value
  if(['short','pause'].includes(t.name))plan[t.name]=t.checked
@@ -367,6 +397,7 @@ function answer(t){
   if(t.id==='askNapAt')plan.napAt=t.value
   else{plan.napMin=+t.value;$('#askNapAt').disabled=!plan.napMin}
  }
+ saveAsk()
  $('[data-next-question]').disabled=!answered()
 }
 // Marks the time that cannot work. The browser shows the reason on that field.
@@ -382,7 +413,7 @@ function holdTaps(){
  requestAnimationFrame(()=>{clearTimeout(holding);holding=setTimeout(()=>document.body.classList.remove('taphold'),450)})
 }
 function questionAction(d){
- if('addSibling'in d){ask.second=!ask.second;if(!ask.second)plan.sibling=-1;if(!ask.nap)Object.assign(plan,napDefaults());return render()}
+ if('addSibling'in d){ask.second=!ask.second;if(!ask.second)plan.sibling=-1;if(!ask.nap)Object.assign(plan,napDefaults());saveAsk();return render()}
  if('backQuestion'in d)ask.step--
  else if('start'in d)ask.step=1
  else if(!answered())return
@@ -394,7 +425,7 @@ function questionAction(d){
   ask.step++
   if(ask.step===2)suggestStart()
  }
- holdTaps();render();window.scrollTo(0,0);$('main h1').focus()
+ saveAsk();holdTaps();render();window.scrollTo(0,0);$('main h1').focus()
  if(ask.step===2&&incoming)sharedView()
 }
 // One saved day per date.
@@ -431,7 +462,7 @@ function finishQuestions(){
   const ids=wantMain()&&!moving()?recommend().stops.map(p=>p.id):[]
   if(ids.some(id=>fitOf(db[id])===2))days[first].kept=ids
  })
- plan=restore(days[first]);entered=true
+ plan=restore(days[first]);entered=true;clearAsk()
  // The first day opens, so it says where the place went, or why it went nowhere.
  if(carry&&!put)left??={day:plan,out:[carry.focus||carry.stops].flat()}
  if(left)miss(left.day,left.out,carry.focus&&put)

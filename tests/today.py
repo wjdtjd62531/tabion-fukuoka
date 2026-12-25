@@ -276,6 +276,14 @@ def twice():
             double('[data-next-question]');p.wait_for_selector('.tripcard');assert p.evaluate('view')==3,gap;done(p)
         p=visit(b,'11:30');p.click('[data-start]');p.click('.ask label:has(>[name=age][value="1"])')
         for step in (2,3):p.press('[data-next-question]','Enter',timeout=2000);assert p.evaluate('ask.step')==step
+        # Two quick taps on "Running late" only shift the schedule once, both before leaving and at a stop.
+        p.click('[data-next-question]');p.wait_for_selector('.tripcard')
+        before=p.evaluate('mins(startOf())')
+        p.evaluate("()=>{const b=document.querySelector('[data-delay]');b.click();b.click()}")
+        assert p.evaluate('mins(startOf())')==before+15
+        p.evaluate("()=>{setHere(recommend().stops[0].id);render()}")
+        p.evaluate("()=>{const b=document.querySelector('[data-delay]');b.click();b.click()}")
+        assert p.evaluate('plan.delays[recommend().stops[0].id]')==15
         done(p);b.close()
 
 def screens(lang):

@@ -59,7 +59,7 @@ function refreshDay(at){
  if(!entered){
   // Midnight passed during the questions. Flights belong to the date that is over.
   if(plan.date<date){if(ask.end<date){ask.end=date;ask.takeoff=''}plan.date=date;ask.land=''}
-  ask.late=false
+  ask.late=false;saveAsk()
   if(ask.step===2&&view!==1&&!document.querySelector('dialog[open]'))render()
   return
  }
@@ -115,14 +115,14 @@ const movingLabel='移動する日|이동하는 날|Travel day|移动日';
 const airportNote='空港との移動時間は目安です。航空会社の案内を先に確認してください。|공항 이동 시간은 예상이에요. 항공사 안내를 먼저 확인하세요.|Airport travel times are estimates. Check your airline’s instructions first.|往返机场的时间为估计，请先确认航空公司的说明。';
 const reachStay='宿に到着予定|숙소 도착 예상|Expected at your stay|预计到达住处',backBy='宿に戻る目標|숙소 복귀 목표|Back at your stay by|返回住处目标';
 const flightTimes=()=>[arriving()&&tr(reachStay)+' '+plan.start,leaving()&&plan.until&&tr(backBy)+' '+plan.until].filter(Boolean).join(' · ');
-const flightNote=()=>plan.flight?`<p class="aside">${flightTimes()}<br>${tr(airportNote)}</p>`:'';
+const flightNote=()=>plan.flight?`<div class="aside"><p>${flightTimes()}</p><p>${tr(airportNote)}</p></div>`:'';
 // On the arrival day a nap that should already be under way starts on reaching the stay.
 const napTime=()=>{const a=mins(plan.napAt),s=mins(plan.start);return arriving()&&s>a&&s<a+plan.napMin?s:a};
 // Settings that belong to the family rather than to one day's route; a new day starts from these.
 const familyOf=p=>({...defaults,kids:p.kids,interest:p.interest,mustR:p.mustR,until:leaving(p)?'':p.until,mustN:p.mustN,buggy:p.buggy,walkOnly:p.walkOnly,pause:p.pause,play:p.play,sibling:p.sibling,age:p.age,needs:p.needs,start:arriving(p)?defaults.start:p.start,napAt:p.napAt,napMin:p.napMin,feed:p.feed,base:p.base,short:p.short});
 // Stored data comes from this browser, but old versions or edits can leave odd values: sanitize like a shared link.
 const restore=o=>{try{return {...defaults,...sanitize(o||{})}}catch{return {...defaults}}};
-let plan, days={}, progress={}, undoStack=[];
+let plan, days={}, progress={}, undoStack=[], delayUntil=0, delayTarget='';
 let saved=new Set((Array.isArray(state.saved)?state.saved:[]).filter(id=>Object.hasOwn(db,id)));
 const tags={n:'授乳室|수유실|Nursing',s:'ベビーカー貸出|유모차 대여|Stroller loan',f:'持ち込み食|지참 식사|Packed food',r:'休憩スペース|휴식 공간|Rest space',d:'おむつ替え|기저귀 교환|Changing table'};
 const glyph={n:'bottle',s:'stroller',f:'food',r:'bench',d:'care'};
@@ -205,6 +205,7 @@ function pushUndo(extra={}){
 function undo(){
  const u=undoStack.pop();
  if(!u)return;
+ delayUntil=0;
  remember();
  plan=restore(u.plan);days=u.days||{};
  for(const [d,p] of Object.entries(u.progress||{}))progress[d]??=p;
@@ -960,8 +961,9 @@ function rowMarks(p){
  return [...[...(p.tags||[])].filter(k=>facilityKeys().includes(k)).map(k=>[k,stateClass(p,k),level(p,k)===2?'':level(p,k)===1?'条件付|조건 있음|limits|有条件':facilityState(p,k)]),
   ...['yes','cond'].includes(water)?[['water',water==='yes'?'ok':'cond',water==='yes'?'':'条件付|조건 있음|limits|有条件']]:[]].map(([k,cls,state])=>`<span class="badge ${cls}">${tr(shortTags[k])}${state?' '+tr(state):''}</span>`).join('')
 }
+const closedNow=p=>p.type!=='hotel'&&!closed(p)&&plan.date===today&&['late','last'].includes(visitNow(p,0).status)
 function placeRow(p,{i=0,from=null,keys=[],why=[],area=false}={}){
- const marks=rowMarks(p),off=[closed(p)&&shut,zoneOff(p)&&'エリア準備中|준비 중인 권역|Area in preparation|区域准备中'].filter(Boolean)
+ const marks=rowMarks(p),off=[closed(p)&&shut,closedNow(p)&&openWords.closed[1],zoneOff(p)&&'エリア準備中|준비 중인 권역|Area in preparation|区域准备中'].filter(Boolean)
  const reasons=[...keys.map(k=>[tr(tags[k]),p.facilities[k]?.access==='women_only'?tr(womenOnly):'',firstPart(p.facilities[k]?.note)].filter(Boolean).join(' · ')),...why]
  return `<article class="place"><button class="open" data-place="${p.id}">${thumb(p)}<span class="text"><strong${marks?' class="oneline"':''}>${i?i+'. ':''}${name(p)}</strong>
  <small>${tr(categories[categoryOf(p)]||categories.food)}${from&&from!==p?' · '+tr('直線 |직선 |Direct ')+km(distance(from,p)*1000):area?' · '+areaName(areaOf(p)):''}</small>
@@ -1536,23 +1538,48 @@ function render(){
  if(focus&&document.activeElement===document.body)(document.querySelector('nav '+focus)||document.querySelector('main '+focus))?.focus({preventScroll:true});
  syncLayers();
 }
-// Safari has no word-break:auto-phrase. There style.css keeps words whole and this marks where a line may end:
-// before a word that carries meaning, never before its particle. Elsewhere only place names need it: they are one long phrase.
-function phraseBreaks(root,only='*'){
- const words=new Intl.Segmenter('ja',{granularity:'word'}),walk=document.createTreeWalker(root,NodeFilter.SHOW_TEXT),list=[]
- while(walk.nextNode()){const n=walk.currentNode;if(/[\p{sc=Han}\p{sc=Hiragana}\p{sc=Katakana}]{2}/u.test(n.data)&&n.parentElement.closest(only)&&!n.parentElement.closest('bdi,.oneline,script,style,select,textarea,svg'))list.push(n)}
+// Keep times, dates, phone numbers, Japanese address block numbers and distances together on one line.
+const keepRe=/(?:最終入場|최종 입장|Last entry|最晚入场)\s+\d{1,2}:\d{2}|\d{1,2}:\d{2}\s*[–\-→]\s*\d{1,2}:\d{2}(?:（翌日）| \(다음 날\)| \(\+1 day\)|（次日）)?|\d{1,2}:\d{2}(?:（翌日）| \(다음 날\)| \(\+1 day\)|（次日）)|\d{4}-\d{2}-\d{2}|\d{1,2}월\s+\d{1,2}일(?:\s*\([^)]+\))?|\d{1,2}月\d{1,2}日(?:（[^）]+）)?|(?:Mon|Tue|Wed|Thu|Fri|Sat|Sun)\s+\d{1,2}\s+[A-Z][a-z]{2}|\d{1,2}\/\d{1,2}[–\-~]\d{1,2}\/\d{1,2}|(?:\d{2,4}-\d{2,4}-\d{3,4}|#\d{4})|\d+丁目\d+(?:-\d+)*|\d+-\d+(?:-\d+)?|(?:約|약\s*|≈\s*)?\d+(?:\.\d+)?\s*(?:km|m)(?![a-zA-Z])/g
+function keepTogether(root){
+ const walk=document.createTreeWalker(root,NodeFilter.SHOW_TEXT),list=[]
+ while(walk.nextNode()){
+  const n=walk.currentNode,p=n.parentElement
+  if(!p||p.closest('.nw,.oneline,.daystrip,.calGrid,script,style,select,option,textarea,svg,.credit,figcaption,a[href^="tel:"]'))continue
+  keepRe.lastIndex=0
+  if(keepRe.test(n.data))list.push(n)
+ }
  for(const n of list){
-  const box=document.createElement('bdi') // one box, so a flex button still sees a single item
+  const box=document.createElement('bdi'),s=n.data;let i=0
+  keepRe.lastIndex=0
+  for(const m of s.matchAll(keepRe)){
+   if(m.index>i)box.append(s.slice(i,m.index))
+   const span=document.createElement('span');span.className='nw';span.textContent=m[0];box.append(span)
+   i=m.index+m[0].length
+  }
+  if(i<s.length)box.append(s.slice(i))
+  n.replaceWith(box)
+ }
+}
+// Mark legal word boundaries in Japanese so narrow boxes never split a word in half.
+function phraseBreaks(root){
+ const words=new Intl.Segmenter('ja',{granularity:'word'}),walk=document.createTreeWalker(root,NodeFilter.SHOW_TEXT),list=[]
+ while(walk.nextNode()){const n=walk.currentNode;if(/[\p{sc=Han}\p{sc=Hiragana}\p{sc=Katakana}]{2}/u.test(n.data)&&!n.parentElement.closest('[data-pb],.nw,.oneline,script,style,select,textarea,svg'))list.push(n)}
+ for(const n of list){
+  const box=document.createElement('bdi');box.dataset.pb='' // one box, so a flex button still sees a single item
   let run=''
   for(const {segment,isWordLike} of words.segment(n.data)){
-   if(isWordLike&&!/^[ぁ-ゖー]+$/.test(segment)&&run.trim()&&!/[\d（「『(]$/.test(run)){box.append(run,document.createElement('wbr'));run=''}
+   if(isWordLike&&(segment.length>2||!/^[ぁ-ゖー]+$/.test(segment))&&run.trim()&&!/[\d（「『(]$/.test(run)){box.append(run,document.createElement('wbr'));run=''}
    run+=segment
   }
   box.append(run);n.replaceWith(box)
  }
 }
-if(typeof CSS!=='undefined'&&Intl.Segmenter){
- const only=CSS.supports('word-break','auto-phrase')?'strong':'*',watch=new MutationObserver(()=>{if(lang)return;phraseBreaks(document.body,only);watch.takeRecords()})
+if(typeof MutationObserver!=='undefined'){
+ const watch=new MutationObserver(()=>{
+  keepTogether(document.body)
+  if(!lang&&Intl.Segmenter)phraseBreaks(document.body)
+  watch.takeRecords()
+ })
  watch.observe(document.body,{childList:true,subtree:true})
 }
 const dialog=$('dialog');
@@ -2627,7 +2654,7 @@ document.addEventListener('click',e=>{
   if(!privatePoint(id))return
   if(d.setpoint)return setNear(id)
   dialog.close()
-  if(!entered){plan.base=id;return render()}
+  if(!entered){plan.base=id;saveAsk();return render()}
   revise({base:id});return goToTrip()
  }
  if('staycheck'in d)return directory('hotel')
@@ -2662,7 +2689,7 @@ document.addEventListener('click',e=>{
  if('days'in d){if(!days[plan.date])persist();dayPanel={confirm:null};return daysView()}
  if('sharego'in d)return shareTrip();
  if('sharedapply'in d&&incoming){
-  const p=incoming.plan;incoming=null;clearHash();dialog.close();entered=true;
+  const p=incoming.plan;incoming=null;clearHash();dialog.close();entered=true;clearAsk();
   revise(p,{replace:true,label:tr('共有されたコースを適用しました|공유받은 일정을 적용했어요|Shared trip applied')});goToTrip();return;
  }
  if(['carryadd','carrynew','carrydrop','carryday','missedok'].some(k=>k in d)||'mine'in d&&incoming?.sample)return carryAction(d);
@@ -2680,15 +2707,19 @@ document.addEventListener('click',e=>{
  if('fromnow'in d){revise({manual:null,assist:false,omit:[],focus:'',delays:{},from:clock(nowJST())});return goToTrip(3)}
  if('delay'in d){
   const {stops,next,at,i}=tripNow()
+  const target=!at&&next?'start':at?.id||''
+  if(delayUntil>performance.now()&&delayTarget===target)return
   // Nobody has left yet: move the start. Otherwise stay longer at the current stop.
   if(!at&&next){
    const later=Math.max(mins(startOf())+15,plan.date===today?nowJST():0)
    if(later>=1440)return
+   delayUntil=performance.now()+600;delayTarget=target
    revise(setStart(clock(later)));return render()
   }
   if(!at||i<0)return statusMessage(tr('訪問先を選択|방문지를 선택하세요|Select a stop'))
   const delay=(plan.delays[at.id]||0)+15
   if(delay>180)return statusMessage(tr('最大180分|최대 180분|Maximum 180 minutes'))
+  delayUntil=performance.now()+600;delayTarget=target
   revise({manual:stops.map(p=>p.id),assist:false,delays:{...plan.delays,[at.id]:delay}})
   return render()
  }
@@ -2775,6 +2806,8 @@ else{
  if(sosNeeds[needNow])openNeed=needNow;
  else if(needNow){view=1;filter=needNow;findGuide=guideNeed} // stroller loans are a filter in Find
 }
+if(entered)clearAsk();
+else if(!incoming&&!openNeed&&view===4)loadAsk();
 document.addEventListener('DOMContentLoaded',()=>{
  render();
  if(incoming&&(entered||incoming.sample))sharedView();

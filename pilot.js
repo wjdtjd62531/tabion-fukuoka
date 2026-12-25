@@ -144,7 +144,7 @@ function confirmLocal(data){
  $('#confirmLocal').onclick=()=>{
   try{
    replaceLocal(data||{})
-   keepNear('')
+   keepNear('');clearAsk()
    location.replace(location.pathname+'?lang='+(x?.lang||langs[lang]))
    // A same-document URL may not trigger navigation.
    setTimeout(()=>location.reload(),300)

@@ -107,6 +107,12 @@ def start():
         # A day the shop page calls closed.
         p=visit(b,time='2027-01-01T14:00:00+09:00');p.click(SOS);p.click('[data-need=shop]')
         assert p.inner_text('dialog').count('오늘 · 휴업')==2;done(p)
+        # In the Find list, places already closed right now today show the closed badge; before opening or on another date they show hours.
+        p=visit(b,time='2027-01-14T21:30:00+09:00');p.click(SOS);p.click('dialog [data-directory=all]')
+        p.fill('#findPlace','하카타시티');assert '닫힘' in p.locator('.list .place').first.inner_text()
+        p.evaluate("entered=true;plan.date='2027-01-15';render()");assert '닫힘' not in p.locator('.list .place').first.inner_text() and '10:00–20:00' in p.locator('.list .place').first.inner_text();done(p)
+        p=visit(b,time='2027-01-14T08:00:00+09:00');p.click(SOS);p.click('dialog [data-directory=all]')
+        p.fill('#findPlace','하카타시티');assert '닫힘' not in p.locator('.list .place').first.inner_text() and '10:00–20:00' in p.locator('.list .place').first.inner_text();done(p)
         b.close()
 
 # Places on home are ordered from the same point as the search, and only called nearest when there is one.
