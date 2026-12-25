@@ -4999,5 +4999,131 @@
   "s": "yes",
   "note": "飲食店は21時まで。一部の店は異なる|음식점은 21시까지, 일부 점포는 달라요|Dining until 21:00; some shops differ",
   "value": "10:00-20:00"
+ },
+ {
+  "id": "hakata",
+  "key": "toilet",
+  "kind": "official",
+  "at": "2026-12-25",
+  "source": "https://www.jrhakatacity.com/information/service/",
+  "s": "yes",
+  "note": "アミュプラザ博多の各階（1・2階と屋上を除く）にみんなのトイレ|아뮤플라자 하카타 각 층(1·2층·옥상 제외)에 공용 화장실|Accessible toilets on Amu Plaza Hakata floors except 1F, 2F and rooftop"
+ },
+ {
+  "id": "canal",
+  "key": "lift",
+  "kind": "official",
+  "at": "2026-12-25",
+  "source": "https://canalcity.co.jp/service/index",
+  "s": "yes",
+  "note": "ノースビル各階などの案内表にエレベーター記載。全経路の段差は未確認|노스빌딩 각 층 안내표에 엘리베이터 표기. 전 구간 단차 미확인|Elevators listed in North Building floor tables. Step-free routes unverified"
+ },
+ {
+  "id": "canal",
+  "key": "toilet",
+  "kind": "official",
+  "at": "2026-12-25",
+  "source": "https://canalcity.co.jp/service/index",
+  "s": "yes",
+  "note": "館内14か所に車いす対応の多目的トイレ|관내 14곳에 휠체어 대응 다목적 화장실|14 wheelchair-accessible multipurpose toilets in the complex"
+ },
+ {
+  "id": "tower",
+  "key": "lift",
+  "kind": "official",
+  "at": "2026-12-25",
+  "source": "https://www.fukuokatower.co.jp/faq/",
+  "s": "yes",
+  "note": "スタッフ案内で展望室までエレベーター移動。下りも係員に申し出|직원 안내로 전망실까지 엘리베이터 이동. 내려올 때도 직원에게 요청|Staff escort visitors to the observation deck by lift; ask staff when descending"
+ },
+ {
+  "id": "tower",
+  "key": "stroller",
+  "kind": "official",
+  "at": "2026-12-25",
+  "source": "https://www.fukuokatower.co.jp/faq/",
+  "s": "yes",
+  "note": "ベビーカーのまま展望室に入場可。エレベーター搭乗口で預け入れも可|유모차 그대로 전망실 입장 가능. 엘리베이터 탑승구에서 보관도 가능|Strollers may enter the observation deck or be left at the lift boarding gate"
+ },
+ {
+  "id": "tower",
+  "key": "toilet",
+  "kind": "official",
+  "at": "2026-12-25",
+  "source": "https://www.fukuokatower.co.jp/floor/",
+  "s": "yes",
+  "note": "1階エントランスホール内に車椅子で入れるトイレあり|1층 엔트런스 홀 안에 휠체어 이용 가능 화장실 있음|Wheelchair-accessible toilet inside the 1F entrance hall"
+ },
+ {
+  "id": "art",
+  "key": "toilet",
+  "kind": "official",
+  "at": "2026-12-25",
+  "source": "https://www.fukuoka-art-museum.jp/guide/barrierfree/",
+  "s": "yes",
+  "note": "1階総合案内後方と2階チケット売場後方にみんなのトイレ|1층 종합안내 뒤와 2층 매표소 뒤에 공용 화장실|Accessible toilets behind 1F information and 2F ticket counter"
+ },
+ {
+  "id": "museum",
+  "key": "lift",
+  "kind": "official",
+  "at": "2026-12-25",
+  "source": "https://museum.city.fukuoka.jp/about/universal.html",
+  "s": "yes",
+  "note": "車いす対応エレベーターあり（出入口約87cm・かご内約158×130cm）|휠체어 대응 엘리베이터 있음(출입구 폭 약 87cm·내부 약 158×130cm)|Wheelchair-accessible lift (door width approx. 87 cm, cabin approx. 158 x 130 cm)"
+ },
+ {
+  "id": "museum",
+  "key": "toilet",
+  "kind": "official",
+  "at": "2026-12-25",
+  "source": "https://museum.city.fukuoka.jp/about/universal.html",
+  "s": "yes",
+  "note": "1階正面階段下・2階企画展示室横・ガーデンテラス屋内外に障がい者用トイレ|1층 정면 계단 아래·2층 기획전시실 옆·가든 테라스 실내외에 장애인용 화장실|Accessible toilets under 1F front stairs, beside 2F gallery, and indoor/outdoor Garden Terrace"
+ },
+ {
+  "id": "marine",
+  "key": "stroller",
+  "kind": "official",
+  "at": "2026-12-25",
+  "source": "https://marine-world.jp/facility-info/maps/",
+  "s": "yes",
+  "note": "ベビーカーの持ち込み可。さんりん車やアウトドアワゴンなどは持ち込み不可|유모차 반입 가능. 삼륜차나 아웃도어 왜건 등은 반입 불가|Strollers allowed inside. Tricycles and outdoor wagons are not permitted"
+ },
+ {
+  "id": "aikuru",
+  "key": "stroller",
+  "kind": "official",
+  "at": "2026-12-25",
+  "source": "https://jidoukaikan-aikuru.or.jp/floor/",
+  "s": "cond",
+  "note": "館内利用時は指定のベビーカー置場に置いて入室|관내 이용 시 지정 유모차 보관소에 두고 입장|Leave strollers in the designated stroller parking area when using the rooms"
+ },
+ {
+  "id": "lalaport",
+  "key": "toilet",
+  "kind": "official",
+  "at": "2026-12-25",
+  "source": "https://mitsui-shopping-park.com/lalaport/fukuoka/service/toilet_multi.html",
+  "s": "yes",
+  "note": "1〜4階モール棟やオーバル棟などに車椅子優先トイレ全11か所|1~4층 몰동·오벌동 등에 휠체어 우선 화장실 총 11곳|11 wheelchair-priority toilets across Mall 1F–4F, Oval Building and Sports Park"
+ },
+ {
+  "id": "faam",
+  "key": "lift",
+  "kind": "official",
+  "at": "2026-12-25",
+  "source": "https://faam.city.fukuoka.lg.jp/guidance/accessibility/",
+  "s": "yes",
+  "note": "美術館直結エレベーター4基（リバレインC1基・専用直通3基）。中洲川端駅6番出口地下2階から連絡|미술관 직결 엘리베이터 4대(리버레인 C 1대·전용 직통 3대). 나카스카와바타역 6번 출구 지하 2층 연결|Four direct museum lifts (1 Riverain C, 3 dedicated). Linked from Nakasu-Kawabata Exit 6 B2F"
+ },
+ {
+  "id": "faam",
+  "key": "toilet",
+  "kind": "official",
+  "at": "2026-12-25",
+  "source": "https://faam.city.fukuoka.lg.jp/guidance/accessibility/",
+  "s": "yes",
+  "note": "7階アジアギャラリー横と8階階段横にみんなのトイレ2か所（子ども用便座・ふみ台あり）|7층 아시아갤러리 옆과 8층 계단 옆에 공용 화장실 2곳(어린이 변좌·발판 있음)|Two accessible toilets beside 7F Asia Gallery and 8F stairs, with child seat and step stool"
  }
 ]

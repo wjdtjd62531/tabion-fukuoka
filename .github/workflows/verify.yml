@@ -36,6 +36,8 @@ jobs:
           node tests/flight.mjs
           node tests/font.mjs
           node tests/places.mjs && node research/gate.mjs
+          node research/pages.mjs
+          node research/guide.mjs
           node tests/style-audit.mjs
           node research/report.mjs > /tmp/coverage
           diff -u research/COVERAGE.md /tmp/coverage
@@ -53,6 +55,7 @@ jobs:
           pip install playwright==1.55.0
           python -m playwright install --with-deps chromium webkit firefox
           npm install --prefix /tmp/tabion axe-core@4.10.3 --ignore-scripts
+      - run: AXE=/tmp/tabion/node_modules/axe-core/axe.min.js REQUIRE_AXE=1 node tests/pages.mjs
       - run: python tests/browser.py
       - run: python tests/stays.py
       - run: python tests/home.py

@@ -6,6 +6,10 @@
 
 저장소를 받은 뒤 Python 3가 설치된 PC에서 start-local.py를 실행하세요. Windows는 py start-local.py, macOS와 Linux는 python3 start-local.py를 사용합니다. 자동으로 열리지 않으면 [기본 화면](http://127.0.0.1:8765/?lang=ko)을 엽니다. PC에서도 같은 주소를 쓰며 폭 1024px부터 목록과 지도가 나란히 보입니다. 예전 pc.html 주소는 쿼리와 공유 일정을 유지한 채 기본 화면으로 넘어갑니다. 종료는 터미널에서 Ctrl+C입니다. 파일 더블클릭 방식은 서비스 워커 설치를 지원하지 않습니다.
 
+### 정적 안내 페이지(`dist/`) 로컬 확인
+
+`node research/guide.mjs`로 `dist/`를 만든 뒤 로컬 서버로 엽니다. Windows는 `py -m http.server -d dist 8765`, macOS·Linux는 `python3 -m http.server -d dist 8765`를 실행하고 [안내 첫 화면](http://127.0.0.1:8765/), [후쿠오카 안내 허브](http://127.0.0.1:8765/ko/fukuoka/), [앱 화면](http://127.0.0.1:8765/app/?lang=ko)을 확인합니다. `dist/`는 생성 결과물이라 저장소에 올리지 않습니다.
+
 등록 숙소 링크 예시는 [한국어 출발지 테스트](http://127.0.0.1:8765/?lang=ko&hotel=hilton)입니다. 첫 사용자는 숙소가 설정되고 기존 계획은 변경 전에 확인합니다. 공유 일정이 있으면 공유 적용 절차를 우선합니다. 실제 QR은 반영 후 운영 주소에서 같은 쿼리를 검증하고 배포하세요. 숙소 지정은 제휴 표시가 아닙니다.
 
 ## 데이터와 코드

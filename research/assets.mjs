@@ -15,7 +15,7 @@ const known=v=>typeof v==='string'&&v.trim()!==''&&v!=='unknown'
 const link=v=>known(v)&&v.startsWith('https://')
 function walk(root,dir=''){
  return fs.readdirSync(path.join(root,dir),{withFileTypes:true}).flatMap(e=>{
-  if(['.git','node_modules','private','review'].includes(e.name))return []
+  if(['.git','node_modules','private','review','dist'].includes(e.name))return []
   const file=dir+e.name
   return e.isDirectory()?walk(root,file+'/'):[file]
  })
