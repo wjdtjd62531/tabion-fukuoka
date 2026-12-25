@@ -1,8 +1,9 @@
 // Fails when style.css uses a value outside the token list, or styles something no script renders.
 import fs from 'node:fs'
+import {execFileSync} from 'node:child_process'
 const raw=fs.readFileSync('style.css','utf8'),css=raw.replace(/\/\*[\s\S]*?\*\//g,'')
 const tokens={
- color:['#14253E','#51606F','#0B7468','#0B3157','#F6F8FA','#FFFFFF','#D9E2EA','#E6F5F2','#8A4B00','#FFF4DF','#B3261E','#FDECEA','#E3F1F8','#0B3157B3','#0B31571F'],
+ color:['#14253E','#5B6673','#135BB4','#183854','#F6F8FC','#FFFFFF','#D9E2ED','#EAF3FF','#8A4B00','#FFF4DF','#B3261E','#FDECEA','#E4EFFC','#183854B3','#1838541F'],
  size:[12,13,15,17,20,24,30],weight:['400','600','700'],radius:['0','8px','12px','20px','999px'],space:[0,4,8,12,16,24,32],breakpoint:['640','1024','1280']
 }
 const problems=[],bad=(what,value)=>problems.push(what+': '+value)
@@ -31,6 +32,10 @@ for(const [,body] of css.replace(/@font-face\{[^}]*\}/g,'').matchAll(/\{([^{}]*)
 for(const [,n] of css.matchAll(/@media[^{]*?-width:(\d+)px/g))if(!tokens.breakpoint.includes(n))bad('breakpoint',n)
 // Colours the scripts hand to the map must come from the same list.
 for(const [hex] of fs.readFileSync('app.js','utf8').matchAll(/#[0-9a-f]{6}\b/gi))if(!tokens.color.includes(hex))bad('app.js colour',hex)
+// Replaced palettes must not come back. See "Colors" in AGENTS.md.
+const retired=/#(0B7468|0B3157|E6F5F2|E3F1F8|D9E2EA|F6F8FA|51606F)/i
+for(const f of execFileSync('git',['ls-files'],{encoding:'utf8'}).split('\n'))
+ if(/\.(css|js|mjs|html|json|webmanifest|md|py|yml)$/.test(f)&&!/^research\/|^evidence\.js$|^tests\/style-audit\.mjs$/.test(f)&&fs.existsSync(f)&&retired.test(fs.readFileSync(f,'utf8')))bad('retired colour',f)
 // Every class and id in the sheet must be rendered by some script.
 const source=['index.html','app.js','family.js','availability.js','planner.js','pilot.js','leaflet.js'].map(f=>fs.readFileSync(f,'utf8')).join('\n')
 const selectors=css.replace(/@font-face\{[^}]*\}/g,'').replace(/\{[^{}]*\}/g,' ')

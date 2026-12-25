@@ -1377,7 +1377,7 @@ function drawMap(){
  map.fitBounds(points,{padding:[36,36],maxZoom:14});
  if(course&&points.length>1){
   L.polyline(points,{interactive:false,color:'white',weight:6}).addTo(map);
-  L.polyline(points,{interactive:false,color:'#0B7468',dashArray:'6 7',weight:4}).addTo(map);
+  L.polyline(points,{interactive:false,color:'#135BB4',dashArray:'6 7',weight:4}).addTo(map);
  }
  const pins=L.layerGroup().addTo(map);
  function layoutPins(){
@@ -1400,8 +1400,8 @@ function drawMap(){
    occupied.push(point);
    const end=map.layerPointToLatLng(point);
    if(point!==origin){
-    L.polyline([p.point,end],{color:'#0B3157',weight:1.5,interactive:false}).addTo(pins);
-    L.circleMarker(p.point,{radius:3,color:'#0B3157',interactive:false}).addTo(pins);
+    L.polyline([p.point,end],{color:'#183854',weight:1.5,interactive:false}).addTo(pins);
+    L.circleMarker(p.point,{radius:3,color:'#183854',interactive:false}).addTo(pins);
    }
    L.marker(end,{title:name(p),alt:name(p),icon:L.divIcon({html:String(i+1),className:'marker',iconSize:[30,30]})})
     .bindTooltip(name(p)).addTo(pins).on('click',()=>show(p));

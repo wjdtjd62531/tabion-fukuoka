@@ -461,7 +461,7 @@ function shortcutArt(){
 }
 function shortcutsBar(){
  const art=shortcutArt()
- return `<div class="portal">${portals.map(([k,t])=>k==='near'&&!plan.kids?['rest','座れる場所|쉴 곳|Rest|休息处']:[k,t]).map(([k,t])=>`<button data-portal="${k}">${art[k]?`<svg class="art" viewBox="0 0 24 24" aria-hidden="true" stroke="#0B3157" stroke-width="1.35" fill="none" stroke-linejoin="round" stroke-linecap="round">${art[k]}</svg>`:icon('bench')}${tr(t)}</button>`).join('')}</div>`
+ return `<div class="portal">${portals.map(([k,t])=>k==='near'&&!plan.kids?['rest','座れる場所|쉴 곳|Rest|休息处']:[k,t]).map(([k,t])=>`<button data-portal="${k}">${art[k]?`<svg class="art" viewBox="0 0 24 24" aria-hidden="true" stroke="#183854" stroke-width="1.35" fill="none" stroke-linejoin="round" stroke-linecap="round">${art[k]}</svg>`:icon('bench')}${tr(t)}</button>`).join('')}</div>`
 }
 // Upright photos are shown whole, so they need a narrower place.
 const tall=new Set(['faam','kushida'])

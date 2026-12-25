@@ -30,6 +30,27 @@ TABION은 갈 곳을 어디서 정했든, 아이와 움직이는 하루가 끊�
 - UI strings use `ja|ko|en|zh`. Every new string needs all four. Write Korean first, short and plain (해요체).
 - One idea per sentence. Do not repeat estimate disclaimers on every row; use one "추정" label.
 
+## Colors
+| token | value | use |
+|---|---|---|
+| --brand | #135BB4 | 주 버튼, 링크, 선택 상태, 초점, 지도 경로 |
+| --brand-wash | #EAF3FF | 안내 띠, "가능" 배지, 아이콘 바탕 |
+| --navy | #183854 | 지도 핀, 창 뒤 가림막(--scrim, --lift는 이 색에 투명도) |
+| --ink | #14253E | 본문 |
+| --sub | #5B6673 | 보조 글자, 버튼·입력칸 테두리 |
+| --bg / --surface | #F6F8FC / #FFFFFF | 화면 바탕 / 카드·버튼 바탕 |
+| --line | #D9E2ED | 구분선, 카드 테두리(버튼 테두리에는 쓰지 않는다) |
+| --sky | #E4EFFC | 바로가기 묶음 바탕 |
+| --warn / --warn-bg | #8A4B00 / #FFF4DF | 주의 |
+| --danger / --danger-bg | #B3261E / #FDECEA | 위험, 저장 하트 |
+
+고른 이유:
+- 적·녹 색각 흉내에서도 누를 것이 보조 글자 회색과 구분된다(이전 청록은 거의 같아졌다).
+- 흰 바탕 대비 6.6:1이고 주의·위험 색과 멀다.
+- 로고의 남색과 이어진다. 로고·캐릭터의 청록은 그림에만 남는다.
+
+화면을 다시 쓰더라도 이 값을 유지한다. 색은 사용자가 요청할 때만 바꾼다. 값을 바꾸면 tests/style-audit.mjs의 목록도 함께 바꾼다.
+
 ## Workflow
 - Read the relevant functions before editing. Make the smallest change that satisfies the spec.
 - Update tests that assert intentionally changed UI, and list each changed assertion with its reason. Never weaken a data-integrity, offline, or storage test.
