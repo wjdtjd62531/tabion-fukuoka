@@ -4099,10 +4099,10 @@
   "id": "tower",
   "key": "age",
   "kind": "official",
-  "at": "2026-12-23",
+  "at": "2026-12-25",
   "source": "https://www.fukuokatower.co.jp/charge/",
   "s": "yes",
-  "note": "4歳以上は200円。4歳未満の料金は記載なし|4세 이상 200엔. 4세 미만 요금은 안내에 없음|From age 4: 200 yen. Under 4 not stated"
+  "note": "幼児（4歳以上）200円、小・中学生500円、高校生以上1,000円。4歳未満の料金は記載なし|만 4세 이상 미취학 유아 200엔, 초·중학생 500엔, 고등학생 이상 1,000엔. 4세 미만 요금은 안내에 없음|Preschoolers (age 4+): 200 yen, elementary/junior high: 500 yen, high school and adults: 1,000 yen. Under 4 not stated"
  },
  {
   "id": "marine",
@@ -5034,7 +5034,7 @@
   "at": "2026-12-25",
   "source": "https://www.fukuokatower.co.jp/faq/",
   "s": "yes",
-  "note": "スタッフ案内で展望室までエレベーター移動。下りも係員に申し出|직원 안내로 전망실까지 엘리베이터 이동. 내려올 때도 직원에게 요청|Staff escort visitors to the observation deck by lift; ask staff when descending"
+  "note": "展望室へはスタッフがエレベーターで案内。車いす利用時は下りも係員に申し出|전망실로 올라갈 때 직원이 엘리베이터로 안내. 휠체어 이용 시 내려올 때도 직원에게 요청|Staff guide visitors up to the observation deck by lift; wheelchair users can also ask staff when descending"
  },
  {
   "id": "tower",

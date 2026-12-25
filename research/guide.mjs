@@ -56,7 +56,7 @@ const FOR_DEFINITIONS = {
  },
  nursing_open: {
   meaning: '공식 안내에서 수유실 상태가 조건 없는 이용 가능으로 확인된 후쿠오카 방문지만 추린 목록입니다.',
-  separation: '여성 화장실 내부에 있어 이용 대상이 제한되거나 안내소 신청이 필수인 조건 있음 장소, 그리고 수유실 기록이 없는 미확인 장소는 이용 가능 목록과 섞지 않고 제외했습니다. 포함된 곳이라도 층수나 직원 안내 여부 같은 세부 이용 방식은 각 항목의 안내를 함께 확인하세요.'
+  separation: '여성 화장실 내부에 있어 이용 대상이 제한되거나 안내소 사전 신청이 필수인 조건 있음 장소, 그리고 수유실 기록이 없는 미확인 장소는 이용 가능 목록과 섞지 않고 제외했습니다. 이용 가능 목록에 포함된 곳이라도 층수나 직원에게 편하게 알리는 이용 안내는 각 항목의 설명을 함께 확인하세요.'
  },
  formula_water: {
   meaning: '외출 중 분유를 탈 때 필요한 조유용 온수기나 분유용 온수 제공이 공식 또는 공개 자료로 확인된 후쿠오카 방문지 목록입니다.',
@@ -289,6 +289,39 @@ function extractAppSnapshot(root, opts = {}) {
    const days = ['field', 'observation', 'interview'].includes(f.by || f.kind) ? rules.fresh.field : rules.fresh.official
    return addDays(f.at, days) >= nowDay
   }
+  const isBringSpace = f => Boolean(f.bring)
+  const isRestaurant = f => !isBringSpace(f)
+  const hasKidsMenu = f => isRestaurant(f) && /子供メニュー|キッズメニュー|어린이 메뉴|아동 메뉴/.test(f.note || '')
+  const mapFood = f => ({
+   id: f.id,
+   name: f.names[1],
+   floor: f.floor || '',
+   note: f.note ? (f.note.split('|')[1] || '').trim() : '',
+   at: f.at,
+   source: f.source,
+   bring: isBringSpace(f),
+   kidsMenu: hasKidsMenu(f)
+  })
+  const filterOff = (offList, visitClosedExcs) => (offList || []).filter(raw => {
+   const [a, b = a] = String(raw).split('~')
+   if (a.length === 10) {
+    if (b < nowDay) return false
+    if (visitClosedExcs.some(e => e.from <= a && b <= e.to)) return false
+    return true
+   }
+   if (a.length === 5 && a === b) {
+    const covered = visitClosedExcs.some(e => {
+     const y0 = Number(e.from.slice(0, 4)), y1 = Number(e.to.slice(0, 4))
+     for (let y = y0; y <= y1; y++) {
+      const d = y + '-' + a
+      if (e.from <= d && d <= e.to) return true
+     }
+     return false
+    })
+    return !covered
+   }
+   return true
+  })
 
   const spots = withPlan({...defaults, age: 0}, () => {
    const map = {}
@@ -301,9 +334,11 @@ function extractAppSnapshot(root, opts = {}) {
      const state = tr(facilityState(p, k))
      const at = f && !conflict ? (f.at || (!f.by && !f.kind ? checkedOn : '')) : ''
      const source = f && !conflict ? (f.source || f.u || p.urls?.[0] || '') : ''
+     const baseNote = f?.note ? (f.note.split('|')[1] || '').trim() : ''
+     const timedNotice = f?.notice && (!f.until || nowDay <= f.until) ? (f.notice.split('|')[1] || '').trim() : ''
      const note = conflict
       ? '출처 간 내용이 엇갈려 현재 미확인으로 표시해요.'
-      : (f?.note ? (f.note.split('|')[1] || '').trim() : '')
+      : [baseNote, timedNotice].filter(Boolean).join(' ')
      return {
       key: k,
       state,
@@ -337,30 +372,37 @@ function extractAppSnapshot(root, opts = {}) {
      at: p.extra.hours.at || '',
      source: p.extra.hours.source || ''
     } : null
-    const closedExtra = p.extra?.closed && !p.extra.closed.conflict ? {
+    const allExceptions = (evidence.calendar?.exceptions || []).filter(e => e.id === p.id)
+    const activeExceptions = allExceptions
+     .filter(e => e.to >= nowDay)
+     .sort((a, b) => a.from.localeCompare(b.from) || a.to.localeCompare(b.to) || (a.scope || 'visit').localeCompare(b.scope || 'visit'))
+    const visitClosedExcs = activeExceptions.filter(e => e.status === 'closed' && (!e.scope || e.scope === 'visit'))
+    const closedExtraCoveredByException = Boolean(
+     p.extra?.closed && allExceptions.some(e => e.status === 'closed' && e.source === p.extra.closed.source && e.at === p.extra.closed.at)
+    )
+    const closedExtra = p.extra?.closed && !p.extra.closed.conflict && !closedExtraCoveredByException ? {
      value: p.extra.closed.value || '',
      note: p.extra.closed.note ? (p.extra.closed.note.split('|')[1] || '').trim() : '',
      at: p.extra.closed.at || '',
      source: p.extra.closed.source || ''
     } : null
 
-    const foodHere = (p.food || []).map(f => ({
-     id: f.id,
-     name: f.names[1],
-     floor: f.floor || '',
-     note: f.note ? (f.note.split('|')[1] || '').trim() : '',
-     at: f.at,
-     source: f.source
-    }))
-    const nearbyFoodVenues = foodHere.length ? [] : visitable
-     .filter(q => q.id !== p.id && (q.food?.length || 0) > 0)
-     .map(q => ({
-      id: q.id,
-      name: q.names[1],
-      km: Number(distance(p, q).toFixed(1)),
-      count: q.food.length,
-      samples: q.food.slice(0, 3).map(f => ({name: f.names[1], floor: f.floor || '', source: f.source, at: f.at}))
-     }))
+    const foodList = p.food || []
+    const kidsMenuHere = foodList.filter(hasKidsMenu).map(mapFood)
+    const otherFoodHere = foodList.filter(f => isRestaurant(f) && !hasKidsMenu(f)).map(mapFood)
+    const bringHere = foodList.filter(isBringSpace).map(mapFood)
+    const nearbyFoodVenues = kidsMenuHere.length ? [] : visitable
+     .filter(q => q.id !== p.id && (q.food || []).some(hasKidsMenu))
+     .map(q => {
+      const kmList = (q.food || []).filter(hasKidsMenu)
+      return {
+       id: q.id,
+       name: q.names[1],
+       km: Number(distance(p, q).toFixed(1)),
+       count: kmList.length,
+       samples: kmList.slice(0, 3).map(f => ({name: f.names[1], floor: f.floor || '', source: f.source, at: f.at}))
+      }
+     })
      .sort((a, b) => a.km - b.km)
      .slice(0, 2)
 
@@ -408,17 +450,20 @@ function extractAppSnapshot(root, opts = {}) {
      indoor: rainReady(p),
      closedWeekday: p.closed || 0,
      closures: p.closures ? {
-      off: p.closures.off || [],
+      off: filterOff(p.closures.off, visitClosedExcs),
       monthEnd: Boolean(p.closures.monthEnd),
       nth: p.closures.nth || null,
       note: p.closures.note ? (p.closures.note.split('|')[1] || '').trim() : ''
      } : null,
+     exceptions: activeExceptions,
      hours,
      closedExtra,
      policy,
      core,
      extras,
-     foodHere,
+     kidsMenuHere,
+     otherFoodHere,
+     bringHere,
      nearbyFoodVenues,
      nearShops,
      rainAlts,
@@ -443,17 +488,23 @@ function extractAppSnapshot(root, opts = {}) {
       changing: tr(facilityState(p, 'd')),
       stroller: tr(facilityState(p, 's')),
       water: p.extra?.water?.s === 'yes' ? '이용 가능' : p.extra?.water?.s === 'cond' ? '조건 있음' : '미확인',
-      foodCount: p.food?.length || 0
+      foodCount: (p.food || []).filter(hasKidsMenu).length
      }))
      .sort((a, b) => a.km - b.km)
-    const foodByVenue = visitable
-     .filter(p => distance(p, {point: pt}) <= evidence.zones.radius && p.food?.length)
-     .map(p => ({
-      id: p.id,
-      name: p.names[1],
-      count: p.food.length,
-      items: p.food.slice(0, 6).map(f => ({name: f.names[1], floor: f.floor || '', note: f.note ? (f.note.split('|')[1] || '').trim() : '', source: f.source, at: f.at}))
-     }))
+    const mapVenueFood = (pred, limit = 6) => visitable
+     .filter(p => distance(p, {point: pt}) <= evidence.zones.radius && (p.food || []).some(pred))
+     .map(p => {
+      const list = (p.food || []).filter(pred)
+      return {
+       id: p.id,
+       name: p.names[1],
+       count: list.length,
+       items: list.slice(0, limit).map(mapFood)
+      }
+     })
+    const kidsMenuByVenue = mapVenueFood(hasKidsMenu)
+    const otherFoodByVenue = mapVenueFood(f => isRestaurant(f) && !hasKidsMenu(f))
+    const bringByVenue = mapVenueFood(isBringSpace)
     const shopsInZone = (evidence.shops?.checked || [])
      .map(s => ({
       id: s.id,
@@ -470,7 +521,9 @@ function extractAppSnapshot(root, opts = {}) {
      zone: z,
      radius: evidence.zones.radius,
      inside,
-     foodByVenue,
+     kidsMenuByVenue,
+     otherFoodByVenue,
+     bringByVenue,
      shopsInZone: shopsInZone.filter(s => s.km <= evidence.zones.radius),
      nearestShops: shopsInZone.slice(0, 3)
     }
@@ -635,7 +688,7 @@ function loadApprovedFieldDates(root, fieldOverride) {
 }
 
 // The address each button opens. The app reads these: with, near and need, or a shared day without a date.
-const NEED_BY_FILTER = {rain_indoor: 'rain', nursing_open: 'n', formula_water: 'water', stroller_loan: 's'}
+const NEED_BY_FILTER = {rain_indoor: 'rain_indoor', nursing_open: 'nursing_open', formula_water: 'formula_water', stroller_loan: 'stroller_loan'}
 const ctaLabel = entry => entry.startsWith('&with=') ? '이 장소를 넣어 일정 만들기'
  : entry.startsWith('&near=') ? '이 지역에 묵는다고 보고 일정 만들기'
  : entry.startsWith('&need=') ? '지금 갈 수 있는 곳 찾기'
@@ -814,6 +867,25 @@ function renderHoursAndClosures(spot) {
    ? esc(closedParts.join(' · '))
    : '정기 휴관 요일이 별도로 안내되지 않았으며, 연말연시·임시 휴관은 공식 안내와 앱에서 확인하세요.'
  })
+ if (spot.exceptions?.length) {
+  const scopeLabel = {amu: '아뮤플라자', kuten: '쿠텐 식당가', food: '식당·푸드코트', gallery: '전시실', loan: '유모차 대여'}
+  const excHtml = spot.exceptions.map(e => {
+   const span = e.from === e.to ? formatDateKo(e.from) : `${formatDateKo(e.from)}~${formatDateKo(e.to)}`
+   const sc = e.scope && scopeLabel[e.scope] ? ` ${scopeLabel[e.scope]}` : ''
+   const st = e.status === 'closed'
+    ? '휴관'
+    : e.status === 'partial'
+     ? '주요 매장 휴업·일부 구역만 운영'
+     : e.status === 'open'
+      ? '임시 개관'
+      : `특별 운영 ${(e.windows || []).join(', ')}`
+   const srcLink = e.source
+    ? ` (<a href="${esc(e.source)}" target="_blank" rel="noopener noreferrer">${esc(sourceDomain(e.source))} 공식 안내</a>, 확인일 ${esc(e.at)})`
+    : ''
+   return `${esc(span)}${esc(sc)}: ${esc(st)}${srcLink}`
+  }).join('<br>')
+  rows.push({label: '확인된 예외 휴관·운영 일정', valueHtml: excHtml})
+ }
 
  return `<section class="sec">
   <h2>통상 이용시간과 휴관 규칙</h2>
@@ -850,6 +922,7 @@ function renderSpotPage(item, ctx) {
  ]
  const dates = allRows.map(r => r.at).filter(Boolean).sort()
  if (spot.hours?.at) dates.push(spot.hours.at)
+ for (const e of spot.exceptions || []) if (e.at) dates.push(e.at)
  dates.sort()
  const checkedDate = dates.at(-1) || ctx.snap.today
  const fieldDate = ctx.fieldDates.get(spot.id) || ''
@@ -877,41 +950,55 @@ function renderSpotPage(item, ctx) {
  }).join('')
 
  // Same-day needs: food, verified baby shops, rain alternatives
+ const renderFoodItems = list => list.map(f => `<li class="item-meta"><strong>${esc(f.name)}</strong>${f.floor ? ` (${esc(f.floor)})` : ''} · ${esc(f.note)} · <a href="${esc(f.source)}" target="_blank" rel="noopener noreferrer">${esc(sourceDomain(f.source))} 출처</a> (${esc(f.at)})</li>`).join('')
+ const renderNearbyFoodItems = list => list.map(v => {
+  const vFile = ctx.spotFileById.get(v.id)
+  const head = vFile
+   ? `<a href="${esc(relHref(filePath, vFile))}">${esc(v.name)} 시설 안내</a>`
+   : `<strong>${esc(v.name)}</strong>`
+  const sampleText = v.samples.map(s => s.name + (s.floor ? `(${s.floor})` : '')).join(', ')
+  return `<li class="item-meta">${head} (직선 약 ${v.km}km · 어린이 메뉴 확인 식당 ${v.count}곳: ${esc(sampleText)})</li>`
+ }).join('')
+
  let foodHtml = ''
- if (spot.foodHere.length) {
-  const shown = spot.foodHere.slice(0, 5)
-  const summary = spot.foodHere.length > shown.length
-   ? `같은 건물 안에서 어린이 메뉴가 공식 안내된 식당 중 ${shown.length}곳입니다(총 ${spot.foodHere.length}곳).`
-   : `같은 건물 안에서 어린이 메뉴가 공식 안내된 식당 ${spot.foodHere.length}곳입니다.`
+ if (spot.kidsMenuHere.length) {
+  const shown = spot.kidsMenuHere.slice(0, 5)
+  const summary = spot.kidsMenuHere.length > shown.length
+   ? `같은 건물 안에서 어린이 메뉴가 공식 안내된 식당 중 ${shown.length}곳입니다(총 ${spot.kidsMenuHere.length}곳).`
+   : `같은 건물 안에서 어린이 메뉴가 공식 안내된 식당 ${spot.kidsMenuHere.length}곳입니다.`
+  const extraParts = []
+  if (spot.otherFoodHere.length) {
+   extraParts.push(`<p class="item-meta">아동 동반 조건 확인 매장(어린이 메뉴 미확인): ${spot.otherFoodHere.length}곳</p><ul class="link-list">${renderFoodItems(spot.otherFoodHere)}</ul>`)
+  }
+  if (spot.bringHere.length) {
+   extraParts.push(`<p class="item-meta">관내 지참 음식 공간(식당 아님):</p><ul class="link-list">${renderFoodItems(spot.bringHere)}</ul>`)
+  }
   foodHtml = `<div class="card">
-   <h3>관내 확인 식당 (${spot.foodHere.length}곳)</h3>
+   <h3>관내 확인 식당 (${spot.kidsMenuHere.length}곳)</h3>
    <p class="item-meta">${esc(summary)}</p>
-   <ul class="link-list">
-    ${shown.map(f => `<li class="item-meta"><strong>${esc(f.name)}</strong>${f.floor ? ` (${esc(f.floor)})` : ''} · ${esc(f.note)} · <a href="${esc(f.source)}" target="_blank" rel="noopener noreferrer">${esc(sourceDomain(f.source))} 출처</a> (${esc(f.at)})</li>`).join('')}
-   </ul>
+   <ul class="link-list">${renderFoodItems(shown)}</ul>
+   ${extraParts.join('')}
+  </div>`
+ } else if (spot.bringHere.length) {
+  foodHtml = `<div class="card">
+   <h3>관내 지참 음식 공간</h3>
+   <p class="item-meta">${esc(spot.name)}에는 등록된 관내 어린이 메뉴 식당이 없으며, 아래 공간에서 가져온 음식을 먹을 수 있습니다.</p>
+   <ul class="link-list">${renderFoodItems(spot.bringHere)}</ul>
+   ${spot.nearbyFoodVenues.length ? `<p class="item-meta">다른 건물의 어린이 메뉴 확인 식당 (직선거리순, 실제 이동 거리와 다를 수 있어요):</p><ul class="link-list">${renderNearbyFoodItems(spot.nearbyFoodVenues)}</ul>` : ''}
   </div>`
  } else if (spot.nearbyFoodVenues.length) {
   foodHtml = `<div class="card">
-   <h3>가까운 식사 장소</h3>
-   <p class="item-meta">${esc(spot.name)}에는 등록된 관내 어린이 메뉴 식당이 없어 가까운 건물의 확인된 식당을 함께 안내합니다.</p>
-   <ul class="link-list">
-    ${spot.nearbyFoodVenues.map(v => {
-     const vFile = ctx.spotFileById.get(v.id)
-     const head = vFile
-      ? `<a href="${esc(relHref(filePath, vFile))}">${esc(v.name)} 시설 안내</a>`
-      : `<strong>${esc(v.name)}</strong>`
-     const sampleText = v.samples.map(s => s.name + (s.floor ? `(${s.floor})` : '')).join(', ')
-     return `<li class="item-meta">${head} (약 ${v.km}km · 확인 식당 ${v.count}곳: ${esc(sampleText)})</li>`
-    }).join('')}
-   </ul>
+   <h3>다른 건물의 확인 식당 (직선거리순)</h3>
+   <p class="item-meta">${esc(spot.name)}에는 등록된 관내 어린이 메뉴 식당이 없어 직선거리순으로 확인된 다른 건물의 어린이 메뉴 식당을 함께 적었습니다(실제 이동 거리와 다를 수 있어요).</p>
+   <ul class="link-list">${renderNearbyFoodItems(spot.nearbyFoodVenues)}</ul>
   </div>`
  }
 
  const shopsHtml = `<div class="card">
-  <h3>가까운 확인 유아용품 매장</h3>
-  <p class="item-meta">기저귀·분유·물티슈 등을 살 수 있는 공식 운영시간 확인 매장입니다.</p>
+  <h3>확인된 유아용품 매장 (직선거리순)</h3>
+  <p class="item-meta">공식 매장 안내에서 유아용품 취급과 운영시간이 확인된 매장을 직선거리순으로 보여줍니다. 실제 이동 거리와 기저귀·분유 등 개별 품목 취급·재고는 매장 안내나 현장에서 확인하세요.</p>
   <ul class="link-list">
-   ${spot.nearShops.map(s => `<li class="item-meta"><strong>${esc(s.name)}</strong> (약 ${s.km}km) · 평일 ${esc(s.weekday)}, 주말 ${esc(s.weekend)} · <a href="${esc(s.source)}" target="_blank" rel="noopener noreferrer">${esc(sourceDomain(s.source))} 매장 안내</a> (${esc(s.at)})</li>`).join('')}
+   ${spot.nearShops.map(s => `<li class="item-meta"><strong>${esc(s.name)}</strong> (직선 약 ${s.km}km) · 평일 ${esc(s.weekday)}, 주말 ${esc(s.weekend)} · <a href="${esc(s.source)}" target="_blank" rel="noopener noreferrer">${esc(sourceDomain(s.source))} 매장 안내</a> (${esc(s.at)})</li>`).join('')}
   </ul>
  </div>`
 
@@ -919,10 +1006,10 @@ function renderSpotPage(item, ctx) {
   .filter(a => ctx.spotFileById.has(a.id))
   .slice(0, 3)
  const rainHtml = `<div class="card">
-  <h3>비 올 때 대안 실내 장소</h3>
-  <p class="item-meta">${spot.indoor ? `${esc(spot.name)} 자체도 실내 시설이지만, 이동 동선이나 혼잡에 따라 바꿀 수 있는 가까운 실내 장소입니다.` : '비가 오면 실내에서 머무를 수 있는 가까운 대안 장소입니다.'}</p>
+  <h3>비 올 때 참고할 다른 실내 안내 장소</h3>
+  <p class="item-meta">${spot.indoor ? `${esc(spot.name)} 자체도 실내 시설이며, 일정에 따라 참고할 수 있는 다른 실내 안내 장소를 직선거리순으로 모았습니다(실제 이동 거리·시간은 다를 수 있어요).` : '비가 올 때 참고할 수 있는 다른 실내 안내 장소를 직선거리순으로 모았습니다(실제 이동 거리·시간은 다를 수 있어요).'}</p>
   <ul class="link-list">
-   ${rainShown.map(a => `<li class="item-meta"><a href="${esc(relHref(filePath, ctx.spotFileById.get(a.id)))}">${esc(a.name)} 시설 안내</a> (약 ${a.km}km · 수유실 ${esc(a.nursing)}, 교환대 ${esc(a.changing)})</li>`).join('')}
+   ${rainShown.map(a => `<li class="item-meta"><a href="${esc(relHref(filePath, ctx.spotFileById.get(a.id)))}">${esc(a.name)} 시설 안내</a> (직선 약 ${a.km}km · 수유실 ${esc(a.nursing)}, 교환대 ${esc(a.changing)})</li>`).join('')}
   </ul>
  </div>`
 
@@ -979,12 +1066,12 @@ function renderSpotPage(item, ctx) {
   </div>
  </section>
  <section class="sec">
-  <h2>같은 지역·가까운 안내 장소</h2>
-  <p class="sec-sub">${esc(spot.name)} 주변에서 아이 동반 시설이 상세히 정리된 다른 장소입니다.</p>
+  <h2>다른 상세 안내 장소</h2>
+  <p class="sec-sub">같은 권역 또는 직선거리순으로 정리된 다른 상세 안내 장소입니다(지도상 직선거리 기준이며 실제 이동 거리와 다를 수 있어요).</p>
   <ul class="link-list two">
    ${lateralSpots.map(({item: s, other, sharedZone, km}) => `<li class="link-item">
     <a class="dest" href="${esc(relHref(filePath, ctx.fileBySlug.get(s.slug)))}">${esc(other.name)} 아이 동반 시설 안내</a>
-    <span class="item-meta">${sharedZone ? '같은 권역' : '인근 권역'} · 약 ${km}km · 수유실 ${esc(other.core.find(x => x.key === 'n')?.state || '미확인')}, 교환대 ${esc(other.core.find(x => x.key === 'd')?.state || '미확인')}</span>
+    <span class="item-meta">${sharedZone ? '같은 권역' : '다른 권역'} · 직선 약 ${km}km · 수유실 ${esc(other.core.find(x => x.key === 'n')?.state || '미확인')}, 교환대 ${esc(other.core.find(x => x.key === 'd')?.state || '미확인')}</span>
    </li>`).join('')}
   </ul>
  </section>
@@ -1066,8 +1153,18 @@ function renderAreaPage(item, ctx) {
 
  const dates = [ctx.snap.today]
  for (const s of shopsList) if (s.at) dates.push(s.at)
- for (const v of zData.foodByVenue) for (const f of v.items) if (f.at) dates.push(f.at)
+ for (const group of [zData.kidsMenuByVenue, zData.otherFoodByVenue, zData.bringByVenue]) {
+  for (const v of group) for (const f of v.items) if (f.at) dates.push(f.at)
+ }
  const checkedDate = dates.sort().at(-1) || ctx.snap.today
+
+ const renderVenueCards = list => `<div class="card-grid">${list.map(v => {
+  const vFile = ctx.spotFileById.get(v.id)
+  const head = vFile
+   ? `<a class="card-link" href="${esc(relHref(filePath, vFile))}">${esc(v.name)} (${v.count}곳)</a>`
+   : `<h3>${esc(v.name)} (${v.count}곳)</h3>`
+  return `<div class="card">${head}<ul class="link-list">${v.items.map(f => `<li class="item-meta"><strong>${esc(f.name)}</strong>${f.floor ? ` (${esc(f.floor)})` : ''} · ${esc(f.note)} · <a href="${esc(f.source)}" target="_blank" rel="noopener noreferrer">${esc(sourceDomain(f.source))} 출처</a> (${esc(f.at)})</li>`).join('')}</ul></div>`
+ }).join('')}</div>`
 
  const bodyHtml = `
  <section class="sec">
@@ -1090,21 +1187,21 @@ function renderAreaPage(item, ctx) {
  <section class="sec">
   <h2>권역 안 확인 식당</h2>
   <p class="sec-sub">공식 안내에서 어린이 메뉴가 확인된 건물 안 식당 현황입니다.</p>
-  ${zData.foodByVenue.length
-   ? `<div class="card-grid">${zData.foodByVenue.map(v => {
-      const vFile = ctx.spotFileById.get(v.id)
-      const head = vFile
-       ? `<a class="card-link" href="${esc(relHref(filePath, vFile))}">${esc(v.name)} (${v.count}곳)</a>`
-       : `<h3>${esc(v.name)} (${v.count}곳)</h3>`
-      return `<div class="card">${head}<ul class="link-list">${v.items.map(f => `<li class="item-meta"><strong>${esc(f.name)}</strong>${f.floor ? ` (${esc(f.floor)})` : ''} · ${esc(f.note)} · <a href="${esc(f.source)}" target="_blank" rel="noopener noreferrer">${esc(sourceDomain(f.source))} 출처</a> (${esc(f.at)})</li>`).join('')}</ul></div>`
-     }).join('')}</div>`
+  ${zData.kidsMenuByVenue.length
+   ? renderVenueCards(zData.kidsMenuByVenue)
    : `<p class="sec-sub">${esc(zoneKo)} 권역 반경 안에는 아직 어린이 메뉴가 개별 등록된 건물 식당이 없어 인접 권역 식당이나 앱의 식사 찾기를 이용하세요.</p>`}
+  ${zData.otherFoodByVenue.length
+   ? `<h3>어린이 의자 등 아동 동반 조건 확인 매장 (어린이 메뉴 미확인)</h3>${renderVenueCards(zData.otherFoodByVenue)}`
+   : ''}
+  ${zData.bringByVenue.length
+   ? `<h3>권역 안 지참 음식 공간 (식당 아님)</h3>${renderVenueCards(zData.bringByVenue)}`
+   : ''}
  </section>
  <section class="sec">
   <h2>확인된 유아용품 매장</h2>
-  <p class="sec-sub">${zData.shopsInZone.length ? `${esc(zoneKo)} 반경 ${zData.radius}km 안에서 공식 운영시간이 확인된 매장입니다.` : `${esc(zoneKo)} 반경 안 매장이 적어 가까운 확인 매장을 거리순으로 안내합니다.`}</p>
+  <p class="sec-sub">${zData.shopsInZone.length ? `${esc(zoneKo)} 반경 ${zData.radius}km 안에서 공식 매장 안내로 유아용품 취급과 운영시간이 확인된 매장입니다.` : `${esc(zoneKo)} 반경 안 매장이 적어 확인된 유아용품 매장을 중심 기준 직선거리순으로 안내합니다.`} 개별 품목의 판매 여부와 재고·사이즈는 확인하지 않았으므로 매장에 직접 확인하세요.</p>
   <ul class="link-list two">
-   ${shopsList.map(s => `<li class="link-item"><strong>${esc(s.name)}</strong><span class="item-meta">중심에서 약 ${s.km}km · 평일 ${esc(s.weekday)}, 주말 ${esc(s.weekend)} · <a href="${esc(s.source)}" target="_blank" rel="noopener noreferrer">${esc(sourceDomain(s.source))} 매장 안내</a> (${esc(s.at)})</span></li>`).join('')}
+   ${shopsList.map(s => `<li class="link-item"><strong>${esc(s.name)}</strong><span class="item-meta">중심에서 직선 약 ${s.km}km · 평일 ${esc(s.weekday)}, 주말 ${esc(s.weekend)} · <a href="${esc(s.source)}" target="_blank" rel="noopener noreferrer">${esc(sourceDomain(s.source))} 매장 안내</a> (${esc(s.at)})</span></li>`).join('')}
   </ul>
  </section>
  <section class="sec">
@@ -1326,7 +1423,7 @@ function renderDayPage(item, ctx) {
   const condNotes = sp.core.filter(c => c.state === '조건 있음' || c.state === '없음').map(c => `${FAC_LABELS[c.key]} ${c.state}`)
   return `${r.name}(${r.window || '운영 확인'}${r.lastMin ? `, 마감 ${r.lastMin}분 전 입장 종료` : ''}${condNotes.length ? ` · ${condNotes.slice(0, 2).join(', ')}` : ''})`
  })
- reasonItems.push(`${dateLabel}에는 공휴일·정기 휴관·특별 휴관이 모두 겹치지 않습니다. 각 방문지 기준: ${specialChecks.join(' / ')}.`)
+ reasonItems.push(`자료 확인일(${ctx.snap.today}) 기준 ${dateLabel}에는 공휴일·정기 휴관과 등록된 예외 휴관이 겹치지 않지만, 방문 전 최신 임시 휴관은 공식 안내와 앱에서 다시 확인하세요. 각 방문지 기준: ${specialChecks.join(' / ')}.`)
 
  const relatedArea = ctx.eligibleByType.area.find(a => a.page.target.zone === zoneKey)
  const otherDays = ctx.eligibleByType.day.filter(x => x.slug !== item.slug)
@@ -1401,8 +1498,8 @@ function renderHubPage(item, ctx) {
   <h2>상태 표기 읽는 법</h2>
   <p class="sec-sub">모든 장소 안내는 앱의 시설 판정과 같은 네 가지 표기를 씁니다. 확인되지 않은 항목은 숨기지 않고 미확인으로 남깁니다.</p>
   <dl class="kv">
-   <div class="kv-row"><dt><span class="badge ok">이용 가능</span></dt><dd>공식 안내에서 별도 제한 없이 이용할 수 있다고 확인된 시설입니다.</dd></div>
-   <div class="kv-row"><dt><span class="badge cond">조건 있음</span></dt><dd>여성 전용, 안내소 신청, 지정 구역, 보증금·연령 제한 등 이용 조건이 확인된 시설입니다.</dd></div>
+   <div class="kv-row"><dt><span class="badge ok">이용 가능</span></dt><dd>공식 안내에서 별도 이용 제한이나 사전 신청 절차 없이 이용할 수 있다고 확인된 시설입니다.</dd></div>
+   <div class="kv-row"><dt><span class="badge cond">조건 있음</span></dt><dd>여성 전용, 안내소 사전 신청, 지정 구역, 보증금·연령 제한 등 이용 조건이 확인된 시설입니다.</dd></div>
    <div class="kv-row"><dt><span class="badge off">없음</span></dt><dd>공식 안내에서 제공하지 않거나 반입 불가로 확인된 항목입니다.</dd></div>
    <div class="kv-row"><dt><span class="badge">미확인</span></dt><dd>공식 안내에 내용이 없거나 출처 간 정보가 엇갈려 현장 확인이 필요한 항목입니다.</dd></div>
   </dl>

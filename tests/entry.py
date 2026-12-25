@@ -20,6 +20,7 @@ server=ThreadingHTTPServer(('127.0.0.1',0),partial(Pages,directory='dist'));thre
 site=f'http://127.0.0.1:{server.server_port}/';app=site+'app/';guide=site+'ko/fukuoka/'
 places=['hakata','canal','tower','art','museum','marine','science','aikuru','lalaport','faam']
 needs={'rain-indoor':'rain','nursing-open':'n','formula-water':'water','stroller-loan':'s'}
+guide_needs={'rain-indoor':'rain_indoor','nursing-open':'nursing_open','formula-water':'formula_water','stroller-loan':'stroller_loan'}
 samples=['hakata-4to6-rain','tenjin-2to3-dry','momochi-0to1-dry']
 link=lambda o:'#p='+quote(json.dumps(o))
 STORE="JSON.stringify(Object.entries(localStorage).sort())"
@@ -133,22 +134,76 @@ def areas(b):
     print('PASS areas')
 def four_needs(b):
     # Four needs, first visit and with a trip: the list opens at once, and nothing is asked or stored.
+    # Guide page conditions are preserved (excluding places the guide page excluded), while normal app search keeps its range.
+    forbidden={
+        'rain-indoor':{'markis','marine','airport'},
+        'nursing-open':{'tower','museum','airport'},
+        'formula-water':{'airport','international','hassen','makoichi','pippi','baobab'},
+        'stroller-loan':{'airport','canal'},
+    }
     for page,need in needs.items():
+        gk=guide_needs[page]
         for trip in (False,True):
             p=phone(b);ev=p.evaluate
-            if trip:family(p)
-            saved=ev(STORE) if trip else '[]';press(p,'for/'+page)
+            if trip:
+                family(p)
+                ev("revise({manual:['hakata','aikuru'],assist:false})")
+                ev("localStorage.setItem('tabion.note.hakata','보존 메모');saved.add('museum');persist()")
+            saved=ev(STORE) if trip else '[]'
+            days_before=ev('JSON.stringify(days)') if trip else '{}'
+            press(p,'for/'+page)
             if need=='s':
                 assert ev("view===1&&filter==='s'") and p.get_attribute('main [data-filter="s"]','aria-pressed')=='true' and p.locator('.list .place').count()
                 assert ev("[...document.querySelectorAll('.list .open')].every(a=>level(byId(a.dataset.place),'s')>0)")
+                ids=ev("[...document.querySelectorAll('.list .open')].map(a=>a.dataset.place)")
+                assert ev("ids=>ids.every(id=>guideNeeds.stroller_loan.test(db[id]))",ids),(page,trip,ids)
+                assert not (set(ids)&forbidden[page]),(page,trip,set(ids)&forbidden[page])
             else:
                 p.wait_for_selector('dialog[open] .sosResult');assert p.get_attribute(f'[data-need="{need}"]','aria-pressed')=='true' and p.locator('dialog .sosRow').count()
                 assert p.locator('.sosResult').bounding_box()['y']<659/2
+                ids=ev("[...document.querySelectorAll('dialog .sosRow [data-place]')].map(e=>e.dataset.place)")
+                assert ids and ev("([k,ids])=>ids.every(id=>guideNeeds[k].test(db[id]))",[gk,ids]),(page,trip,ids)
+                assert not (set(ids)&forbidden[page]),(page,trip,set(ids)&forbidden[page])
             assert ev(STORE)==saved and 'need=' not in p.url,(page,trip)
+            if trip:assert ev('JSON.stringify(days)')==days_before and ev('plan.manual')==['hakata','aikuru']
             if not trip:shot(p,'need-'+need)
             back(p);p.wait_for_function("!document.querySelector('dialog[open]')&&view!==1");assert ev(STORE)==saved
-            p.reload();p.wait_for_selector('main h1');p.wait_for_timeout(100);assert not p.locator('dialog[open]').count();p.context.close()
-    print('PASS 4 needs')
+            p.reload();p.wait_for_selector('main h1');p.wait_for_timeout(100);assert not p.locator('dialog[open]').count()
+            assert ev("findGuide===''") and ev(STORE)==saved
+            # E. Normal app search/SOS in the same browser keeps its original unfiltered range
+            if not trip:
+                if need=='s':
+                    p.click('[data-tab="1"]') if trip else p.click('[data-start]')
+                    if not trip:p.click('[data-tab="1"]')
+                    p.click('main [data-filter="s"]')
+                    norm_ids=ev("[...document.querySelectorAll('.list .open')].map(a=>a.dataset.place)")
+                    assert 'airport' in norm_ids,('normal stroller filter lost airport',norm_ids)
+                else:
+                    p.click('.welcome [data-sos]');p.click(f'dialog [data-need="{need}"]')
+                    if need=='rain':p.select_option('dialog [data-here]','hilton')
+                    norm_ids=ev("[...document.querySelectorAll('dialog .sosRow [data-place]')].map(e=>e.dataset.place)")
+                    if need=='n':assert 'tower' in norm_ids and 'museum' in norm_ids,('normal nursing SOS lost conditional',norm_ids)
+                    if need=='water':assert 'airport' in norm_ids,('normal water SOS lost airport',norm_ids)
+                    if need=='rain':assert 'markis' in norm_ids,('normal rain SOS lost markis',norm_ids)
+            p.context.close()
+    # Direct legacy ?need= deep links stay compatible with the normal app range
+    for need in ('n','rain','water','s'):
+        p=phone(b);ev=p.evaluate;p.goto(app+'?lang=ko&need='+need)
+        if need=='s':
+            p.wait_for_selector('.list .open')
+            norm_ids=ev("[...document.querySelectorAll('.list .open')].map(a=>a.dataset.place)")
+            assert 'airport' in norm_ids and ev("findGuide===''"),('legacy need=s',norm_ids)
+        else:
+            p.wait_for_selector('dialog[open] .sosResult')
+            if need=='rain':p.select_option('dialog [data-here]','hilton')
+            norm_ids=ev("[...document.querySelectorAll('dialog .sosRow [data-place]')].map(e=>e.dataset.place)")
+            assert norm_ids and ev("!sos.guide"),('legacy need='+need,norm_ids)
+            if need=='n':assert 'tower' in norm_ids and 'museum' in norm_ids
+            if need=='water':assert 'airport' in norm_ids
+            if need=='rain':assert 'markis' in norm_ids
+        assert ev(STORE)=='[]' and 'need=' not in p.url
+        p.context.close()
+    print('PASS 4 needs (guide conditions preserved + normal app & legacy deeplinks intact)')
 def sample_days(b):
     # Three sample days. Looking stores nothing. No date, age, nap or note in the address.
     for page in samples:
