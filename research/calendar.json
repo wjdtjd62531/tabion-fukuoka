@@ -130,7 +130,21 @@
       "shift": "weekday"
     }
   },
-  "exceptions": [
+  "clinics": {
+  "source": "https://www.city.fukuoka.lg.jp/hofuku/chiikiiryo/kyukyuiryo-syobo/6820_2.html",
+  "at": "2026-12-25",
+  "phones": ["#7119", "092-471-0099"],
+  "places": {
+   "urgent": {"pediatric": true, "weekday": "19:30-06:30", "sat": "17:00-07:30", "obon": "19:00-07:30", "holiday": "09:00-07:30", "newyear": "09:00-07:30", "adult": {"sat": "19:00-07:30"}},
+   "urgente": {"pediatric": true, "holiday": "09:00-16:30", "newyear": "09:00-23:30"},
+   "urgents": {"pediatric": true, "holiday": "09:00-16:30", "newyear": "09:00-23:30"},
+   "urgenth": {"holiday": "09:00-16:30"},
+   "urgentj": {"holiday": "09:00-16:30"},
+   "urgentw": {"holiday": "09:00-16:30", "newyear": "09:00-23:30"},
+   "dental": {"dental": true, "obon": "09:00-16:30", "holiday": "09:00-16:30", "newyear": "09:00-16:30"}
+  }
+ },
+ "exceptions": [
     {
       "id": "hakata",
       "from": "2026-12-31",

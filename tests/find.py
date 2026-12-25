@@ -63,7 +63,7 @@ def start():
         p.click('dialog .sosRow [data-desk="10"] >> nth=0');assert 'おむつや離乳食' in p.inner_text('.deskcard');p.click('[data-sheetback]')
         assert p.locator('dialog [data-need=shop][aria-pressed=true]').count()
         p.click('dialog [data-directory=medical]')
-        assert p.locator('.list .open').count()==7 and p.locator('main a[href="tel:119"]').count() and '소아과 여부와 접수' in p.inner_text('main');fits(p,'medical')
+        assert p.locator('.list .open').count()==7 and p.locator('main a[href="tel:119"]').count() and '진료 안내 전화 (24시간)' in p.inner_text('main') and p.locator('main a[href="tel:%237119"]').count();fits(p,'medical')
         back(p);assert p.locator(SOS).count()
         p.click(SOS);p.click('[data-close]');p.click(SOS);back(p);assert not p.locator('dialog[open]').count() and p.locator('.welcome [data-start]').count()
         # The same way in from the menu, in the middle of the questions.

@@ -119,4 +119,29 @@ run("days={};progress={};today='2027-01-14'")
 for(const base of zones)for(const age of [0,1])for(const from of ['11:30','15:30','18:30','21:30']){
  assert.ok(run(`withPlan({...defaults,date:today,base:'${base}',age:${age},from:'${from}'},()=>schedule(recommend().stops).rows.every(r=>r.arrive>=mins('${from}')))`),base+' '+age+' '+from)
 }
+// On the day every screen agrees on where the family is. An assumed stay is not a place anyone has reached.
+run("render=sosView=()=>{};globalThis.Real=Date;entered=true;today='2027-01-14';sos=null")
+const clockAt=t=>run(`Date=class extends Real{constructor(...a){super(...(a.length?a:['2027-01-14T${t}:00+09:00']))}}`)
+const hm=m=>String(Math.floor(m/60)).padStart(2,'0')+':'+String(m%60).padStart(2,'0')
+const skipped=[]
+for(const base of [...zones,''])for(const time of ['11:30','15:30','18:30','21:30'])for(const age of [0,1,2,3]){
+ const where=[base,time,age].join(' ')
+ clockAt(time)
+ run(`days={};progress={};plan={...defaults,date:today,age:${age},base:'${base}',play:true};Object.assign(plan,napDefaults(),{from:'${time}'})`)
+ const [first,rows]=JSON.parse(run(`(()=>{const x=tripNow(),near=nearStop(x.stops);return JSON.stringify([!x.stops.length||!x.at&&x.next===x.stops[0]&&near.p===nearPoint(),x.day.rows.map(r=>r.leave)])})()`))
+ if(!first)skipped.push(where)
+ rows.forEach((leave,j)=>{if(leave>=1440)return;clockAt(hm(leave));assert.ok(run(`(()=>{const x=tripNow(),near=nearStop(x.stops);return (x.n<0||x.n>${j})&&near.p===(x.at||nearPoint())})()`),where+' after visit '+j)})
+}
+assert.deepEqual(skipped,[],'the first visit of a day just planned is still ahead')
+// A place the family named comes before the clock.
+clockAt('11:30');run("plan={...defaults,date:today,from:'11:30',age:1,base:'zone:tenjin',manual:['bayside','canal']};progress={[today]:{done:[],here:'canal'}}")
+assert.equal(run('nearStop(recommend().stops).p.id'),'canal')
+// Rain drops what is not confirmed indoors and not yet reached, says what happened, and can be taken back.
+const rain=(manual,here='')=>{run(`days={};progress={[today]:{done:[],here:'${here}'}};undoStack=[];plan={...defaults,date:today,from:'11:30',age:1,base:'zone:tenjin',manual:${JSON.stringify(manual)}};sos={need:'',message:''}`)
+ const dry=run('JSON.stringify(snapshot(plan))');run("sosAction({need:'rain'})")
+ const out={ids:run('recommend().stops.map(p=>p.id).join()'),message:run('sos.message')};run('undo()');assert.equal(run('JSON.stringify(snapshot(plan))'),dry);return out}
+let wet=rain(['bayside','canal']);assert.equal(wet.ids,'canal');assert.match(wet.message,/1곳을 뺐어요/)
+wet=rain(['canal','aikuru']);assert.equal(wet.ids,'canal,aikuru');assert.match(wet.message,/뺄 곳이 없어/);assert.doesNotMatch(wet.message,/뺐어요/)
+assert.equal(rain(['bayside','canal'],'bayside').ids,'bayside,canal')
+run('Date=Real;sos=null')
 console.log('afternoon: ok',{single:single.map((c,i)=>results[i].after[0]).join(' '),secondDay:three.map((c,i)=>results[single.length+i].after[1]).join(' '),emptyAfternoons:results.reduce((n,r)=>n+r.empty,0)})

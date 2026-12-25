@@ -87,7 +87,19 @@ def run(width):
             screens=ev('document.documentElement.scrollHeight/innerHeight')
             if screens>3:problems.append(f'4-stop trip is {screens:.2f} screens')
             done.append(f'4-stop {screens:.2f} screens')
+        # Tabbing down the itinerary, nothing lands behind the tab bar.
+        if width<=390:
+            for l in (0,2,3,1):
+                ev('l=>{lang=l;view=0;render();scrollTo(0,0);document.activeElement.blur()}',l)
+                for _ in range(150):
+                    p.keyboard.press('Tab')
+                    hid=ev("""()=>{const e=document.activeElement;if(e===document.body)return 'end';if(e.closest('nav,header'))return ''
+                     const r=e.getBoundingClientRect(),top=document.querySelector('nav').getBoundingClientRect().top
+                     return r.bottom>top+1&&r.height<top/2?(e.innerText||e.getAttribute('aria-label')||e.tagName).slice(0,24)+' +'+Math.round(r.bottom-top):''}""")
+                    if hid=='end' or ev("!!document.activeElement.closest('nav')"):break
+                    if hid:problems.append(('focus behind the tab bar',langs[l],hid))
         everywhere('today','view=3;render()')
+        if ev("document.querySelectorAll('main h1').length")!=1:problems.append('home has no single h1')
         if width==390:
             # Home also holds shortcuts and places, so the limit is on the card used during the day.
             n=ev("[...document.querySelectorAll('.tripcard :is(button,a[href],input,select,textarea,summary)')].filter(e=>e.checkVisibility()).length")
@@ -118,6 +130,7 @@ def run(width):
         p.clock.set_fixed_time('2026-12-16T12:30:00Z')
         ev("()=>{plan={...plan,date:today,manual:null,kept:null,from:'21:30'};persist()}")
         everywhere('night','view=3;render()')
+        if ev("document.querySelectorAll('main h1').length")!=1:problems.append('late home has no single h1')
         p.clock.set_fixed_time('2026-12-16T01:00:00Z')
         ev("()=>{plan={...plan,date:addDays(today,9),from:''};persist()}")
         # A travel day, and an arrival day with its flight note.

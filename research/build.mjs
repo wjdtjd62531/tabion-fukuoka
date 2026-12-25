@@ -91,6 +91,10 @@ export function validateCalendar(c,out){
   if('through'in r)check(calendar(r.through),id)
   if('shift'in r)check(['tomorrow','weekday'].includes(r.shift),id)
  }
+ // Urgent care hours may run past midnight.
+ const k=c.clinics,times=v=>/^([01]\d|2[0-3]):[0-5]\d-([01]\d|2[0-3]):[0-5]\d$/.test(v)
+ check(official(k)&&k.phones.every(n=>/^#?[\d-]+$/.test(n)),'clinics')
+ for(const [id,r] of Object.entries(k.places))check(ids.has(id)&&Object.entries(r).every(([key,v])=>['pediatric','dental'].includes(key)?v===true:key==='adult'?Object.values(v).every(times):['weekday','sat','obon','holiday','newyear'].includes(key)&&times(v)),id)
  check(Array.isArray(c.exceptions),'exceptions')
  const seen=[]
  for(const r of c.exceptions){

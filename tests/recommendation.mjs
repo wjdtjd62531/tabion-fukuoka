@@ -67,6 +67,27 @@ for(const [id,d,a,b,status] of [
  ['museum','2027-01-12',600,660,'closed'],['zoo','2027-01-11',600,660,'scheduled'],
  ['tower','2027-01-01',1291,1300,'last'],['umi','2027-04-01',600,700,'stale']
 ])assert.equal(run(`resolveAvailability(db.${id},'${d}',${a},${b}).status`),status,id+' '+d)
+// Urgent care, from the city page: intake runs past midnight, and the kind of day decides it.
+for(const [id,d,time,want,kids=true] of [
+ ['urgent','2027-01-14','11:30','early'],['urgent','2027-01-14','19:30','scheduled'],['urgent','2027-01-15','02:00','scheduled'],
+ ['urgent','2027-01-14','07:00','early'],['urgent','2027-01-16','18:30','scheduled'],['urgent','2027-01-16','18:30','early',false],
+ ['urgent','2027-01-17','02:00','scheduled'],['urgent','2027-01-18','07:00','scheduled'],['urgent','2027-01-12','07:00','scheduled'],
+ ['urgente','2027-01-14','11:30','off'],['urgente','2027-01-17','10:00','scheduled'],['urgente','2027-01-17','17:00','late'],
+ ['urgenth','2027-01-11','10:00','scheduled'],['urgenth','2026-12-31','10:00','off'],['urgentj','2027-01-02','10:00','off'],
+ ['urgente','2026-12-31','22:00','scheduled'],['urgents','2027-01-03','22:00','scheduled'],['urgentw','2027-01-01','22:00','scheduled'],
+ ['urgent','2027-01-04','02:00','scheduled'],['dental','2027-01-17','10:00','scheduled'],['dental','2027-01-16','10:00','off'],
+ ['urgent','2027-09-01','20:00','stale']
+])assert.equal(run(`withPlan({...defaults,kids:${kids}},()=>{const t=mins('${time}');return resolveAvailability(db.${id},'${d}',t,t+10).status})`),want,id+' '+d+' '+time)
+const clinics=(d,time)=>run(`(()=>{const Real=Date;Date=class extends Real{constructor(...a){super(...(a.length?a:['${d}T${time}:00+09:00']))}}
+ const was=[today,plan,entered,category,filter,searchTerm];today='${d}';plan={...defaults,date:today};entered=true;category='medical';filter='all';searchTerm=''
+ globalThis.localStorage??={getItem:()=>null,setItem:()=>{}};const html=clinicInfo()+'~'+explore();[today,plan,entered,category,filter,searchTerm]=was;Date=Real;return html})()`)
+let [info,list]=clinics('2027-01-14','11:30').split('~')
+assert.match(info,/지금 아이를 받는 급환진료소가 없어요/);assert.match(info,/오늘 19:30/);assert.match(info,/href="tel:%237119"/);assert.match(info,/href="tel:0924710099"/)
+assert.equal(list.match(/data-place="(\w+)"/)[1],'urgent')
+;[info,list]=clinics('2027-01-16','18:30').split('~')
+assert.doesNotMatch(info,/없어요/);assert.equal(list.match(/data-place="(\w+)"/)[1],'urgent')
+// Children: the three with paediatrics come first, the dentist last.
+assert.deepEqual([...clinics('2027-01-17','10:00').split('~')[1].matchAll(/<article class="place"><button class="open" data-place="(\w+)"/g)].map(m=>m[1]).filter((_,i)=>i<3).sort(),['urgent','urgente','urgents'])
 assert.ok(run("!closed(db.hakata,'2028-01-01') && db.zoo.facilities.r.s==='yes' && level(db.canal,'s')===0"))
 assert.ok(run("lodgings.every(h=>withPlan({...defaults,base:h.id},()=>homePoint()===h&&baseOf()===h))"))
 assert.ok(run("withPlan({...defaults,base:'pin:33.58980,130.42060'},()=>homePoint().type==='pin')"))

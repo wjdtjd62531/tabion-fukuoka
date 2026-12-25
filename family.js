@@ -374,6 +374,12 @@ function checkFlight(){
  const error=flightError(ask.land,ask.takeoff,ask.end===plan.date)
  for(const id of ['askLand','askTakeoff'])$('#'+id).setCustomValidity(error?.[0]===id?tr(error[1]):'')
 }
+// A second tap meant for the screen just replaced must not act on the new one. Pointers only: keys are not held.
+let holding
+function holdTaps(){
+ document.body.classList.add('taphold');clearTimeout(holding)
+ holding=setTimeout(()=>document.body.classList.remove('taphold'),450)
+}
 function questionAction(d){
  if('addSibling'in d){ask.second=!ask.second;if(!ask.second)plan.sibling=-1;if(!ask.nap)Object.assign(plan,napDefaults());return render()}
  if('backQuestion'in d)ask.step--
@@ -383,11 +389,11 @@ function questionAction(d){
   if(ask.step===2)checkFlight()
   const wrong=[...document.querySelectorAll('.ask :is(input,select)')].find(el=>!el.checkValidity())
   if(wrong){const box=wrong.closest('details');if(box)box.open=true;wrong.reportValidity();return}
-  if(ask.step===3)return finishQuestions()
+  if(ask.step===3){holdTaps();return finishQuestions()}
   ask.step++
   if(ask.step===2)suggestStart()
  }
- render();window.scrollTo(0,0);$('main h1').focus()
+ holdTaps();render();window.scrollTo(0,0);$('main h1').focus()
  if(ask.step===2&&incoming)sharedView()
 }
 // One saved day per date.
@@ -576,7 +582,7 @@ function openDate(date){
  goToTrip()
 }
 function locationPanel(){
- const {stops}=recommend(),cur=currentStop(stops,schedule(stops))
+ const {stops}=recommend(),cur=whereNow(stops,schedule(stops))
  familyDialog(tr('現在地を設定|현재 위치 설정|Set location'),`<div class="where">
  <button class="primary" data-gps>${icon('locate')}${tr('近くの場所を探す|내 위치로 주변 장소 찾기|Find places near me')}</button>
  <small>${tr('位置情報は一度だけ使用。選んだ場所だけをこの日付に記録します。|위치는 한 번만 확인해요. 좌표는 저장하지 않고 선택한 장소만 이 날짜에 기록해요.|One-time lookup. Only your chosen place is saved for this date.')}</small>
@@ -636,7 +642,7 @@ function keepButton(item){
  return `<button class="heart" data-keep="${item.id}" aria-pressed="${on}" aria-label="${tr(on?'保存を解除|저장 해제|Unsave':'保存|저장|Save')} · ${name(item)}">${icon('heart')}</button>`
 }
 const juniorMenus={"hakata-soupstocktokyo": ["キッズセット", "750", 1], "hakata-kurokatsutei": ["お子さまランチ", "890", 0], "hakata-unagitoku": ["お子さまお櫃うなぎ茶漬〈ハーフ〉", "2,970", 1], "hakata-kagaya": ["お子さまご膳", "2,200", 1], "hakata-shoboan": ["お子さまプレート", "1,300", 1], "hakata-grillomiya": ["お子さまハンバーグセット", "1,210", 1], "hakata-ginzatenichi": ["お子さま天丼", "1,210", 1], "hakata-ningyochoimahan": ["お子様すき焼膳", "2,090", 1], "hakata-campbellearly": ["スマイルキッズプレート", "990", 1], "hakata-dintaifung": ["お子さま麺セット", "1,100", 1], "hakata-umaya": ["お子さまランチ", "770", 1], "hakata-bancho": ["お子さまプレート", "740", 0], "hakata-shisenhanten": ["お子さまプレート", "1,200", 1], "hakata-kamanousagi": ["おこさまランチ", "890", 1], "hakata-yakinikuchampion": ["キッズビビンバ", "630", 1], "hakata-budonoki": ["お子さまステーキ+ビュッフェ", "1,000", 1], "hakata-wappachi": ["お子様御膳", "680", 1], "hakata-lecaille": ["お子様セット", "770", 0], "hakata-tawaraya": ["キッズハンバーグ", "630", 1], "hakata-nagahamanumberone": ["お子さまラーメン", "700", 1]}
-const venueSites={"hakatagreen": "https://www.hakata-green.co.jp/hakata1/", "okura": "https://www.fuk.hotelokura.co.jp/", "nikko": "https://hotelnikko-fukuoka.com/", "newotani": "https://www.kys-newotani.co.jp/hakata/", "hilton": "https://fukuokaseahawk.hiltonjapan.co.jp/", "monterey": "https://www.hotelmonterey.co.jp/fukuoka/", "grand": "https://grandhotel.nnr-h.com/", "solariahotel": "https://solaria-fukuoka.nnr-h.com/", "miyako": "https://www.miyakohotels.ne.jp/hakata/", "luigans": "https://www.luigans.com/", "oriental": "https://fukuoka-orientalhotel.com/", "forza": "https://www.hotelforza.jp/hakata/", "richmond": "https://richmondhotel.jp/fukuoka-tenjin/", "express": "https://tenjin.hotelorientalexpress.com/", "jal": "https://okura.com/ja/japan/fukuoka/hotel-jal-city-fukuoka-tenjin/", "lasoeur": "https://www.hotelmonterey.co.jp/lasoeur_fukuoka/", "excel": "https://www.tokyuhotels.co.jp/hakata-e/", "marine-reilly": "https://marine-world.jp/facility-info/shop-and-restaurants/", "hakata-soupstocktokyo": "https://www.jrhakatacity.com/floor/detail/index_cd-000055.html", "hakata-kurokatsutei": "https://www.jrhakatacity.com/floor/detail/index_cd-000200.html", "hakata-unagitoku": "https://www.jrhakatacity.com/floor/detail/index_cd-000201.html", "hakata-kagaya": "https://www.jrhakatacity.com/floor/detail/index_cd-000204.html", "hakata-shoboan": "https://www.jrhakatacity.com/floor/detail/index_cd-000206.html", "hakata-grillomiya": "https://www.jrhakatacity.com/floor/detail/index_cd-000207.html", "hakata-ginzatenichi": "https://www.jrhakatacity.com/floor/detail/index_cd-000209.html", "hakata-ningyochoimahan": "https://www.jrhakatacity.com/floor/detail/index_cd-000210.html", "hakata-campbellearly": "https://www.jrhakatacity.com/floor/detail/index_cd-000212.html", "hakata-dintaifung": "https://www.jrhakatacity.com/floor/detail/index_cd-000217.html", "hakata-umaya": "https://www.jrhakatacity.com/floor/detail/index_cd-000222.html", "hakata-bancho": "https://www.jrhakatacity.com/floor/detail/index_cd-000223.html", "hakata-shisenhanten": "https://www.jrhakatacity.com/floor/detail/index_cd-000227.html", "hakata-kamanousagi": "https://www.jrhakatacity.com/floor/detail/index_cd-000487.html", "hakata-yakinikuchampion": "https://www.jrhakatacity.com/floor/detail/index_cd-000230.html", "hakata-budonoki": "https://www.jrhakatacity.com/floor/detail/index_cd-000233.html", "hakata-wappachi": "https://www.jrhakatacity.com/floor/detail/index_cd-000236.html", "hakata-lecaille": "https://www.jrhakatacity.com/floor/detail/index_cd-000237.html", "hakata-tawaraya": "https://www.jrhakatacity.com/floor/detail/index_cd-000311.html", "hakata-nagahamanumberone": "https://www.jrhakatacity.com/floor/detail/index_cd-000359.html"}
+const venueSites={"hakatagreen": "https://www.hakata-green.co.jp/hakata1/", "okura": "https://www.fuk.hotelokura.co.jp/", "nikko": "https://hotelnikko-fukuoka.com/", "newotani": "https://www.kys-newotani.co.jp/hakata/", "hilton": "https://fukuokaseahawk.hiltonjapan.co.jp/", "monterey": "https://www.hotelmonterey.co.jp/fukuoka/", "grand": "https://grandhotel.nnr-h.com/", "solariahotel": "https://solaria-fukuoka.nnr-h.com/", "miyako": "https://www.miyakohotels.ne.jp/hakata/", "luigans": "https://www.luigans.com/", "oriental": "https://fukuoka-orientalhotel.com/", "forza": "https://www.hotelforza.jp/hakata/", "richmond": "https://richmondhotel.jp/fukuoka-tenjin/", "express": "https://tenjin.hotelorientalexpress.com/", "jal": "https://okura.com/ja/japan/fukuoka/hotel-jal-city-fukuoka-tenjin/", "lasoeur": "https://www.hotelmonterey.co.jp/lasoeur_fukuoka/", "excel": "https://www.tokyuhotels.co.jp/hakata-e/", "marine-reilly": "https://marine-world.jp/facility-info/shop-and-restaurants/", "hakata-soupstocktokyo": "https://www.jrhakatacity.com/floor/detail/?cd=000055", "hakata-kurokatsutei": "https://www.jrhakatacity.com/floor/detail/?cd=000200", "hakata-unagitoku": "https://www.jrhakatacity.com/floor/detail/?cd=000201", "hakata-kagaya": "https://www.jrhakatacity.com/floor/detail/?cd=000204", "hakata-shoboan": "https://www.jrhakatacity.com/floor/detail/?cd=000206", "hakata-grillomiya": "https://www.jrhakatacity.com/floor/detail/?cd=000207", "hakata-ginzatenichi": "https://www.jrhakatacity.com/floor/detail/?cd=000209", "hakata-ningyochoimahan": "https://www.jrhakatacity.com/floor/detail/?cd=000210", "hakata-campbellearly": "https://www.jrhakatacity.com/floor/detail/?cd=000212", "hakata-dintaifung": "https://www.jrhakatacity.com/floor/detail/?cd=000217", "hakata-umaya": "https://www.jrhakatacity.com/floor/detail/?cd=000222", "hakata-bancho": "https://www.jrhakatacity.com/floor/detail/?cd=000223", "hakata-shisenhanten": "https://www.jrhakatacity.com/floor/detail/?cd=000227", "hakata-kamanousagi": "https://www.jrhakatacity.com/floor/detail/?cd=000487", "hakata-yakinikuchampion": "https://www.jrhakatacity.com/floor/detail/?cd=000230", "hakata-budonoki": "https://www.jrhakatacity.com/floor/detail/?cd=000233", "hakata-wappachi": "https://www.jrhakatacity.com/floor/detail/?cd=000236", "hakata-lecaille": "https://www.jrhakatacity.com/floor/detail/?cd=000237", "hakata-tawaraya": "https://www.jrhakatacity.com/floor/detail/?cd=000311", "hakata-nagahamanumberone": "https://www.jrhakatacity.com/floor/detail/?cd=000359"}
 // Stands in for a missing photo. Never swap it for a generic or generated picture.
 const tileIcons={hotel:'home',restaurant:'food',transport:'train',park:'bench',medical:'care'}
 const placeIcon=item=>icon(item.parent?'food':tileIcons[categoryOf(item)]||'pin')

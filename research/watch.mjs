@@ -28,6 +28,7 @@ const add=(id,url,ranges)=>url&&facts.push({id,url,values:ranges.filter(Boolean)
 for(const [id,r] of Object.entries(calendar.policies))add(id+' 규칙',r.source,[r.food,r.loan,r.winter])
 for(const r of calendar.exceptions)if(r.to>=today)add(`${r.id} ${r.from}~${r.to}`,r.source,r.windows||[])
 add('공휴일 목록',calendar.holidays.source,[])
+add('급환진료 접수 시간',calendar.clinics.source,Object.values(calendar.clinics.places).flatMap(r=>Object.values(r).filter(v=>typeof v==='string')))
 for(const r of json('public.json'))if(r.key==='hours'||r.key==='closed')add(r.id+'.'+r.key,r.source,r.key==='hours'&&r.value?[r.value]:[])
 
 const agent={'user-agent':'Mozilla/5.0 (compatible; source-check)'}

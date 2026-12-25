@@ -116,4 +116,6 @@ console.table({'chosen, start 09:30 (of 80)':row(0,five.reduce((n,id)=>n+early[i
  '1,904 days with 귀빈관':row(685,s.kihin),
  'draft table: trips with a main place (of 16), January':row(trips[0].filter(t=>t.ids.join().match(/anpan|aikuru|science|marine|zoo|umi/)).length,trips[1].filter(t=>t.main).length)})
 console.log({chosen:total(chosen),bareFirst:singles.reduce((n,x)=>n+x.bareFirst,0),top:Object.entries(s).sort((x,y)=>y[1]-x[1]).slice(0,10).map(x=>x.join(' ')).join(', '),noMain:trips.slice(1).map(l=>l.filter(t=>!t.main).length),elapsedMS:Math.round(performance.now()-began)})
+// The mall and the hotel moved these pages; the old addresses no longer answer.
+assert.doesNotMatch(run("JSON.stringify([venueSites,evidence])"),/index_cd-|solaria-h\.jp/)
 if(process.env.TRIPS)console.log(JSON.stringify(trips))

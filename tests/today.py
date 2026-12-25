@@ -260,6 +260,23 @@ def likes(age):
         p.click('[data-next-question]');p.wait_for_selector('.tripcard');assert p.evaluate("Object.values(days).map(d=>d.interest)")==['sea','any','sea'] and p.evaluate("days['2027-01-15'].kept.length")
         assert '1월 15일' in p.inner_text('#status') and '골고루' in p.inner_text('#status');done(p);b.close()
 
+# A second tap meant for the screen just replaced does nothing on the new one. The keyboard is not slowed.
+def twice():
+    with sync_playwright() as pw:
+        b=pw.chromium.launch()
+        for gap in (80,200,350):
+            p=visit(b,'11:30')
+            def double(sel):
+                p.click(sel,trial=True);box=p.locator(sel).bounding_box();x,y=box['x']+box['width']/2,box['y']+box['height']/2
+                p.mouse.click(x,y);p.wait_for_timeout(gap);p.mouse.click(x,y);p.wait_for_timeout(100)
+            double('[data-start]');assert p.evaluate("[ask.step,!!document.querySelector('.ask [name=age]:checked')]")==[1,False],gap
+            p.click('.ask label:has(>[name=age][value="1"])')
+            for step in (2,3):double('[data-next-question]');assert p.evaluate('ask.step')==step,(gap,step)
+            double('[data-next-question]');p.wait_for_selector('.tripcard');assert p.evaluate('view')==3,gap;done(p)
+        p=visit(b,'11:30');p.click('[data-start]');p.click('.ask label:has(>[name=age][value="1"])')
+        for step in (2,3):p.press('[data-next-question]','Enter',timeout=2000);assert p.evaluate('ask.step')==step
+        done(p);b.close()
+
 def screens(lang):
     with sync_playwright() as pw:
         b=pw.chromium.launch()
@@ -281,7 +298,7 @@ def offline():
         p.context.set_offline(True);p.reload();p.wait_for_selector('.next');p.click('.now [data-tired]');p.click('dialog [data-tired=next]')
         assert p.evaluate("!navigator.onLine&&recommend().stops.length===1");done(p);b.close()
 
-jobs=[(forty,'11:30'),(forty,'15:30'),(forty,'18:30'),(forty,'21:30'),(edges,),(ending,),(moving,),(offline,),(dates,)]+[(opening,t) for t in ('11:30','15:30','18:30','21:30')]+[(likes,a) for a in (0,1,2)]+[(screens,l) for l in ('ja','ko','en','zh')]
+jobs=[(forty,'11:30'),(forty,'15:30'),(forty,'18:30'),(forty,'21:30'),(edges,),(ending,),(moving,),(offline,),(dates,),(twice,)]+[(opening,t) for t in ('11:30','15:30','18:30','21:30')]+[(likes,a) for a in (0,1,2)]+[(screens,l) for l in ('ja','ko','en','zh')]
 with ThreadPoolExecutor(6) as pool:
     results=[(f[0].__name__,pool.submit(*f)) for f in jobs]
     failed=[(n,r.exception()) for n,r in results if r.exception()]

@@ -188,7 +188,10 @@ footer{max-width:720px;margin:auto;padding:16px;color:var(--sub);font-size:var(-
 .calGrid .edge{border-radius:var(--r1);background:var(--brand);color:var(--surface)}
 .askfoot{margin:auto 0 -16px;display:grid;gap:8px;position:sticky;bottom:0;padding:12px 0 calc(16px + env(safe-area-inset-bottom));background:var(--bg)}
 .askfoot .textlink{justify-self:center}
+/* Tabbing never leaves a control behind the header or the tab bar. The questions have their own taller foot. */
+html{scroll-padding:56px 0 calc(72px + env(safe-area-inset-bottom))}
 html:has(.askfoot){scroll-padding-bottom:96px}
+.taphold *{pointer-events:none!important}
 
 /* Home */
 .greeting{display:flex;align-items:center;gap:12px}

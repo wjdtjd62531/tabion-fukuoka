@@ -277,7 +277,7 @@ function evidencePanel(p){
   const list=evidence.history[p.id+'.'+key]
   html+=`<div class="ev">${f.conflict?tr(originLabels.conflict):''}${list.map(x=>`<p><b>${x.title?tr(x.title):name(byId(x.to))+' · '+x.value+tr(perMin)}</b> · ${tr(stateLabels[x.s])} · ${tr(x.note)}</p><small>${cite(x)}</small>`).join('')}</div>`
  }
- const missing=['stroller','heat','steps','lift','chair','hours','fees','booking'].filter(k=>!p.extra?.[k])
+ const missing=['stroller','heat','steps','lift','chair','hours','fees','booking'].filter(k=>!p.extra?.[k]&&!(k==='hours'&&calendarData.clinics.places[p.id]))
  return html+(missing.length?`<small>${tr(unmatched)} · ${missing.map(k=>tr(labels[k])).join(', ')}</small>`:'')
 }
 function helpLinks(){
@@ -1246,9 +1246,19 @@ function chooseStay(id){
  persist()
  statusMessage(tr(id?'宿が未定だった日にも適用しました：|숙소가 비어 있던 날에도 넣었어요 · |Also set on days without a stay: |已同时用于未定住处的日期：':'ほかの日にも適用しました：|다른 날에도 적용했어요 · |Also set on other days: |已同时用于其他日期：')+n+tr('日|일| day(s)|天'),true)
 }
-const clinicNote='小児科・受入時間を市の案内で確認。救急は119。|소아과 여부와 접수 시간을 시 안내에서 확인하세요. 긴급 시 119.|Check pediatric coverage and intake hours with the city. For emergencies call 119.'
+// Whether any urgent care takes this family in right now, when the next one does, and who to call. Never says anything
+// about ordinary hospitals, which nobody here has checked.
 function clinicInfo(){
- return `<p class="warn">${tr(clinicNote)} <a href="https://www.city.fukuoka.lg.jp/hofuku/chiikiiryo/kyukyuiryo-syobo/6820_2.html" target="_blank" rel="noopener">${tr('福岡市|후쿠오카시|Fukuoka City')} ↗</a></p>`
+ const c=calendarData.clinics,at=nowJST()
+ const [wait,p]=Object.entries(c.places).filter(([,r])=>!r.dental&&(!plan.kids||r.pediatric)).map(([id])=>[nextOpening(db[id],today,at),db[id]]).sort((a,b)=>a[0]-b[0])[0]
+ const day=Math.floor((at+wait)/1440),date=addDays(today,day),open=dayInfo(p,date)
+ const when=(day===0?tr('今日|오늘|Today|今天'):day===1?tr('明日|내일|Tomorrow|明天'):md(date))+' '+clock((at+wait)%1440)
+ const now=open.status==='stale'?tr('受付時間は市の案内で確認してください。|접수 시간을 시 안내에서 다시 확인해 주세요.|Check intake hours with the city again.|请到市官网重新确认接诊时间。'):
+  wait===0?tr('いま受け付けている急患診療：|지금 접수하는 급환진료소 · |Urgent care taking patients now: |现在接诊的急诊：')+name(p):
+  '<b>'+tr(plan.kids?'いま子どもを受け付ける急患診療はありません。|지금 아이를 받는 급환진료소가 없어요.|No urgent care is taking children right now.|现在没有接诊儿童的急诊。':'いま受け付けている急患診療はありません。|지금 여는 급환진료소가 없어요.|No urgent care is open right now.|现在没有开诊的急诊。')+'</b> '+tr('次の受付：|다음 접수 · |Next: |下次接诊：')+when+' · '+name(p)
+ return `<div class="notice"><p>${now}</p>
+ <p>${tr('受診先の電話案内（24時間）|진료 안내 전화 (24시간)|Medical phone guide (24h)|就医咨询电话（24小时）')} · ${c.phones.map(n=>`<a class="textlink" href="tel:${encodeURIComponent(n.replaceAll('-',''))}">${n}</a>`).join(' · ')}</p>
+ <small>${tr('混雑すると受付が早く終わることがあります。救急は119。|붐비면 접수가 일찍 끝날 수 있어요. 긴급하면 119.|Intake may close early when busy. In an emergency call 119.|就诊人多时可能提前停止接诊。需要急救请拨119。')} <a href="${c.source}" target="_blank" rel="noopener">${tr('福岡市|후쿠오카시|Fukuoka City|福冈市')} ↗</a> · ${c.at}</small></div>`
 }
 function eligibleDay(p,date){
  const dow=new Date(date+'T12:00:00Z').getUTCDay(),md=date.slice(5)
@@ -1344,7 +1354,7 @@ function explore(){
  const dish=f=>text([name(f),...f.names,juniorMenus[f.id]?.[0]]);
  const asked=needs.filter(k=>needPlaces[k]);
  // A need goes across all categories. A name is looked for in the chosen one.
- const matches=event?[]:course?recommend().stops:hotel?stayList(query):[...Object.values(db),...lodgings].filter(p=>(asked.some(k=>needPlaces[k](p))||matchesCategory(p,category)&&(text([name(p),zhNames[p.id],...p.names,p.address])||p.food.some(dish)))&&keys.every(k=>level(p,k)>0)).sort((a,b)=>from?distance(from,a)-distance(from,b):byArea(a,b));
+ const matches=event?[]:course?recommend().stops:hotel?stayList(query):[...Object.values(db),...lodgings].filter(p=>(asked.some(k=>needPlaces[k](p))||matchesCategory(p,category)&&(text([name(p),zhNames[p.id],...p.names,p.address])||p.food.some(dish)))&&keys.every(k=>level(p,k)>0)).sort((a,b)=>(category==='medical'||needs.includes('medical')?clinicOrder(a,b):0)||(from?distance(from,a)-distance(from,b):byArea(a,b)));
  const searching=q.length>1&&!course&&!hotel&&!event,shops=searching?evidence.shops.checked.filter(s=>text(s.names)):[],meals=searching?evidence.restaurants.filter(dish).sort((a,b)=>from?distance(from,byId(a.parent))-distance(from,byId(b.parent)):byArea(byId(a.parent),byId(b.parent))):[];
  const buy=needs.includes('shop')?shopRows(from):shops.length?shopRows(from,shops):'';
  const spot=needs.filter(k=>Object.hasOwn(spotKinds,k)).map(k=>spotRows(k,from)||`<p class="warn">${tr(spotKinds[k][2])} · ${tr('この近くには見つかりません。|이 근처에서는 찾지 못했어요.|None found near here.|附近没有找到。')}</p>`).join('');
@@ -1354,7 +1364,7 @@ function explore(){
  // Why a place is in the list: the dish and its floor, hot water or baby food. A match on its own name needs no words.
  const reasons=p=>{
   const eats=q.length>1&&!text([name(p),zhNames[p.id],...p.names,p.address])?(p.food||[]).filter(dish).map(f=>[name(f),f.floor].filter(Boolean).join(' ')):[]
-  return [eats.slice(0,2).join(', ')+(eats.length>2?' +'+(eats.length-2):''),needs.includes('water')?tr(p.extra?.water?.note||''):'',needs.includes('babyfood')?firstPart(feedNote(p)):''].filter(Boolean)
+  return [p.type==='medical'?tr(p.extra?.care?.note||''):'',eats.slice(0,2).join(', ')+(eats.length>2?' +'+(eats.length-2):''),needs.includes('water')?tr(p.extra?.water?.note||''):'',needs.includes('babyfood')?firstPart(feedNote(p)):''].filter(Boolean)
  }
  const size=hotel?lodgings.length||1:12,pageCount=Math.ceil(matches.length/size)
  pageNo=Math.max(0,Math.min(pageNo,pageCount-1))
@@ -1732,7 +1742,7 @@ function show(p){
  <button data-build="${p.id}">${custom()?tr('コースに追加・編集|내 일정에 추가·편집|Add to my route'):tr('ここからコースを作る|여기서 새 일정 시작|Start a route here')}</button>
  <button data-focus="${p.id}">${plan.focus===p.id?tr('指定を解除|지정 해제|Unpin'):tr('ここを中心にプランを作る|이곳을 중심으로 일정 짜기|Plan around this place')}</button>
  ${(plan.kids?[11,1,14]:[16,18]).map(i=>`<button data-desk="${i}">${tr(deskCards[i][0])}</button>`).join('')}</div></details>`}${reportButton(p)}
- <div class="sheetFoot">${entered&&!medical&&!custom()&&!recommend().stops.includes(p)?`<button data-append="${p.id}">${icon('plus')}${tr('日程に追加|일정에 추가|Add to this day|加入当天行程')}</button>`:''}${over?`<a class="button" target="_blank" rel="noopener" href="${href}">${icon('route')}${tr('経路検索|길찾기|Directions')}</a><button class="primary" data-sos="${need}">${tr('いま使える所|지금 갈 곳 찾기|Open now nearby|找现在可用的')}</button>`:`<a class="primary" target="_blank" rel="noopener" href="${href}">${icon('route')}${tr('経路検索|길찾기|Directions')}</a>`}</div>`)
+ <div class="sheetFoot">${entered&&!medical&&!custom()&&!recommend().stops.includes(p)?`<button data-append="${p.id}">${icon('plus')}${tr('日程に追加|일정에 추가|Add to this day|加入当天行程')}</button>`:''}${over&&!medical?`<a class="button" target="_blank" rel="noopener" href="${href}">${icon('route')}${tr('経路検索|길찾기|Directions')}</a><button class="primary" data-sos="${need}">${tr('いま使える所|지금 갈 곳 찾기|Open now nearby|找现在可用的')}</button>`:`<a class="primary" target="_blank" rel="noopener" href="${href}">${icon('route')}${tr('経路検索|길찾기|Directions')}</a>`}</div>`)
  current=p
 }
 // "Need it now": from where the family is, the nearest listed places with that facility,
@@ -1748,7 +1758,7 @@ const tripStops=()=>entered?recommend().stops:[]; // a suggested day nobody aske
 function nearStop(stops){
  const p=spotAt();
  if(p)return {p,i:-1,how:'chosen'};
- const cur=currentStop(stops,schedule(stops)),base=nearPoint();
+ const cur=whereNow(stops,schedule(stops)),base=nearPoint();
  return cur.p?cur:{p:base,i:-1,how:base?'base':'none'};
 }
 function keepNear(id){near=id;try{id?sessionStorage.setItem('tabion.near',id):sessionStorage.removeItem('tabion.near')}catch{}}
@@ -1847,6 +1857,15 @@ function currentStop(stops,day){
  }
  return {p:stops[0],i:0,how:'first'};
 }
+// Where the family is now, the same for every screen. A stop guessed from the clock is still ahead before its arrival
+// time, and while a day planned from now has no real start: an assumed stay is not a place anyone is at.
+function whereNow(stops,day){
+ const cur=currentStop(stops,day)
+ if(cur.how!=='time')return cur
+ const now=nowJST(),ahead=now<day.rows[cur.i].arrive||!cur.i&&!!plan.from&&!realBase()
+ const i=now>=day.rows.at(-1).leave?-1:ahead?cur.i-1:cur.i
+ return {...cur,p:stops[i]||null,i}
+}
 const howText={
  base:'宿・出発地が基準です。変更できます。|숙소·출발지를 기준으로 했어요. 바꿀 수 있어요.|Searching from your stay or start. You can change it.|以住处或出发地为基准，可以更改。',
  none:nearHint,
@@ -1916,15 +1935,19 @@ function sosView(){
 }
 function sosAction(d){
  const stops=tripStops(),ids=stops.map(p=>p.id),cur=nearStop(stops);
- const done=new Set(dayProgress().done),i=cur.i>=0?cur.i:Math.max(-1,ids.findIndex(id=>!done.has(id))-1);
+ // Off the route or not there yet: what lies behind is what the day has passed or marked.
+ const done=new Set(dayProgress().done),i=cur.i>=0?cur.i:stops.length?tripNow().last:-1;
  const route=(manual,extra,label)=>{revise({manual,assist:false,omit:[],focus:'',area:0,...extra},{label});render()};
  sos.message='';
  if('need'in d){
   sos.need=d.need;
   if(entered&&d.need==='rain'&&!plan.rain){
-   const kept=ids.filter((id,j)=>j<=i||rainReady(db[id]));
+   // Not today's trip: nobody is anywhere yet.
+   const reached=cur.how==='first'?-1:i,kept=ids.filter((id,j)=>j<=reached||done.has(id)||rainReady(db[id]));
    route(kept,{rain:true},tr('雨の日に切り替え|비 오는 날로 전환|Switched to rain'));
-   sos.message=tr('雨の日に切り替え、この先の屋外スポットを外しました。|비 오는 날로 바꾸고 남은 야외 장소를 뺐어요.|Switched to rain and dropped the outdoor stops ahead.')+(kept.length<ids.length?` (${ids.length-kept.length})`:'');
+   const n=ids.length-kept.length;
+   sos.message=tr(n?`雨の日に切り替え、屋内と確認できない${n}か所を外しました。|비 오는 날로 바꾸고 실내가 확인 안 된 ${n}곳을 뺐어요.|Switched to rain and dropped ${n} stop(s) not confirmed indoors.|已按雨天调整，去掉了${n}个未确认室内的地点。`:'雨の日に切り替えました。外す場所がないので行き先はそのままです。|비 오는 날로 바꿨어요. 뺄 곳이 없어 방문지는 그대로예요.|Switched to rain. Nothing to drop, so your stops stay.|已按雨天调整。没有需要去掉的地点，行程地点不变。')
+    +(recommend().stops.some(p=>!ids.includes(p.id))?' '+tr('代わりに屋内の場所を入れました。|대신 실내 장소를 넣었어요.|Indoor places were added instead.|已改为加入室内地点。'):'');
   }
  }
  if(d.insert){
@@ -1942,11 +1965,8 @@ function openToday(){
 }
 // Where the family is and where it goes next. Before the arrival time of a stop guessed from the clock, that stop is still ahead.
 function tripNow(){
- const {stops}=recommend(),day=schedule(stops),done=new Set(dayProgress().done),cur=currentStop(stops,day);
- // Planned from now without a starting point: no travel time is in it, so nobody is at the first stop yet.
- const ahead=cur.how==='time'&&cur.i>=0&&(nowJST()<day.rows[cur.i].arrive||!cur.i&&!!plan.from&&!baseOf());
- const now=nowJST(),late=!!stops.length&&plan.date===today&&now>=day.rows.at(-1).leave,gone=late&&cur.how==='time';
- const at=gone?null:ahead?stops[cur.i-1]||null:cur.p,i=gone?-1:ahead?cur.i-1:cur.i;
+ const {stops}=recommend(),day=schedule(stops),done=new Set(dayProgress().done),cur=whereNow(stops,day),{p:at,i}=cur;
+ const now=nowJST(),late=!!stops.length&&plan.date===today&&now>=day.rows.at(-1).leave;
  // Only what lies ahead: after the stop they are at, after the last visit, and from a place off the route nothing already over.
  const last=Math.max(i,stops.findLastIndex(p=>done.has(p.id)),i<0&&plan.date===today?day.rows.findLastIndex(r=>r.leave<=now):-1);
  const n=stops.findIndex((p,j)=>j>last&&!done.has(p.id));
@@ -2041,7 +2061,7 @@ function todayView(){
  const left=[...day.events.filter(e=>(e.end??e.at)>=ref),...(n<0?[]:day.rows.slice(n+1).filter(r=>!done.has(r.p.id)).map(r=>({at:r.arrive,p:r.p})))].sort((a,b)=>a.at-b.at).slice(0,4);
  const where=lost?'':`<button data-location>${icon('pin')}<span>${at?tr('現在地 · |지금 · |Now · |当前 · ')+name(at):base?name(base):tr('現在地を設定|현재 위치 설정|Set your location')}</span></button>`;
  const visit=at&&i>=0?done.has(at.id)?`<button data-undone="${at.id}">${tr('訪問済みを取り消す|방문 완료 취소|Undo visit')}</button>`:`<button data-done="${at.id}">${icon('check')}${tr('訪問完了|방문 완료|Visited')}</button>`:'';
- return `${hotelBanner()}<section class="tripcard"><div class="sectiontitle"><h2 class="label">${tr(next?'次の場所|다음 장소|Next stop|下一站':'今日の日程|오늘 일정|Today|今日行程')}</h2>${stops.length?`<span>${tr('訪問 |방문 |Visited ')}${stops.filter(p=>done.has(p.id)).length}/${stops.length}</span>`:''}</div>${flightNote()}
+ return `${hotelBanner()}<section class="tripcard"><div class="sectiontitle"><h1 class="label">${tr(next?'次の場所|다음 장소|Next stop|下一站':'今日の日程|오늘 일정|Today|今日行程')}</h1>${stops.length?`<span>${tr('訪問 |방문 |Visited ')}${stops.filter(p=>done.has(p.id)).length}/${stops.length}</span>`:''}</div>${flightNote()}
  ${constraints(day).map(s=>`<p class="warn">${s}</p>`).join('')}${nap?.status==='clash'?`<p class="warn">${napHead(nap)}</p>`:''}
  ${late&&next?`<p class="warn">${tr(isOver)}</p>${restOfToday(true)}`:''}
  ${next?`<section class="next">

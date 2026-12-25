@@ -35,10 +35,13 @@ const reasons={
  late:'営業時間外|영업시간 초과|Outside hours|超出营业时间',
  last:'最終入場後|최종 입장 마감|Past last admission|已过最晚入场时间',
  unknown:'時間未確認|운영시간 미확인|Hours unknown|时间未确认',
+ off:'この日の受付はありません|이날은 접수가 없어요|No intake this day|当天不接诊',
  stale:'営業時間は要再確認|운영시간 재확인 필요|Hours need rechecking|开放时间需重新确认'
 }
 const scheduleCache=new WeakMap()
 function dayInfo(p,date,scope='visit'){
+ const clinic=scope==='visit'&&calendarData.clinics?.places[p.id]
+ if(clinic)return clinicDay(clinic,date)
  let cache=scheduleCache.get(p)
  if(!cache){cache=new Map();scheduleCache.set(p,cache)}
  const key=date+scope
@@ -55,6 +58,34 @@ function dayInfo(p,date,scope='visit'){
  if(cache.size>=128)cache.clear()
  cache.set(key,info)
  return info
+}
+// Urgent care, from the city page: one window per kind of day. One that runs past midnight carries into the next date.
+function clinicWindow(clinic,date){
+ const r=plan.kids?clinic:{...clinic,...clinic.adult},md=date.slice(5),dow=dayOf(date)
+ const w=md>='12-31'||md<='01-03'?r.newyear:dow===0||jpDays.has(date)?r.holiday:dow===6&&r.sat||md>='08-13'&&md<='08-15'&&r.obon||dow!==6&&r.weekday
+ if(!w)return null
+ const [a,b]=w.split('-').map(mins)
+ return [a,b>a?b:b+1440]
+}
+function clinicDay(clinic,date){
+ const c=calendarData.clinics,own=clinicWindow(clinic,date),eve=clinicWindow(clinic,addDays(date,-1))
+ const windows=[...eve?.[1]>1440?[[0,eve[1]-1440]]:[],...own?[own]:[]]
+ const stale=date>addDays(c.at,rules.fresh.official)||date>calendarData.holidays.to
+ return {status:!windows.length?'off':stale?'stale':'scheduled',blocked:!windows.length,windows,last:0,source:c}
+}
+// Minutes until p takes people in: 0 while it does. Infinity when nothing within a week.
+function nextOpening(p,date=today,at=nowJST()){
+ for(let i=0;i<8;i++){
+  const x=dayInfo(p,addDays(date,i)),w=x.blocked?null:x.windows.find(([a,b])=>i?a>0:b>at)
+  if(w)return i*1440+Math.max(i?w[0]:w[0]-at,0)-(i?at:0)
+ }
+ return Infinity
+}
+// For a child: places with paediatrics first, then whichever takes people in soonest. The dentist is for teeth.
+function clinicOrder(a,b){
+ const rank=p=>{const c=calendarData.clinics.places[p.id];return [+!!c?.dental,+(plan.kids&&!c?.pediatric),c?nextOpening(p):Infinity]}
+ const x=rank(a),y=rank(b)
+ return x[0]-y[0]||x[1]-y[1]||x[2]-y[2]||0
 }
 function resolveAvailability(p,date,arrival,departure,scope='visit'){
  const info=dayInfo(p,date,scope)
@@ -75,7 +106,8 @@ function hoursLabel(p,date=plan.date,short=false){
  const info=dayInfo(p,date)
  if(info.blocked)return tr(reasons[info.status])
  const list=info.windows.map(([a,b])=>clock(a)+'–'+clock(b)+(info.last?' · '+tr('最終入場|최종 입장|Last entry|最晚入场')+' '+clock(b-info.last):''))
- return [info.status!=='scheduled'?tr(reasons[info.status]):short&&list.length?'':tr('利用時間|이용시간|Hours|开放时间'),...list].filter(Boolean).join(' · ')
+ const title=calendarData.clinics?.places[p.id]?'診療時間|진료 시간|Clinic hours|诊疗时间':'利用時間|이용시간|Hours|开放时间'
+ return [info.status!=='scheduled'?tr(reasons[info.status]):short&&list.length?'':tr(title),...list].filter(Boolean).join(' · ')
 }
 function hoursPanel(p){
  const info=dayInfo(p,plan.date)
