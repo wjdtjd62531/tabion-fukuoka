@@ -3,6 +3,7 @@ import os,re,threading,traceback
 from concurrent.futures import ThreadPoolExecutor
 from http.server import ThreadingHTTPServer,SimpleHTTPRequestHandler
 from playwright.sync_api import sync_playwright
+from pick import pick_dates
 
 class Pages(SimpleHTTPRequestHandler):
     def log_message(self,*args):pass
@@ -32,8 +33,9 @@ def done(p):
     assert not p.errors,p.errors
     assert not p.calls,p.calls # nothing leaves the device
     p.context.close()
-def home(p,base=''):
+def home(p,base='',day=None):
     p.click('[data-start]');p.click('.ask label:has(>[name=age][value="1"])');p.click('[data-next-question]')
+    if day:pick_dates(p,day)
     if base:p.select_option('#askBase',base)
     p.click('[data-next-question]');p.click('[data-next-question]');p.wait_for_selector('.tripcard')
 FOUND="""()=>({shops:[...document.querySelectorAll('.found .sosRow b')].map(x=>x.textContent).length,
@@ -46,7 +48,6 @@ def start():
     with sync_playwright() as pw:
         b=getattr(pw,os.getenv('ENGINE','chromium')).launch();p=visit(b);ev=p.evaluate
         assert p.locator('.welcome .primary').count()==1 and p.locator('.welcome [data-start].primary').count()==1
-        p.fill('#guestName','지우네')
         # Two taps each: nursing rooms, nappy shops, medical help. Nothing is called nearest without a point to search from.
         p.click(SOS);p.click('[data-need=n]')
         assert p.locator('dialog .sosRow [data-place]').count()>10 and '가까운 순' not in re.sub('.*고르면.*','',p.inner_text('dialog'));fits(p,'nursing')
@@ -63,8 +64,8 @@ def start():
         assert p.locator('dialog [data-need=shop][aria-pressed=true]').count()
         p.click('dialog [data-directory=medical]')
         assert p.locator('.list .open').count()==7 and p.locator('main a[href="tel:119"]').count() and '소아과 여부와 접수' in p.inner_text('main');fits(p,'medical')
-        back(p);assert p.input_value('#guestName')=='지우네' and p.locator(SOS).count()
-        p.click(SOS);p.click('[data-close]');p.click(SOS);back(p);assert not p.locator('dialog[open]').count() and p.input_value('#guestName')=='지우네'
+        back(p);assert p.locator(SOS).count()
+        p.click(SOS);p.click('[data-close]');p.click(SOS);back(p);assert not p.locator('dialog[open]').count() and p.locator('.welcome [data-start]').count()
         # The same way in from the menu, in the middle of the questions.
         p.click('[data-start]');p.click('.ask label:has(>[name=age][value="0"])');p.click('[data-next-question]')
         p.click('[data-menu]');p.click('#menu [data-sos]');p.click('dialog [data-directory=all]');p.click('[data-tostart]')
@@ -79,6 +80,30 @@ def start():
         # Late at night the lists still show places, and say that nothing is open.
         p=visit(b,time='2027-01-14T23:40:00+09:00');p.click(SOS);p.click('[data-need=f]')
         assert p.locator('dialog .sosRow').count()==3 and '이용시간을 확인' in p.inner_text('dialog');done(p)
+        # Half past nine in the evening: what may still be open comes first and can be checked, what is closed is folded away with its next opening.
+        for query in ('?lang=ko&hotel=hakatagreen','?lang=ko'):
+            p=visit(b,query,time='2027-01-14T21:30:00+09:00');ev=p.evaluate;p.click(SOS)
+            for need in ('n','d','r','water','s'):
+                if not p.locator(f'[data-need={need}]').count():continue
+                p.click(f'[data-need={need}]');top=p.locator('dialog .sosRow:not(.more *):has(>[data-place])');box=p.locator('dialog .more')
+                assert top.count() and not p.locator('dialog .more[open]').count(),need
+                for r in top.all():
+                    text=r.inner_text();assert ('열림' in text or '시간 확인 필요' in text) and '닫힘' not in text and '길찾기' in text,text
+                    if '시간 확인 필요' in text:assert r.locator('.sosLinks a',has_text='운영 시간 확인').count() or not ev("id=>db[id].urls.length",r.locator('[data-place]').get_attribute('data-place')),text
+                p.click('dialog .more summary');fits(p,('night',need))
+                for r in box.locator('.sosRow').all():
+                    text=r.inner_text();assert '닫힘' in text and '길찾기' not in text,text
+            # A closed place says so before the way there, and offers what can be used now.
+            p.click('[data-need=n]');p.click('dialog .more summary');p.locator('dialog .more [data-place="hakata"]').click();text=p.inner_text('dialog')
+            assert '지금 가면 닫혀 있어요. 내일 10:00에 열어요' in text and p.locator('dialog .sheetFoot a',has_text='길찾기').count() and p.locator('dialog .primary').count()==1
+            p.click('dialog .sheetFoot [data-sos]');assert p.locator('[data-need=n][aria-pressed=true]').count() and not p.locator('[data-sheetback]').count();done(p)
+        # The next opening is today before opening, and skips closing days.
+        p=visit(b,time='2027-01-14T08:00:00+09:00');ev=p.evaluate
+        assert ev("opensAt(db.hakata,visitNow(db.hakata,0))")=='오늘 10:00에 열어요' and ev("(()=>{show(db.hakata);return !dialog.querySelector('[data-sos]')&&dialog.querySelectorAll('a.primary').length})()")==1
+        assert ev("Object.values(db).every(p=>{const v=visitNow(p,0);if(v.state!=='closed')return true;for(let i=0;i<=7;i++){const d=addDays(v.date,i),x=dayInfo(p,d),w=!x.blocked&&x.windows.find(([a])=>i||a>v.at);if(w)return x.status!=='scheduled'?opensAt(p,v)==='':opensAt(p,v).includes(clock(w[0]))}return opensAt(p,v)===''})");done(p)
+        # Shops that are open come before closer ones that are not.
+        p=visit(b,'?lang=ko&hotel=hakatagreen',time='2027-01-14T22:30:00+09:00');p.click(SOS);p.click('[data-need=shop]');text=p.inner_text('dialog').split('재고와')[0]
+        assert text.count('· 영업 중')>=2 and ('영업 시간 아님' not in text or text.index('· 영업 중')<text.index('영업 시간 아님'));done(p)
         # A day the shop page calls closed.
         p=visit(b,time='2027-01-01T14:00:00+09:00');p.click(SOS);p.click('[data-need=shop]')
         assert p.inner_text('dialog').count('오늘 · 휴업')==2;done(p)
@@ -123,7 +148,7 @@ def point():
         p.click('.from [data-near]');p.select_option('dialog [data-here]','tower');assert ev("near===''&&nearPoint()===db.tower&&dayProgress().here==='tower'")
         p.select_option('#category','all');done(p)
         # A trip with nothing left to visit opens the same sheet, and no suggested place is taken for where they are.
-        p=visit(b,time='2027-01-14T21:30:00+09:00');home(p);assert not p.evaluate('recommend().stops.length')
+        p=visit(b,time='2027-01-14T21:30:00+09:00');home(p,day='2027-01-14');assert not p.evaluate('recommend().stops.length')
         p.click('.now [data-sos]');p.click('[data-need=n]');assert p.locator('dialog .sosRow').count() and p.evaluate('nearPoint()') is None and not p.locator('[data-need=finish]').count();done(p)
         b.close()
 

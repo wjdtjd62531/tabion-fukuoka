@@ -3,6 +3,7 @@ import threading,traceback
 from concurrent.futures import ThreadPoolExecutor
 from http.server import ThreadingHTTPServer,SimpleHTTPRequestHandler
 from playwright.sync_api import sync_playwright
+from pick import pick_dates
 
 class Pages(SimpleHTTPRequestHandler):
     def log_message(self,*args):pass
@@ -22,11 +23,12 @@ def visit(b,time,day=DAY,width=390,lang='ko',zone='Asia/Tokyo',offline=False):
     p.on('pageerror',lambda e:p.errors.append(str(e)))
     p.clock.set_fixed_time(jst(time,day));p.goto(url+lang);p.wait_for_selector('.welcome')
     return p
-def answer(p,age=2,base='',end='',land='',takeoff='',finish=True):
+# These checks are about today, also late in the evening: today is picked. choose=False takes what the app suggests.
+def answer(p,age=2,base='',end='',land='',takeoff='',finish=True,choose=True):
     p.click('[data-start]')
     p.click('.ask label:has(>[name=kids][value="0"])' if age is None else f'.ask label:has(>[name=age][value="{age}"])')
     p.click('[data-next-question]')
-    if end:p.fill('#tripEnd',end)
+    if choose:pick_dates(p,p.evaluate('today'),end or None)
     if base:p.select_option('#askBase',base)
     if land or takeoff:p.click('.ask details summary')
     if land:p.select_option('#askLand',land)
@@ -61,7 +63,7 @@ def forty(time):
                 text=p.inner_text('.tripcard')
                 if time in ('11:30','15:30'):assert s['ids'] and s['next'] and p.locator('.next [data-place]').count(),case
                 if not s['ids']:
-                    assert '갈 수 있는 곳이 없어요' in text and p.locator('.tripcard [data-portal]').count() and '내일 일정 만들기' in text,case
+                    assert '갈 수 있는 곳이 없어요' in text and p.locator('.tripcard .now [data-sos]').count() and not p.locator('.tripcard [data-portal]').count() and '내일 일정 만들기' in text,case
                     assert p.evaluate('Object.keys(days).length')==1,case # tomorrow is not made until it is tapped
                 fits(p,case);seen+=1;done(p)
         b.close()
@@ -121,7 +123,7 @@ def ending():
         at(p,rows[-1][0]);s=ev(STATE);assert not s['next'] and '남은 방문지가 없어요' in p.inner_text('.next') and p.locator('.next a.primary').count()
         # After it the plan is over. It says so, offers the next step and rewrites nothing.
         at(p,'20:00');s=ev(STATE);assert not s['next'] and not s['from']
-        text=p.inner_text('.next');assert '오늘 일정 시간이 지났어요' in text and '내일 일정 만들기' in text and p.locator('.next [data-portal=near]').count()
+        text=p.inner_text('.next');assert '오늘 일정 시간이 지났어요' in text and '내일 일정 만들기' in text and p.locator('.tripcard .now [data-sos]').count()==1
         assert ev("JSON.stringify(days)")==saved and ev('dayProgress().done.length')==0
         p.reload();p.wait_for_selector('.tripcard');assert ev("JSON.stringify(days)")==saved and not ev(STATE)['next']
         # Some done, one skipped: the next one is after the last visit, and it says what leaving now means.
@@ -178,9 +180,85 @@ def moving():
         assert ev("JSON.parse(parseBackup(JSON.stringify(makeBackup()))['tabion.v1']).plan.from")=='10:10' and ev("restore({start:'10:00'}).from")=='' and ev("restore({from:'25:00'}).from")=='';done(p)
         # Before the trip: at most three facts to check again on the day, each with somewhere to go.
         p=visit(b,'09:00','2027-06-15');p.click('[data-start]');p.click('.ask label:has(>[name=age][value="1"])');p.click('[data-next-question]')
-        p.fill('#tripStart','2027-06-16');p.click('[data-next-question]');p.click('[data-next-question]');p.wait_for_selector('.tripcard')
+        pick_dates(p,'2027-06-16');p.click('[data-next-question]');p.click('[data-next-question]');p.wait_for_selector('.tripcard')
         box=p.locator('.tripcard section:has-text("가기 전에 확인할 것")');n=box.locator('li').count();assert 1<=n<=3 and box.locator('li :is(a,button)').count()==n;done(p)
         b.close()
+
+# The app's own suggestion: whenever the family first opens it, the first result has somewhere to go.
+def opening(time):
+    with sync_playwright() as pw:
+        b=pw.chromium.launch()
+        for age in (0,1,2):
+            p=visit(b,time);answer(p,age,choose=False,finish=False);late=p.evaluate('ask.late')
+            p.click('[data-back-question]');note=p.inner_text('#calNote');assert late==('내일부터 짤게요' in note) and late==(p.evaluate('plan.date')!=DAY),(time,age,note)
+            p.click('[data-next-question]');p.click('[data-next-question]');p.wait_for_selector('.tripcard')
+            assert p.evaluate("withPlan(restore(Object.values(days)[0]),()=>recommend().stops.length)")>0,(time,age)
+            if time=='21:30':assert late,age
+            if time in ('11:30','15:30'):assert not late,(time,age)
+            done(p)
+        # Today picked on purpose stays today, with the reason and tomorrow on offer.
+        if time=='21:30':
+            p=visit(b,time);p.click('[data-start]');p.click('.ask label:has(>[name=age][value="1"])');p.click('[data-next-question]')
+            assert p.locator('.edge').get_attribute('data-pick')=='2027-01-15';p.click(f'[data-pick="{DAY}"]');assert '내일부터' not in p.inner_text('.cal')
+            p.select_option('#askBase','okura');p.click('[data-back-question]');p.click('[data-next-question]');assert p.locator('.edge').get_attribute('data-pick')==DAY
+            p.click('[data-next-question]');p.click('[data-next-question]');p.wait_for_selector('.tripcard')
+            assert p.evaluate('Object.keys(days).join()')==DAY and '갈 수 있는 곳이 없어요' in p.inner_text('.tripcard') and p.locator('.tripcard .primary').inner_text()=='내일 일정 만들기';done(p)
+        b.close()
+
+# The dates the family picked are the dates it gets.
+def dates():
+    with sync_playwright() as pw:
+        b=pw.chromium.launch();plus=lambda p,n:p.evaluate('n=>addDays(today,n)',n)
+        for first,last,n in ((3,3,1),(3,5,3),(30,43,14),(3,17,14),(3,40,14)):
+            p=visit(b,'10:00');p.click('[data-start]');p.click('.ask label:has(>[name=age][value="1"])');p.click('[data-next-question]')
+            pick_dates(p,plus(p,first),plus(p,last));want=[plus(p,first),plus(p,first+n-1)];shown=lambda:p.evaluate('[plan.date,ask.end]')
+            text=p.inner_text('.calHead');assert shown()==want and f'{n}일' in text and p.evaluate('d=>md(d)',want[1]) in text and ('최대 14일' in text)==(last-first>=14),(first,last,text)
+            assert p.evaluate("(document.activeElement.dataset.pick)")==want[1]
+            p.click('[data-next-question]');p.click('[data-back-question]');assert shown()==want
+            p.click('[data-back-question]');p.click('[data-next-question]');assert shown()==want # back to who is going, and on
+            for code in ('3','1'):p.click('[data-menu]');p.select_option('#lang',code);p.click('[data-menu-close]');assert shown()==want
+            p.click('[data-next-question]');p.click('[data-next-question]');p.wait_for_selector('.tripcard');keys='Object.keys(days).sort()'
+            got=p.evaluate(keys);assert got[0]==want[0] and got[-1]==want[1] and len(got)==n,got
+            p.wait_for_function('!settling&&depth()===layers()');p.reload();p.wait_for_selector('.tripcard');assert p.evaluate(keys)==got and not p.locator('.ask').count();done(p)
+        # One tap and Next is one day. A tap before the first day starts again. The past and what lies beyond the last date cannot be picked.
+        p=visit(b,'10:00');p.click('[data-start]');p.click('.ask label:has(>[name=kids][value="0"])');p.click('[data-next-question]')
+        p.click(f'[data-pick="{plus(p,6)}"]');p.click(f'[data-pick="{plus(p,2)}"]');assert p.evaluate('[plan.date,ask.end,ask.open]')==[plus(p,2),plus(p,2),True]
+        assert p.locator(f'[data-pick="{plus(p,-1)}"]').is_disabled() and p.locator('[data-week="-28"]').is_disabled()
+        ratio=p.evaluate("getComputedStyle(document.querySelector('[data-pick]:disabled')).color");assert ratio=='rgb(91, 102, 115)',ratio
+        assert p.evaluate("(()=>{const w=ask.week;ask.week=weekStart(lastDate());render();const x=[document.querySelector('[data-week=\"28\"]').disabled,document.querySelector(`[data-pick=\"${addDays(lastDate(),1)}\"]`)?.disabled??true];ask.week=w;render();return x})()")==[True,True]
+        p.click(f'[data-pick="{plus(p,2)}"]');assert not p.evaluate('ask.open') # the same day twice: one day
+        # Keyboard only, across the edge of the four weeks.
+        p.focus('.calGrid [tabindex="0"]');assert p.evaluate('document.activeElement.dataset.pick')==plus(p,2)
+        for key in ['ArrowLeft']*5:p.keyboard.press(key)
+        assert p.evaluate('document.activeElement.dataset.pick')==DAY # not into the past
+        for key in ['ArrowDown']*5+['ArrowRight']:p.keyboard.press(key)
+        assert p.evaluate('document.activeElement.dataset.pick')==plus(p,36) and p.locator('.calGrid [tabindex="0"]').count()==1
+        p.keyboard.press('Enter');p.keyboard.press('ArrowRight');p.keyboard.press('Enter')
+        names=p.locator('.edge').evaluate_all('l=>l.map(b=>b.getAttribute("aria-label"))');assert '시작' in names[0] and '끝' in names[-1] and '(' in names[0],names
+        want=p.evaluate('[plan.date,ask.end]');assert want==[plus(p,36),plus(p,37)];p.click('[data-next-question]');p.click('[data-next-question]');p.wait_for_selector('.tripcard')
+        assert p.evaluate('[Object.keys(days).sort()[0],Object.keys(days).sort().at(-1),plan.kids]')==[*want,False];done(p)
+        # Midnight on question 2: what was picked for a later day stays.
+        p=visit(b,'23:58');answer(p,2,choose=False,finish=False);p.click('[data-back-question]');pick_dates(p,'2027-01-16','2027-01-18');at(p,'00:01','2027-01-15')
+        p.evaluate('refreshDay()');assert p.evaluate('[plan.date,ask.end,today]')==['2027-01-16','2027-01-18','2027-01-15'];done(p)
+        b.close()
+
+# A favourite activity goes to every day of the trip and never costs a day its visits.
+def likes(age):
+    with sync_playwright() as pw:
+        b=pw.chromium.launch();plain=None
+        for key in ('any','play','park','art','sea','rain'):
+            p=visit(b,'09:00');answer(p,age,'hakatagreen',end='2027-01-16',finish=False)
+            assert p.locator('[name=interest]').count()==6 and p.locator('[name=interest]:checked').input_value()=='any'
+            if key!='any':p.click(f'.ask label:has(>[value="{key}"])')
+            p.click('[data-next-question]');p.wait_for_selector('.tripcard');got=p.evaluate("Object.values(days).map(d=>[d.interest,(d.kept||[]).length])")
+            if key=='any':plain=got
+            assert len(got)==3 and all(n or not m for (_,n),(_,m) in zip(got,plain)) and all(i in (key,'any') for i,_ in got),(key,got)
+            done(p)
+        # A day the activity would leave empty is planned as a mix, and says so.
+        p=visit(b,'09:00');answer(p,age,'hakatagreen',end='2027-01-16',finish=False);p.click('.ask label:has(>[value="sea"])')
+        p.evaluate("()=>{const real=recommend;recommend=()=>plan.interest==='sea'&&plan.date==='2027-01-15'?{...real(),stops:[]}:real()}")
+        p.click('[data-next-question]');p.wait_for_selector('.tripcard');assert p.evaluate("Object.values(days).map(d=>d.interest)")==['sea','any','sea'] and p.evaluate("days['2027-01-15'].kept.length")
+        assert '1월 15일' in p.inner_text('#status') and '골고루' in p.inner_text('#status');done(p);b.close()
 
 def screens(lang):
     with sync_playwright() as pw:
@@ -203,7 +281,7 @@ def offline():
         p.context.set_offline(True);p.reload();p.wait_for_selector('.next');p.click('.now [data-tired]');p.click('dialog [data-tired=next]')
         assert p.evaluate("!navigator.onLine&&recommend().stops.length===1");done(p);b.close()
 
-jobs=[(forty,'11:30'),(forty,'15:30'),(forty,'18:30'),(forty,'21:30'),(edges,),(ending,),(moving,),(offline,)]+[(screens,l) for l in ('ja','ko','en','zh')]
+jobs=[(forty,'11:30'),(forty,'15:30'),(forty,'18:30'),(forty,'21:30'),(edges,),(ending,),(moving,),(offline,),(dates,)]+[(opening,t) for t in ('11:30','15:30','18:30','21:30')]+[(likes,a) for a in (0,1,2)]+[(screens,l) for l in ('ja','ko','en','zh')]
 with ThreadPoolExecutor(6) as pool:
     results=[(f[0].__name__,pool.submit(*f)) for f in jobs]
     failed=[(n,r.exception()) for n,r in results if r.exception()]

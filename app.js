@@ -58,6 +58,8 @@ function refreshDay(at){
  if(!entered){
   // Midnight passed during the questions. Flights belong to the date that is over.
   if(plan.date<date){if(ask.end<date){ask.end=date;ask.takeoff=''}plan.date=date;ask.land=''}
+  ask.late=false
+  if(ask.step===2&&view!==1&&!document.querySelector('dialog[open]'))render()
   return
  }
  if(view===3)openToday()
@@ -937,7 +939,9 @@ const stayOptions=empty=>`<option value="">${tr(empty)}</option>
  <optgroup label="${tr('宿|숙소|Stays')}">${lodgings.map(h=>`<option value="${h.id}" ${plan.base===h.id?'selected':''}>${name(h)}</option>`).join('')}</optgroup>`;
 const check=(key,label)=>`<label class="check"><input type="checkbox" name="${key}" ${plan[key]?'checked':''}><span>${tr(label)}</span></label>`;
 const buggyLabel='ベビーカーを使います|유모차를 가져가요|We bring a stroller|携带婴儿车';
-const partyField=()=>`<fieldset><legend>${tr('旅のメンバー|여행 구성|Travellers|同行人员')}</legend><div class="segments party">${segment('kids',1,tr('子どもと|아이와 함께|With kids|带孩子'),plan.kids)}${segment('kids',0,tr(soloLabel),!plan.kids)}</div></fieldset>`;
+// The first question asks the same in its title, so there the name is for screen readers only.
+const partyLabel='旅のメンバー|여행 구성|Travellers|同行人员';
+const partyField=quiet=>`<fieldset ${quiet?`aria-label="${tr(partyLabel)}">`:`><legend>${tr(partyLabel)}</legend>`}<div class="segments party">${segment('kids',1,tr('子どもと|아이와 함께|With kids|带孩子'),plan.kids)}${segment('kids',0,tr(soloLabel),!plan.kids)}</div></fieldset>`;
 // The midday break is a nap with children and a rest without them.
 const napWords={
  start:['お昼寝の開始|낮잠 시작|Nap starts','休む時刻|쉬는 시각|Rest starts|开始休息'],
@@ -1313,7 +1317,6 @@ function wordChips(query){
 let searchTerm=''
 const escapeText=t=>t.replaceAll('&','&amp;').replaceAll('"','&quot;').replaceAll('<','&lt;').replaceAll('>','&gt;')
 document.addEventListener('input',e=>{
- if(e.target.id==='guestName')nickname=e.target.value.trim().slice(0,12)
  if(e.target.id!=='findPlace'||e.isComposing)return
  const pos=e.target.selectionStart
  pageNo=0;searchTerm=e.target.value
@@ -1681,9 +1684,12 @@ function editAction(d){
 function show(p){
  screen={key:'place:'+p.id,fn:()=>show(p)}
  if(p.type==='hotel')return showHotel(p)
- const medical=p.type==='medical',href='https://www.google.com/maps/dir/?api=1&destination='+encodeURIComponent(p.names[0]+' 福岡');
+ const medical=p.type==='medical',from=nearPoint(),visit=p===from||entered&&plan.date!==today&&!sos?null:withPlan({...plan,date:today},()=>visitNow(p,from?legInfo(from,p).min:0));
+ // Closed for today: say so first, with the next opening, and put a place that can be used now ahead of the way there.
+ const over=visit?.state==='closed'&&visit.status!=='early',need=sos?.need||careKeys().find(k=>level(p,k)>0)||careKeys()[0];
+ const href='https://www.google.com/maps/dir/?api=1&destination='+encodeURIComponent(p.names[0]+' 福岡');
  familyDialog(name(p),`${lang?`<p lang="ja">${p.names[0]}</p>`:''}${photo(p)}${activity(p)}${familyNote(p)}
- ${hoursPanel(p)}${closed(p)?`<p class="warn">${tr(closedText)}</p>`:''}
+ ${over?`<p class="warn"><b>${tr('いま行っても閉まっています。|지금 가면 닫혀 있어요.|It is closed if you go now.|现在去的话已关闭。')}</b> ${opensAt(p,visit)}</p>`:''}${hoursPanel(p)}${closed(p)?`<p class="warn">${tr(closedText)}</p>`:''}
  <div class="tools">${medical||!entered?'':`<button data-save="${p.id}" aria-pressed="${saved.has(p.id)}">${icon('heart')}${heartTitle(p.id)}</button>`}
  ${entered?`<button data-tips="${p.id}">${icon('edit')}${tr('旅のメモ|내 여행 메모|My travel notes')}</button>`:''}${showButton(p.id)}</div>
  <h3>${tr('設備|편의시설|Facilities|设施')}</h3><ul class="facts">${facts(p)}</ul>${medical?'':nearbyPanel(p)}
@@ -1695,7 +1701,7 @@ function show(p){
  <button data-build="${p.id}">${custom()?tr('コースに追加・編集|내 일정에 추가·편집|Add to my route'):tr('ここからコースを作る|여기서 새 일정 시작|Start a route here')}</button>
  <button data-focus="${p.id}">${plan.focus===p.id?tr('指定を解除|지정 해제|Unpin'):tr('ここを中心にプランを作る|이곳을 중심으로 일정 짜기|Plan around this place')}</button>
  ${(plan.kids?[11,1,14]:[16,18]).map(i=>`<button data-desk="${i}">${tr(deskCards[i][0])}</button>`).join('')}</div></details>`}${reportButton(p)}
- <div class="sheetFoot">${entered&&!medical&&!custom()&&!recommend().stops.includes(p)?`<button data-append="${p.id}">${icon('plus')}${tr('日程に追加|일정에 추가|Add to this day|加入当天行程')}</button>`:''}<a class="primary" target="_blank" rel="noopener" href="${href}">${icon('route')}${tr('経路検索|길찾기|Directions')}</a></div>`)
+ <div class="sheetFoot">${entered&&!medical&&!custom()&&!recommend().stops.includes(p)?`<button data-append="${p.id}">${icon('plus')}${tr('日程に追加|일정에 추가|Add to this day|加入当天行程')}</button>`:''}${over?`<a class="button" target="_blank" rel="noopener" href="${href}">${icon('route')}${tr('経路検索|길찾기|Directions')}</a><button class="primary" data-sos="${need}">${tr('いま使える所|지금 갈 곳 찾기|Open now nearby|找现在可用的')}</button>`:`<a class="primary" target="_blank" rel="noopener" href="${href}">${icon('route')}${tr('経路検索|길찾기|Directions')}</a>`}</div>`)
  current=p
 }
 // "Need it now": from where the family is, the nearest listed places with that facility,
@@ -1731,25 +1737,26 @@ function nearPanel(){
 }
 // Shops confirmed on an official store page, kept apart from the map candidates nobody has checked.
 // "Sells baby goods" is all the page says: never stock or sizes.
-function shopRows(here,list){
+function shopRows(here,list,openFirst){
  const all=evidence.shops;if(!all)return '';
  const day=new Date(today+'T00:00:00Z').getUTCDay(),now=nowJST(),md=today.slice(5);
  const newYear=md>='12-31'||md<='01-03';
- const pin=s=>({...s,type:'pin',address:''});
+ const pin=s=>({...s,type:'pin',address:''}),hoursOf=s=>day===0||day===6||jpDays.has(today)?s.weekend:s.weekday;
+ const isOpen=s=>{const [a,b]=hoursOf(s).split('-').map(mins);return !s.closed.includes(today)&&now>=a&&now<b};
  const nearest=(list,n)=>here?list.sort((a,b)=>distance(here,a)-distance(here,b)).slice(0,n):list.sort(byArea);
  const card=`<button data-desk="10">${icon('info')}${tr(deskCards[10][0])} · 日本語</button>`;
  const state=s=>{
-  const hours=day===0||day===6||jpDays.has(today)?s.weekend:s.weekday,[a,b]=hours.split('-').map(mins);
+  const hours=hoursOf(s);
   return tr('今日|오늘|Today|今天')+' · '+(s.closed.includes(today)?tr('休業|휴업|Closed|停业'):hours+' · '+
    (newYear?tr('年末年始の営業時間は要確認|연말연시 영업시간 재확인|Check New Year hours|年末年初营业时间请确认'):
-    now>=a&&now<b?tr('営業中|영업 중|Open now|营业中'):tr('営業時間外|영업 시간 아님|Closed now|非营业时间')));
+    isOpen(s)?tr('営業中|영업 중|Open now|营业中'):tr('営業時間外|영업 시간 아님|Closed now|非营业时间')));
  };
  const row=s=>`<div class="sosRow"><p><b>${name(s)}</b> · ${here?tr('直線 |직선 |Direct ')+km(distance(here,s)*1000):areaName(areaOf(s))}</p>
   <small>${s.weekday?state(s):tr('おむつ販売は未確認|기저귀 판매 미확인|Diaper sales not confirmed|尿布销售未确认')}</small>
   ${s.weekday?`<small>${tr('ベビー用品の取扱い（公式の店舗案内）|베이비용품 취급 (공식 매장 안내)|Sells baby goods (official store page)|销售婴儿用品（官方门店信息）')} · ${tr('確認 |확인 |Checked ')}${s.at}</small>`:''}
   <div class="sosLinks"><a target="_blank" rel="noopener" href="${directions(here,s)}">${icon('route')}${tr('経路|길찾기|Directions')} ↗</a>${s.weekday?`<a target="_blank" rel="noopener" href="${s.source}">${tr('店舗案内|매장 안내|Store page|门店信息')} ↗</a>${card}`:''}</div></div>`;
  const other=here&&!list?nearest(all.other.map(([lat,lon,id,names])=>pin({id,names,point:[lat,lon]})),3):[];
- return `<h3>${tr('公式の店舗案内で確認した店|공식 매장 안내로 확인한 곳|Confirmed on the store page|已通过官方门店信息确认')}</h3>${nearest((list||all.checked).map(pin),list?99:3).map(row).join('')}
+ return `<h3>${tr('公式の店舗案内で確認した店|공식 매장 안내로 확인한 곳|Confirmed on the store page|已通过官方门店信息确认')}</h3>${(openFirst?nearest(all.checked.map(pin),99).sort((a,b)=>isOpen(b)-isOpen(a)).slice(0,here?3:99):nearest((list||all.checked).map(pin),list?99:3)).map(row).join('')}
  <small>${tr('在庫とサイズは確認していません。お店で聞いてください。|재고와 사이즈는 확인하지 않았어요. 매장에 물어보세요.|Stock and sizes are not checked. Ask the store.|未确认库存和尺码，请向门店询问。')}</small>
  ${other.length?`<h3>${tr('地図にある店（販売は未確認）|지도에 있는 가게 (판매 미확인)|From map data (sales not confirmed)|地图上的店铺（未确认是否销售）')}</h3>${other.map(row).join('')}<small><a target="_blank" rel="noopener" href="${all.source}">© OpenStreetMap ↗</a> · ${all.at}</small>`:''}`;
 }
@@ -1834,24 +1841,29 @@ function hereSelect(stops,cur,stays=false){
  ${group('その他の登録スポット|그 밖의 등록 장소|Other listed places',rest.filter(p=>!moves(p)).map(p=>opt(p)))}</select></label>
  <small class="how">${tr(howText[cur.how])}</small>`;
 }
+// Where the family can check the hours themselves.
+const hoursLink=p=>{const url=[dayInfo(p,plan.date).source?.source,p.urls?.[0]].find(u=>u?.startsWith('https:'));return url?`<a target="_blank" rel="noopener" href="${url}">${tr('時間を確認|운영 시간 확인|Check hours|确认时间')} ↗</a>`:''};
 function sosView(){
  if(!entered&&plan.date!==today)return withPlan({...plan,date:today},sosView);
  const kept={...sos,message:''};screen={key:'sos',fn:()=>{sos=kept;sosView()}};
  const stops=tripStops(),cur=nearStop(stops),here=cur.p,base=realBase(),need=sosNeeds[sos.need],k=need?.[2],tag=Object.hasOwn(tags,k||'');
- const go=p=>here?legInfo(here,p):{min:0,m:0},fits=p=>!ageBlocked(p)&&!strollerBlocked(p)&&(!plan.rain||rainReady(p)),open=p=>!ageBlocked(p)&&!strollerBlocked(p)&&!closed(p)&&nearAvailable(p,go(p).min,k==='s'?'loan':'visit')&&(!plan.rain||rainReady(p));
+ const go=p=>here?legInfo(here,p):{min:0,m:0},fits=p=>!ageBlocked(p)&&!strollerBlocked(p)&&(!plan.rain||rainReady(p)),at=p=>visitNow(p,go(p).min,k==='s'?'loan':'visit'),open=p=>fits(p)&&at(p).state!=='closed';
  const near=list=>here?list.sort((a,b)=>go(a).m-go(b).m):list.sort(byArea);
- // Late at night nothing may be open. The places are still shown, with their hours, and the sheet says so.
- const listed=k?Object.values(db).filter(needPlaces[k]):sos.need==='play'&&!here&&!plan.rain?Object.values(db).filter(needPlaces.play):[],now=listed.filter(open),shut=!now.length&&listed.length,found=near(shut?listed.filter(fits):now);
- const groups=k||found.length?here?[['近い順|가까운 순|Nearest first|由近到远',tag?closest(found,k,5):found.slice(0,5)]]:[1,2,3,4,5,9].map(n=>[areas[n]||'その他の地域|그 밖의 지역|Elsewhere|其他地区',found.filter(p=>areaOf(p)===n)]):
+ // Open places and places whose hours nobody has confirmed come by distance, each marked, so the family can check and go.
+ // Closed ones are folded below with their next opening, and unfolded when there is nothing else.
+ const listed=(k?Object.values(db).filter(needPlaces[k]):sos.need==='play'&&!here&&!plan.rain?Object.values(db).filter(needPlaces.play):[]).filter(fits),found=near(listed.filter(open)),shut=near(listed.filter(p=>!open(p)));
+ const nearest=()=>{const top=tag?closest(found,k,5):found.slice(0,5),sure=top.some(p=>at(p).state==='open')?null:found.find(p=>at(p).state==='open');return near(sure?[...top,sure]:top)};
+ const groups=k||found.length?here?[['近い順|가까운 순|Nearest first|由近到远',nearest()]]:[1,2,3,4,5,9].map(n=>[areas[n]||'その他の地域|그 밖의 지역|Elsewhere|其他地区',found.filter(p=>areaOf(p)===n)]):
   sos.need==='rain'?[['屋内スポット|실내 장소|Indoor places',near(Object.values(db).filter(p=>rainReady(p)&&open(p)&&p.type!=='medical'&&(!plan.mustR||level(p,'r')===2)&&(!plan.mustN||level(p,'n')===2))).slice(0,here?3:12)]]:[];
  // Playgrounds, seats and toilets come from map data, listed apart from the checked places.
  const mapped=Object.hasOwn(spotKinds,sos.need)&&!(sos.need==='play'&&plan.rain)?spotRows(sos.need,here):'';
  const row=p=>`<div class="sosRow"><button data-place="${p.id}"><b>${name(p)}</b><span>${!here?tr(categories[categoryOf(p)]||categories.food):p===here?tr('いまいる場所|지금 있는 곳|You are here'):
   `${go(p).walking?tr('徒歩|도보|Walk'):tr('交通機関|대중교통|Transit')} ${tr(about)}${go(p).min}${tr(perMin)} · ${km(go(p).m)}${go(p).line?tr('（直線推定）| (직선 추정)| (straight-line est.)'):''}`}</span></button>
-  ${tag?facilityUse(p,k):k==='water'?`<small>${tr(p.extra.water.note)}${p.extra.water.s==='cond'?' · '+tr(condition):''}</small>`:''}<small>${hoursLabel(p)}</small>
+  <small>${openBadge(at(p).state)} ${at(p).status==='unknown'?'':at(p).state==='closed'&&opensAt(p,at(p))||hoursLabel(p,at(p).date)}</small>
+  ${tag?facilityUse(p,k):k==='water'?`<small>${tr(p.extra.water.note)}${p.extra.water.s==='cond'?' · '+tr(condition):''}</small>`:''}
   <span class="badges">${badges(p)}</span>
-  <div class="sosLinks">${p===here?'':`<a target="_blank" rel="noopener" href="${directions(here,p)}">${icon('route')}${tr('経路|길찾기|Directions')} ↗</a>`}
-  ${stops.includes(p)||!entered?'':`<button data-insert="${p.id}">${icon('plus')}${tr('次の行き先にする|다음 방문지로 넣기|Visit next')}</button>`}</div></div>`;
+  <div class="sosLinks">${p===here||at(p).state==='closed'?'':`<a target="_blank" rel="noopener" href="${directions(here,p)}">${icon('route')}${tr('経路|길찾기|Directions')} ↗</a>`}
+  ${at(p).state==='open'?'':hoursLink(p)}${stops.includes(p)||!entered||at(p).state==='closed'?'':`<button data-insert="${p.id}">${icon('plus')}${tr('次の行き先にする|다음 방문지로 넣기|Visit next')}</button>`}</div></div>`;
  const baseKind=lodgings.some(h=>h.id===plan.base)?tr('宿|숙소|Stay'):tr('出発・帰着地点|출발·귀가 지점|Start point');
  const home=base?(base===here?`<p>${tr('いまいる場所が出発・帰着地点です。|지금 있는 곳이 출발·귀가 지점이에요.|You are at your start point.')}</p>`:
   `<a class="primary" target="_blank" rel="noopener" href="${directions(here,base)}">${icon('home')}${baseKind} · ${name(base)} · ${tr(about)}${go(base).min}${tr(perMin)} ↗</a><small>${tr(estimate)}</small>`):
@@ -1866,7 +1878,7 @@ function sosView(){
  ${helpLinks()}<div class="sosLinks"><button data-directory="medical">${icon('sos')}${tr(categories.medical)}</button><button data-desk>${icon('care')}${tr('お願いカード|직원 요청 카드|Ask staff|求助卡')}</button><button data-directory="all">${icon('search')}${tr('言葉で探す|검색하기|Search|搜索')}</button></div>
  <div class="sosChoices">${Object.entries(sosNeeds).filter(([k])=>(plan.kids||!['n','d','play','shop','water'].includes(k))&&(k!=='finish'||stops.length)&&(k!=='home'||entered||base)).map(([key,[ic,s]])=>`<button data-need="${key}" aria-pressed="${sos.need===key}">${icon(ic)}${tr(s)}</button>`).join('')}</div>
  <div role="status">${sos.message}</div>
- ${sos.need==='home'?home:sos.need==='finish'?finish:sos.need==='shop'?shopRows(here):(shut&&found.length?`<p class="warn">${tr('いま開いている場所は見つかりません。営業時間を確認してください。|지금 여는 곳을 찾지 못했어요. 이용시간을 확인해 주세요.|Nothing seems open now. Check the hours.|没有找到正在开放的地点，请确认开放时间。')}</p>`:'')+groups.map(([title,list])=>list.length?`<h3>${tr(title)}</h3>${list.map(row).join('')}`:'').join('')+mapped||(sos.need?`<p class="warn">${tr('条件に合う登録スポットが確認できません。|조건에 맞는 등록 장소를 확인하지 못했어요.|No listed place confirmed for this.')}</p>`:'')}
+ ${sos.need==='home'?home:sos.need==='finish'?finish:sos.need==='shop'?shopRows(here,null,true):(shut.length&&!found.length?`<p class="warn">${tr('いま開いている場所は見つかりません。営業時間を確認してください。|지금 여는 곳을 찾지 못했어요. 이용시간을 확인해 주세요.|Nothing seems open now. Check the hours.|没有找到正在开放的地点，请确认开放时间。')}</p>${homeLink(here,base,'button')}`:'')+groups.map(([title,list])=>list.length?`<h3>${tr(title)}</h3>${list.map(row).join('')}`:'').join('')+mapped+(shut.length?`<details class="more" ${found.length?'':'open'}><summary>${tr('いま閉まっている所|지금은 닫힌 곳|Closed now|现在未开放')} · ${shut.length}</summary><div>${(here?shut.slice(0,5):shut).map(row).join('')}</div></details>`:'')||(sos.need?`<p class="warn">${tr('条件に合う登録スポットが確認できません。|조건에 맞는 등록 장소를 확인하지 못했어요.|No listed place confirmed for this.')}</p>`:'')}
  ${k?`<small>${tr('設備が未確認の場所は表示しません。現地の案内もご確認ください。|시설이 미확인인 곳은 보여 주지 않아요. 현장 안내도 확인하세요.|Places with unverified facilities are not shown. Check signs on site.')}</small>`:''}
  <small>${tr('登録スポットと事前計算の距離で探すのでオフラインでも使えます。営業状況は現地でご確認ください。|인터넷 없이도 주변 장소를 찾을 수 있어요. 운영 여부는 현장에서 확인하세요.|Uses listed places and pre-computed distances, so it works offline. Check opening on site.')}</small>`;
  openDialog();
@@ -1925,7 +1937,7 @@ const homeLink=(at,base,cls='primary')=>base&&base!==at?`<a class="${cls}" href=
 function restOfToday(again,main){
  const next=addDays(today,1)
  const tomorrow=leaving()?'':`<button ${main?'class="primary" ':''}data-day="${next}">${tr(days[next]?'明日の日程を見る|내일 일정 보기|See tomorrow|查看明天行程':'明日の日程を作る|내일 일정 만들기|Plan tomorrow|安排明天行程')}</button>`
- return `<div class="tools">${main?tomorrow:''}<button data-portal="${plan.kids?'near':'rest'}">${tr('近くの必要な設備|가까운 필요 시설|Facilities nearby|附近的所需设施')}</button>
+ return `<div class="tools">${main?tomorrow:''}${view===3?'':`<button data-sos="${careKeys()[0]}">${tr('近くの必要な設備|가까운 필요 시설|Facilities nearby|附近的所需设施')}</button>`}
  ${again?`<button data-fromnow>${tr('今からの日程を作り直す|지금부터 다시 짜기|Plan again from now|从现在重新安排')}</button>`:''}${main?'':tomorrow}</div>`
 }
 const isOver='今日の日程の時刻を過ぎました。|오늘 일정 시간이 지났어요.|Today’s plan is over.|今天行程的时间已过。';
@@ -2254,7 +2266,6 @@ document.addEventListener('change',e=>{
   else e.target.form.reportValidity();
  }
  if(['lang','startLang'].includes(e.target.id)){
-  if($('#guestName'))nickname=$('#guestName').value.trim().slice(0,12);
   lang=+e.target.value;
   if(location.protocol!=='file:'){const url=new URL(location.href);url.searchParams.set('lang',langs[lang]);setAddress(url)}
   if(entered)persist()
@@ -2357,7 +2368,9 @@ document.addEventListener('click',e=>{
  if(d.nextdate&&!days[d.nextdate]&&validDate(d.nextdate)){revise({date:d.nextdate,start:d.depart,from:'',flight:''});return goToTrip()}
  if(d.laterstart||'widearea'in d){revise(d.laterstart?setStart(d.laterstart):{area:0});return goToTrip()}
  if('settings'in d)return settingsView()
- if('nextQuestion'in d||'skipQuestion'in d||'backQuestion'in d||'addSibling'in d||'start'in d)return questionAction(d)
+ if('nextQuestion'in d||'backQuestion'in d||'addSibling'in d||'start'in d)return questionAction(d)
+ if(d.pick)return pickDate(d.pick)
+ if(d.week)return turnWeeks(+d.week)
  if('sheetback'in d)return stepBack()
  if(homeKeys.some(k=>k in d))return homeAction(d)
  if(d.copyday)return copyDay(d.copyday)
@@ -2466,7 +2479,7 @@ document.addEventListener('click',e=>{
   sos={need:'',message:''};return sosAction({need:'rain'})
  }
  if('findmap'in d){findMap=d.findmap==='1';return render()}
- if('sos'in d){sos={need:'',message:''};return sosView()}
+ if('sos'in d){sos={need:d.sos,message:''};return sosView()}
  if('share'in d)return shareInfo();
  if('summary'in d)return copyOut(daySummary(),copySummary,'下の文をコピーして送ってください。|아래 글을 복사해 보내 주세요.|Copy and send this text.|请复制下面的文字并发送。','要約をコピーしました|요약을 복사했어요|Summary copied|已复制摘要');
  if('tab'in d||'filter'in d){

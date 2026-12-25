@@ -246,7 +246,8 @@ function placeOptions(id,includeBases=false){
 function homePoint(){return db[dayProgress().here]||baseOf()||db.hakata}
 let entered=false,nickname=readLocal('guest.name').slice(0,12)
 // Step 0 is the start screen, 1 to 3 the questions. Nothing is stored and no route is worked out until they are answered.
-const ask={step:0,age:-1,second:false,end:'',nap:false,feed:null,land:'',takeoff:''}
+// dated: the family picked the dates. open: the next tap in the calendar sets the last day. late: nothing was left today. cut: over maxTrip.
+const ask={step:0,age:-1,second:false,end:'',nap:false,feed:null,land:'',takeoff:'',week:'',dated:false,open:false,late:false,cut:false}
 const nursing=()=>plan.kids&&(ask.feed??youngest()===0)
 const answered=()=>!plan.kids||ask.age>=0
 // Neutral until the traveller has said who is going.
@@ -254,28 +255,64 @@ const tripTitle=()=>entered&&plan.kids?tr('子どもと楽しむ福岡|아이와
 const napDefaults=()=>({napAt:'13:00',napMin:youngest()<2?90:0})
 function welcome(){
  return `<section class="welcome"><figure class="scene"><img src="place-ohori.webp" alt="" width="800" height="533">${mascot()}<figcaption>${photoSource('ohori')}</figcaption></figure>
- <h1 tabindex="-1">${tripTitle()}</h1>
- <p class="lead">${tr('3つだけ教えてください。休む時間まで考えた一日を作ります。|세 가지만 알려 주시면 쉬는 시간까지 챙긴 하루를 짜 드려요.|Answer three questions and get a day with time to rest.|只需三步，即可生成留有休息时间的一天。')}</p>
+ <h1 tabindex="-1">${tr('子どもと過ごす福岡の一日|아이와 함께하는 후쿠오카 하루|A day in Fukuoka with kids|带孩子玩福冈的一天')}</h1>
+ <p class="lead">${tr('年齢とお昼寝に合わせて日程を組み、授乳室やおむつもすぐ探せます。|나이와 낮잠에 맞춰 일정을 짜고, 수유실과 기저귀도 바로 찾아 드려요.|Plans that fit age and naps. Find nursing rooms and diapers right away.|按年龄和午睡安排行程，也能马上找到哺乳室和尿布。')}</p>
  ${baseOf()?`<p class="notice">${tr('出発地|출발 기준|Starting point|出发地')} · ${name(baseOf())}</p>`:''}
- <div class="pair"><label class="field">${tr('ニックネーム（任意）|닉네임 (선택)|Nickname (optional)')}<input id="guestName" value="${escapeText(nickname)}" maxlength="12" autocomplete="off" placeholder="${tr('例：ジウ家|예: 지우네|e.g. The Kims|例如：小雨一家')}"></label>
- <label class="field">${tr('言語|언어|Language|语言')}<select id="startLang">${langNames.map((l,i)=>`<option value="${i}" ${lang===i?'selected':''}>${l}</option>`).join('')}</select></label></div>
- <div class="askfoot"><button class="primary" data-start>${tr('旅を始める|여행 시작하기|Start planning')}${icon('chevron')}</button>
+ <label class="field">${tr('言語|언어|Language|语言')}<select id="startLang">${langNames.map((l,i)=>`<option value="${i}" ${lang===i?'selected':''}>${l}</option>`).join('')}</select></label>
+ <div class="askfoot"><button class="primary" data-start>${tr('はじめる|시작하기|Start|开始')}${icon('chevron')}</button>
  <button data-sos>${icon('sos')}${tr('授乳室・おむつ・病院をすぐ探す|수유실·기저귀·병원 바로 찾기|Find nursing, diapers or a doctor|马上找哺乳室、尿布、医院')}</button>
  <small>${tr('このブラウザにのみ保存されます。|여행 기록은 이 브라우저에만 저장돼요.|Your trips stay in this browser.')}</small></div></section>`
 }
+// The trip's dates: the first tap is the first day, the second the last. The app moves them only while nobody has picked any.
+const calDays=28,weekStart=d=>addDays(d,-dayOf(d))
+function suggestStart(){
+ if(ask.dated||ask.land||ask.takeoff||incoming)return
+ const free=withPlan(leaveNow({...familyOf(plan),date:today}),()=>recommend().stops.length)
+ plan.date=ask.end=free?today:addDays(today,1);ask.late=!free
+}
+function rangeCalendar(){
+ const start=plan.date,end=ask.end,n=(Date.parse(end)-Date.parse(start))/864e5+1
+ ask.week||=weekStart(start<addDays(weekStart(today),calDays)?today:start)
+ const from=ask.week,cells=Array.from({length:calDays},(_,i)=>addDays(from,i)),off=d=>d<today||d>lastDate()
+ const stop=cells.includes(end)?end:cells.find(d=>!off(d)),part=d=>(d===start?' · '+tr('開始|시작|Start|开始'):'')+(d===end?' · '+tr('終了|끝|End|结束'):'')
+ const note=ask.late?'今日は行ける所がなく、明日から組みます|오늘은 갈 수 있는 곳이 끝나서 내일부터 짤게요|Nothing fits today, so we start tomorrow|今天已没有可去的地方，从明天开始':
+  ask.cut?`最長${maxTrip}日のため、終了日を早めました|최대 ${maxTrip}일이라 끝나는 날을 줄였어요|${maxTrip} days at most, so the end moved up|最多${maxTrip}天，已提前结束日期`:
+  ask.open?'最終日を押してください。1日なら「次へ」|마지막 날을 누르세요. 하루면 "다음"|Tap the last day, or Next for one day|请点最后一天，只玩一天请点下一步':
+  '初日と最終日を順に押してください|시작하는 날과 마지막 날을 차례로 누르세요|Tap the first day, then the last|请先点第一天，再点最后一天'
+ return `<div class="cal"><div class="calHead"><p><b>${md(start)}${n>1?' – '+md(end):''} · ${n}${tr(n>1?'日間|일| days|天':'日間|일| day|天')}</b><small id="calNote">${tr(note)}</small></p>
+ <button data-week="${-calDays}" ${from<=today?'disabled':''} aria-label="${tr('前の4週間|이전 4주|Previous 4 weeks|前4周')}">${icon('back')}</button><button data-week="${calDays}" ${addDays(from,calDays)>lastDate()?'disabled':''} aria-label="${tr('次の4週間|다음 4주|Next 4 weeks|后4周')}">${icon('chevron')}</button></div>
+ <div class="calGrid" role="group" aria-label="${tr('旅行の日程|여행 기간|Trip dates|旅行日期')} · ${md(from)} – ${md(cells.at(-1))}">${cells.slice(0,7).map(d=>`<span aria-hidden="true">${weekName(d)}</span>`).join('')}${cells.map((d,i)=>`<button data-pick="${d}" ${d===start||d===end?'class="edge"':''} aria-pressed="${d>=start&&d<=end}" aria-label="${md(d)}${part(d)}" ${d===end?'aria-describedby="calNote"':''} tabindex="${d===stop?0:-1}" ${off(d)?'disabled':''}>${!i||d.endsWith('-01')?+d.slice(5,7)+'/':''}${+d.slice(8)}</button>`).join('')}</div></div>`
+}
+function pickDate(d){
+ if(d<today||d>lastDate())return
+ const second=ask.open&&d>=plan.date,last=addDays(plan.date,maxTrip-1)
+ ask.cut=second&&d>last
+ if(second)ask.end=ask.cut?last:d
+ else plan.date=ask.end=d
+ if(ask.end<ask.week)ask.week=weekStart(plan.date) // cut back to a day that is no longer on screen
+ Object.assign(ask,{open:!second,dated:true,late:false})
+ render();($(`[data-pick="${ask.end}"]`)||$(`[data-pick="${d}"]`)).focus({preventScroll:true})
+}
+function turnWeeks(n){ask.week=addDays(ask.week,n);render()}
+document.addEventListener('keydown',e=>{
+ const step={ArrowLeft:-1,ArrowRight:1,ArrowUp:-7,ArrowDown:7}[e.key],at=step&&e.target.dataset?.pick
+ if(!at)return
+ e.preventDefault()
+ const d=addDays(at,step),find=()=>$(`[data-pick="${d}"]`)
+ if(d<today||d>lastDate())return
+ if(!find())turnWeeks(Math.sign(step)*calDays)
+ $('.calGrid [tabindex="0"]').tabIndex=-1;find().tabIndex=0;find().focus()
+})
 function questions(){
  if(!ask.step)return welcome()
  ask.end||=plan.date
  const {step}=ask,ready=step>1||answered()
  const title=['旅のメンバーは？|누구와 여행하나요?|Who are you travelling with?|有哪些同行人员？','旅行はいつですか？|언제 여행하나요?|When is your trip?|什么时候旅行？',plan.kids?'お昼寝と授乳は？|낮잠과 수유는 어떤가요?|Naps and feeding?|午睡和喂奶情况？':'どんなペースがいいですか？|어떤 속도가 편한가요?|What pace suits you?|喜欢什么节奏？'][step-1]
- const later='後で入力|나중에 입력|Fill in later|稍后填写'
- const body=step===1?partyField()+(!plan.kids?'':`<fieldset><legend>${tr('お子さんの年齢|아이 나이|Child’s age')}</legend><div class="segments">${ages.map((a,i)=>segment('age',i,ageText(i),ask.age===i)).join('')}</div></fieldset>
- ${ask.second?`<fieldset><legend>${tr('もう一人の年齢|둘째 나이|Second child’s age|第二个孩子的年龄')}</legend><div class="segments">${ages.map((a,i)=>segment('sibling',i,ageText(i),plan.sibling===i)).join('')}</div></fieldset>`:''}
- <button data-add-sibling aria-pressed="${ask.second}">${icon(ask.second?'minus':'plus')}${tr(ask.second?'もう一人を外す|둘째 빼기|Remove second child|移除第二个孩子':'もう一人追加|둘째 추가|Add a second child|添加第二个孩子')}</button>
- ${check('buggy',buggyLabel)}`):step===2?`<div class="pair"><label class="field">${tr('開始日|시작일|First day|开始日期')}<input type="date" id="tripStart" required min="${today}" max="${lastDate()}" value="${plan.date}"></label>
- <label class="field">${tr('終了日|종료일|Last day|结束日期')}<input type="date" id="tripEnd" required min="${plan.date}" max="${addDays(plan.date,maxTrip-1)}" value="${ask.end}"></label></div>
- <label class="field">${tr('宿|숙소|Stays')}<select id="askBase">${stayOptions('まだ未定|아직 미정|Not decided yet|尚未决定')}</select></label>
- <button data-pickbase>${icon('pin')}${tr('地図で指定|지도에서 지정|Pick on map|在地图上指定')}</button>
+ const body=step===1?partyField(true)+(!plan.kids?'':`<fieldset><legend>${tr('お子さんの年齢|아이 나이|Child’s age')}</legend><div class="segments">${ages.map((a,i)=>segment('age',i,ageText(i),ask.age===i)).join('')}</div></fieldset>
+ ${ask.second?`<fieldset class="sibling"><legend>${tr('もう一人の年齢|둘째 나이|Second child’s age|第二个孩子的年龄')}</legend><div class="segments">${ages.map((a,i)=>segment('sibling',i,ageText(i),plan.sibling===i)).join('')}</div></fieldset>`:''}
+ <div class="also"><button data-add-sibling>${icon(ask.second?'minus':'plus')}${tr(ask.second?'もう一人を外す|둘째 빼기|Remove second child|移除第二个孩子':'もう一人追加|둘째 추가|Add a second child|添加第二个孩子')}</button>
+ ${check('buggy',buggyLabel)}</div>`):step===2?`${rangeCalendar()}
+ <div class="stayrow"><label class="field">${tr('宿|숙소|Stays')}<select id="askBase">${stayOptions(plan.kids&&plan.napMin?'まだ未定 · 午後は空けます|아직 미정 · 오후는 비워 둠|Not decided · free afternoon|尚未决定 · 下午留空':'まだ未定|아직 미정|Not decided yet|尚未决定')}</select></label><button data-pickbase>${icon('pin')}${tr('地図|지도|Map|地图')}</button></div>
  <details class="more" ${ask.land||ask.takeoff?'open':''}><summary>${tr('飛行機の時刻がわかります|항공 시각을 알아요|I know my flight times|我知道航班时间')}</summary>
  <div class="pair"><label class="field">${tr('福岡に到着する時刻|후쿠오카 도착 시각|Landing in Fukuoka|到达福冈时间')}<select id="askLand">${timeOptions(ask.land,360,1790,10,'未定|미정|Not set|未定')}</select></label>
  <label class="field">${tr('福岡を出発する時刻|후쿠오카 출발 시각|Take-off from Fukuoka|离开福冈时间')}<select id="askTakeoff">${timeOptions(ask.takeoff,360,1790,10,'未定|미정|Not set|未定')}</select></label></div>
@@ -283,10 +320,11 @@ function questions(){
  `${plan.kids?'':check('short','移動を少なく（最大2か所）|짧은 일정 (최대 2곳)|Short trip (up to 2 stops)')+check('pause','2か所ごとに30分休憩|두 곳마다 30분 식사·휴식|30 min meal / rest after every two stops')}
  ${plan.kids||stayBase()?`<div class="pair"><label class="field">${who(...napWords.start)}<select id="askNapAt" ${plan.napMin?'':'disabled'}>${napTimes()}</select></label>
  <label class="field">${who(...napWords.length)}<select id="askNapMin">${napOptions()}</select></label></div>`:`<p>${tr('宿を選ぶと、途中で戻って休む時間も入れられます。|숙소를 정하면 중간에 돌아가 쉬는 시간도 넣을 수 있어요.|Once you choose a stay, you can add time to go back and rest.|确定住处后，还可以安排中途回去休息。')}</p>`}
- ${!plan.kids?'':`<fieldset><legend>${tr('授乳していますか？|수유하나요?|Are you nursing or bottle-feeding?|需要喂奶吗？')}</legend><div class="segments">${segment('nursing',1,tr('はい|네|Yes|是'),nursing())}${segment('nursing',0,tr('いいえ|아니요|No|否'),!nursing())}</div></fieldset>`}`
+ ${!plan.kids?'':`<fieldset><legend>${tr('授乳していますか？|수유하나요?|Are you nursing or bottle-feeding?|需要喂奶吗？')}</legend><div class="segments">${segment('nursing',1,tr('はい|네|Yes|是'),nursing())}${segment('nursing',0,tr('いいえ|아니요|No|否'),!nursing())}</div></fieldset>`}
+ <fieldset class="likes"><legend>${tr('好きなこと（任意）|좋아하는 활동 (선택)|Favourite activity (optional)|喜欢的活动（可选）')}</legend><div class="segments">${destinations.map(([k])=>k==='all'?'any':k).map(k=>segment('interest',k,tr(interests[k][0]),plan.interest===k)).join('')}</div></fieldset>`
  return `<section class="ask${step===1?' step1':''}"><div class="askhead"><button data-back-question aria-label="${tr('戻る|이전|Back')}">${icon('back')}</button><span class="plBar"><i style="width:${step/3*100}%"></i></span><span>${step} / 3</span></div>
  <div class="asker">${mascot()}<h1 tabindex="-1">${tr(title)}</h1></div>${step===1&&incoming?`<p>${tr('選んで次へ進むと、共有された日程が開きます。|고르고 다음을 누르면 공유받은 일정을 열어요.|Choose and tap Next to open the shared trip.|选择后点下一步，即可打开分享的行程。')}</p>`:''}<div class="askbody">${body}</div>
- <div class="askfoot">${step>1?`<button class="textlink" data-skip-question>${tr(later)}</button>`:''}<button class="primary" data-next-question ${ready?'':'disabled'}>${tr(step===3?'日程を作る|일정 만들기|Make my itinerary|生成行程':'次へ|다음|Next')}</button></div></section>`
+ <div class="askfoot">${step===1&&!incoming&&!ask.second?`<button class="textlink" data-tab="1">${tr('日程なしで見てみる|일정 없이 둘러보기|Browse without a plan|不安排行程，先看看')}</button>`:''}<button class="primary" data-next-question ${ready?'':'disabled'}>${tr(step===3?'日程を作る|일정 만들기|Make my itinerary|生成行程':'次へ|다음|Next')}</button></div></section>`
 }
 const maxTrip=14
 function answer(t){
@@ -302,13 +340,12 @@ function answer(t){
  if(t.name==='buggy')plan.buggy=t.checked
  if(['age','sibling'].includes(t.name)&&!ask.nap)Object.assign(plan,napDefaults())
  if(t.name==='nursing')ask.feed=t.value==='1'
- if(t.id==='tripStart'&&validDate(t.value)&&t.value>=today){
-  const end=$('#tripEnd'),last=addDays(t.value,maxTrip-1)
-  plan.date=t.value;ask.end=ask.end<t.value?t.value:ask.end>last?last:ask.end
-  end.min=t.value;end.max=last;end.value=ask.end
+ if(t.name==='interest')plan.interest=t.value
+ if(t.id==='askBase'){
+  const was=plan.date
+  plan.base=t.value;suggestStart()
+  if(plan.date!==was)render()
  }
- if(t.id==='tripEnd'&&validDate(t.value))ask.end=t.value
- if(t.id==='askBase')plan.base=t.value
  if(t.id==='askLand')ask.land=t.value
  if(t.id==='askTakeoff')ask.takeoff=t.value
  if(ask.step===2)checkFlight()
@@ -325,22 +362,17 @@ function checkFlight(){
  for(const id of ['askLand','askTakeoff'])$('#'+id).setCustomValidity(error?.[0]===id?tr(error[1]):'')
 }
 function questionAction(d){
- if('start'in d)nickname=$('#guestName').value.trim().slice(0,12)
  if('addSibling'in d){ask.second=!ask.second;if(!ask.second)plan.sibling=-1;if(!ask.nap)Object.assign(plan,napDefaults());return render()}
  if('backQuestion'in d)ask.step--
  else if('start'in d)ask.step=1
  else if(!answered())return
  else{
-  if('skipQuestion'in d){
-   if(ask.step===2){ask.end=today;ask.land=ask.takeoff='';Object.assign(plan,{date:today,base:requestedHotel&&!location.hash?requestedHotel.id:''})}
-   else{ask.nap=false;ask.feed=null;Object.assign(plan,napDefaults(),{short:false,pause:false})}
-  }else{
-   if(ask.step===2)checkFlight()
-   const wrong=[...document.querySelectorAll('.ask :is(input,select)')].find(el=>!el.checkValidity())
-   if(wrong){const box=wrong.closest('details');if(box)box.open=true;wrong.reportValidity();return}
-  }
+  if(ask.step===2)checkFlight()
+  const wrong=[...document.querySelectorAll('.ask :is(input,select)')].find(el=>!el.checkValidity())
+  if(wrong){const box=wrong.closest('details');if(box)box.open=true;wrong.reportValidity();return}
   if(ask.step===3)return finishQuestions()
   ask.step++
+  if(ask.step===2)suggestStart()
  }
  render();window.scrollTo(0,0);$('main h1').focus()
  if(ask.step===2&&incoming)sharedView()
@@ -350,7 +382,7 @@ function finishQuestions(){
  const at=new Date(),now=nowJST(at) // read once, so the date and the time belong together
  refreshDay(at)
  Object.assign(plan,{play:true,kept:null,again:null},plan.kids?{needs:nursing()?[...defaults.needs]:defaults.needs.filter(k=>k!=='n'),feed:nursing()||youngest()>1?180:0}:{needs:['r']})
- const first=plan.date
+ const first=plan.date,plain=[]
  // In date order: each day skips the places already stored for the days before it.
  for(let d=first;d<=ask.end;d=addDays(d,1))delete days[d]
  tripAhead=ask.end>first
@@ -359,6 +391,11 @@ function finishQuestions(){
   withPlan(day,()=>{
    const ids=recommend().stops.map(p=>p.id)
    if(ids.length)day.kept=ids
+  })
+  // A favourite activity never costs a day its visits.
+  if(!day.kept&&day.interest!=='any')withPlan({...day,interest:'any'},()=>{
+   const ids=recommend().stops.map(p=>p.id)
+   if(ids.length){Object.assign(day,{interest:'any',kept:ids});plain.push(d)}
   })
   days[d]=snapshot(day)
  }
@@ -369,8 +406,8 @@ function finishQuestions(){
   if(ids.some(id=>fitOf(db[id])===2))days[first].kept=ids
  })
  plan=restore(days[first]);entered=true
- if(nickname)writeLocal('guest.name',nickname)
  persist();goToTrip(3)
+ if(plain.length)statusMessage(plain.map(md).join(', ')+tr('は、選んだ活動に合う場所がなく「おまかせ」で組みました|에는 고른 활동에 맞는 곳이 없어 골고루 짰어요|: nothing matched your activity, so we planned a mix|没有符合所选活动的地点，已综合安排'))
 }
 function postcard(){
  const stops=recommend().stops

@@ -2,6 +2,7 @@
 import os, threading, json
 from http.server import ThreadingHTTPServer, SimpleHTTPRequestHandler
 from playwright.sync_api import sync_playwright
+from pick import pick_dates
 
 class Pages(SimpleHTTPRequestHandler):
     def log_message(self,*args): pass
@@ -60,11 +61,11 @@ with sync_playwright() as pw:
     click('[data-add-sibling]');assert ev('plan.sibling===-1&&plan.napMin===0')
     click('.ask .check');click('[data-next-question]')
     assert '2 / 3' in p.inner_text('.ask') and ev("localStorage.getItem('tabion.v1')")is None
-    p.fill('#tripEnd',ev('addDays(plan.date,2)'));p.select_option('#askBase','okura')
+    pick_dates(p,ev('plan.date'),ev('addDays(plan.date,2)'));p.select_option('#askBase','okura')
     click('[data-next-question]');click('[data-back-question]')
-    assert p.input_value('#askBase')=='okura' and p.input_value('#tripEnd')==ev('addDays(plan.date,2)')
+    assert p.input_value('#askBase')=='okura' and ev('ask.end===addDays(plan.date,2)') and p.locator('.calGrid [aria-pressed=true]').count()==3
     click('[data-back-question]');assert p.locator('.ask [name=age]:checked').input_value()=='3' and p.locator('[name=buggy]').is_checked()
-    click('[data-next-question]');click('[data-next-question]');click('[data-skip-question]')
+    click('[data-next-question]');click('[data-next-question]');click('[data-next-question]')
     assert ev("view===3&&plan.buggy&&plan.needs.includes('s')===defaults.needs.includes('s')&&plan.base==='okura'&&Object.keys(days).length===3&&plan.napMin===0")
     assert ev("Object.values(days).every(d=>d.age===3&&d.buggy&&d.base==='okura')")
     click('nav [data-tab="0"]')
@@ -92,7 +93,7 @@ with sync_playwright() as pw:
     click('[data-menu]');p.select_option('#lang','3');click('[data-menu-close]')
     assert ev('lang===3') and '福冈' in p.title()
     click('.ask label:has(>[name=age][value="1"])');click('[data-next-question]')
-    first=ev('addDays(today,5)');p.fill('#tripStart',first);p.fill('#tripEnd',first)
+    first=ev('addDays(today,5)');pick_dates(p,first)
     click('[data-next-question]');click('[data-next-question]');click('nav [data-tab="3"]')
     assert ev('plan.date')==first and p.locator('.packing [data-pl-check]').count() and not p.locator('.next,.now').count()
     p.locator('.packing [data-pl-check]').first.check();assert ev('planner.checks[0].done')
@@ -343,7 +344,7 @@ with sync_playwright() as pw:
         assert [r['d'] for r in rows]==sorted(r['d'] for r in rows)
         for r in rows:assert r['label']==('조건 있음' if r['cond'] else '이용 가능') and r['note'] and (r['women'] or not r['only']),r
         ev("id=>{setHere(id);sos={need:'n',message:''};sosView()}",base)
-        found=p.locator('.sosRow>[data-place]').evaluate_all('l=>l.map(b=>b.dataset.place)')
+        found=p.locator('.sosRow:not(.more *)>[data-place]').evaluate_all('l=>l.map(b=>b.dataset.place)')
         assert found[0]==first,(base,found)
         assert len(found) in (5,6) and ev("ids=>ids.some(id=>level(db[id],'n')===2)",found),found
         assert ev("ids=>ids.map(id=>legInfo(db[homePoint().id],db[id]).m).every((m,i,a)=>!i||a[i-1]<=m)",found)

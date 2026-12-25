@@ -2,6 +2,7 @@
 import os, threading
 from http.server import ThreadingHTTPServer, SimpleHTTPRequestHandler
 from playwright.sync_api import sync_playwright
+from pick import pick_dates
 
 class Pages(SimpleHTTPRequestHandler):
     def log_message(self,*args): pass
@@ -22,7 +23,7 @@ with sync_playwright() as pw:
     p.click('[data-start]')
     # 2-3 years, 2027-01-19..21, no stay.
     p.click('.ask label:has(>[name=age][value="1"])');p.click('[data-next-question]')
-    p.fill('#tripStart','2027-01-19');p.fill('#tripEnd','2027-01-21');p.click('[data-next-question]');p.click('[data-next-question]')
+    pick_dates(p,'2027-01-19','2027-01-21');p.click('[data-next-question]');p.click('[data-next-question]')
     p.click('nav [data-tab="0"]')
     state=lambda:ev('JSON.stringify([localStorage.getItem("tabion.v1"),localStorage.getItem("tabion.bookmarks"),plan,days,undoStack.length])')
     cards=p.locator('main [data-stay]')

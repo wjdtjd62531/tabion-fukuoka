@@ -123,25 +123,45 @@ footer{max-width:720px;margin:auto;padding:16px;color:var(--sub);font-size:var(-
 .asking :is(nav,footer){display:none}
 
 /* Start screen and first questions */
-.welcome{width:100%;max-width:640px;margin-inline:auto;min-height:calc(100dvh - 88px);grid-template-rows:auto auto auto auto 1fr;text-align:center}
+/* The photo takes only the height that is left, so a notice or a small screen never pushes the fields under the buttons. */
+.welcome{display:flex;flex-direction:column;width:100%;max-width:640px;margin-inline:auto;min-height:calc(100svh - 88px);text-align:center}
 .welcome .field{text-align:left}
-.scene{position:relative;margin:-16px -16px 0}
-.scene>img{display:block;width:100%;height:40dvh;object-fit:cover}
-.scene .tabi{position:absolute;left:calc(50% - 80px);bottom:32px;width:160px;height:136px}
-.welcome .askfoot{align-self:end}
-.ask{min-height:calc(100dvh - 88px);grid-template-rows:auto auto auto 1fr auto;gap:16px;text-align:center}
+.scene{position:relative;display:flex;flex-direction:column;flex:1 1 96px;min-height:96px;margin:-16px -16px 0}
+.scene>img{display:block;width:100%;height:0;min-height:0;flex:1;object-fit:cover}
+.scene .tabi{position:absolute;left:calc(50% - 48px);bottom:24px}
+.ask{display:flex;flex-direction:column;gap:8px;width:100%;max-width:480px;margin-inline:auto;min-height:calc(100svh - 88px)}
 .askhead{display:flex;align-items:center;gap:12px;color:var(--sub)}
 .askhead button{padding:0;border-color:transparent;background:transparent}
 .askhead .plBar{flex:1}
-.asker{display:grid;justify-items:center;gap:8px}
-.askbody{display:grid;gap:16px;align-content:start;grid-row:4}
-.ask .check{justify-content:center}
-.ask .field{text-align:left}
+.asker{display:flex;align-items:center;gap:12px}
+.asker .tabi{width:48px;height:40px}
+.askbody{display:grid;gap:12px;align-content:start;flex:1}
 .step1 .segments{grid-auto-flow:row;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;border:0;background:transparent}
+.step1 .sibling .segments{grid-template-columns:repeat(4,minmax(0,1fr))}
 .step1 .segments label,.step1 .segments>:first-child{border:1px solid var(--sub);border-radius:var(--r2);background:var(--surface)}
-.step1 .segments span{min-height:72px;font-size:var(--md);font-weight:600;border-radius:var(--r2)}
-.askfoot{grid-row:5;margin-bottom:-16px;display:grid;gap:8px;position:sticky;bottom:0;padding:12px 0 calc(16px + env(safe-area-inset-bottom));background:var(--bg)}
+.step1 .segments span{min-height:56px;font-size:var(--md);font-weight:600;border-radius:var(--r2)}
+.step1 .sibling span{min-height:48px;font-size:var(--base)}
+.also{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;align-items:center}
+.stayrow{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;align-items:end}
+.stayrow button{min-height:48px}
+.likes .segments{display:flex;flex-wrap:wrap;gap:8px;border:0;background:transparent}
+.likes .segments label,.likes .segments>:first-child{border:1px solid var(--sub);border-radius:var(--round);background:var(--surface)}
+.likes .segments span{min-height:44px;padding:4px 12px;border-radius:var(--round)}
+.calHead{display:flex;align-items:center;gap:4px}
+.calHead p{flex:1;min-width:0;line-height:1.35}
+.calHead small{font-size:var(--xs)}
+.calHead button{flex:none;padding:0;border-color:transparent;background:transparent}
+/* Seven 44px targets need 308px: on a 320px phone the row reaches into the page margin. */
+.calGrid,.days{margin-inline:clamp(-16px,calc((100vw - 342px)/2),0px)}
+.calGrid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));text-align:center;font-variant-numeric:tabular-nums}
+.calGrid span{font-size:var(--xs);line-height:1.35;color:var(--sub)}
+.calGrid button{padding:0;border:0;border-radius:0;background:transparent}
+.calGrid button:disabled{font-weight:400}
+.calGrid [aria-pressed=true]{background:var(--brand-wash);color:var(--brand)}
+.calGrid .edge{border-radius:var(--r1);background:var(--brand);color:var(--surface)}
+.askfoot{margin:auto 0 -16px;display:grid;gap:8px;position:sticky;bottom:0;padding:12px 0 calc(16px + env(safe-area-inset-bottom));background:var(--bg)}
 .askfoot .textlink{justify-self:center}
+html:has(.askfoot){scroll-padding-bottom:96px}
 
 /* Home */
 .greeting{display:flex;align-items:center;gap:12px}
@@ -385,8 +405,7 @@ body:has(#update) #status:not(:empty){bottom:calc(208px + env(safe-area-inset-bo
  .portal{grid-template-columns:repeat(6,minmax(0,1fr))}
  .scene{margin-inline:0}
  .ask h1{font-size:var(--xxl)}
- .askfoot .primary{max-width:400px;justify-self:center}
- .askbody{width:min(480px,100%);justify-self:center}
+ .welcome>:not(.scene){width:min(480px,100%);align-self:center}
 }
 /* Wide: tabs move into the header, list and map sit side by side. */
 @media(min-width:1024px){
@@ -395,6 +414,7 @@ body:has(#update) #status:not(:empty){bottom:calc(208px + env(safe-area-inset-bo
  nav{top:0;bottom:auto;left:224px;right:auto;border:0;padding:0;background:transparent;gap:8px}
  nav button{flex-direction:row;min-height:56px;margin:4px 0;padding:8px 16px;font-size:var(--base)}
  main,footer{max-width:1200px;padding-inline:32px}
+ .welcome,.ask{min-height:calc(100svh - 96px)}
  main:is([data-view="2"],[data-view="3"]),main:is([data-view="2"],[data-view="3"])+footer{max-width:784px}
  .narrow,.viewtoggle{display:none}
  .findbar{grid-template-columns:320px}

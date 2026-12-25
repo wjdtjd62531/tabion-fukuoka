@@ -169,12 +169,26 @@ function autoVisit(p,date){
  // Unknown exhibition or shop hours cannot justify a timed booking.
  return x.windows.length>0||(!indoor.has(p.id)&&!['stage','noko','abura','rakusui','library','castle','tocho'].includes(p.id))||p.kind==='observation'
 }
-function nearAvailable(p,minutes,scope){
- const at=(plan.date===today?nowJST():mins(plan.start))+minutes
- const date=addDays(plan.date,Math.floor(at/1440))
- if(resolveAvailability(p,date,at,at+10).blocked)return false
- return scope==='visit'||!resolveAvailability(p,date,at,at+10,scope).blocked
+// A place as the family would find it, arriving in some minutes: open, hours nobody has confirmed, or closed.
+function visitNow(p,minutes,scope='visit'){
+ const at=(plan.date===today?nowJST():mins(plan.start))+minutes,date=addDays(plan.date,Math.floor(at/1440))
+ let x=resolveAvailability(p,date,at,at+10)
+ if(scope!=='visit'&&!x.blocked)x=resolveAvailability(p,date,at,at+10,scope)
+ return {state:x.blocked?'closed':x.status==='scheduled'?'open':'check',status:x.status,date,at:at%1440}
 }
+// When a closed place opens next. Left out where the hours of that day are not confirmed.
+function opensAt(p,{date,at}){
+ for(let i=0;i<=7;i++){
+  const d=addDays(date,i),x=dayInfo(p,d),w=x.blocked?null:x.windows.find(([a])=>i||a>at)
+  if(!w)continue
+  if(x.status!=='scheduled')return ''
+  const day=d===today?tr('今日|오늘|today|今天'):d===addDays(today,1)?tr('明日|내일|tomorrow|明天'):md(d),t=clock(w[0])
+  return tr(`${day} ${t} に開きます|${day} ${t}에 열어요|Opens ${day} at ${t}|${day} ${t} 开放`)
+ }
+ return ''
+}
+const openWords={open:['ok','営業中|열림|Open|开放中'],check:['cond','時間は要確認|시간 확인 필요|Check hours|时间待确认'],closed:['off','時間外|닫힘|Closed now|未开放']}
+const openBadge=s=>`<span class="badge ${openWords[s][0]}">${tr(openWords[s][1])}</span>`
 function breakAvailable(p,leg){
  const at=(leg.start??(plan.date===today?nowJST():mins(plan.start)))+Math.ceil(leg.min/2)
  return !resolveAvailability(p,addDays(plan.date,Math.floor(at/1440)),at,at+10).blocked

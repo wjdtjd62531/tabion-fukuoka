@@ -76,7 +76,7 @@ def run(width):
             if step==1:p.click('.ask label:has(>[name=age][value="1"])');taps+=1
             p.click('[data-next-question]');taps+=1
         p.wait_for_selector('.tripcard')
-        assert taps<=8,taps
+        assert taps==5,taps
         # A four-stop day with a stay, feeds and a nap.
         ev("""()=>{Object.assign(plan,{age:2,buggy:true,base:'hilton',manual:['museum','science','art','ohori'],feed:180,napMin:90,needs:['n','s','r']});persist()}""")
         everywhere('trip','view=0;render()')
@@ -105,6 +105,7 @@ def run(width):
         everywhere('detail','show(db.tower)')
         everywhere('detail-stay',"show(byId('okura'))")
         everywhere('settings','settingsView()')
+        everywhere('sos-shut',"dialog.close();sos={need:'f',message:''};sosView();document.querySelector('dialog .more')?.setAttribute('open','')")
         everywhere('sos',"dialog.close();sos={need:'n',message:''};sosView()")
         everywhere('edit','dialog.close();editRoute()')
         everywhere('days','dialog.close();dayPanel={confirm:null};daysView()')
@@ -127,10 +128,40 @@ def run(width):
         done.append(f'{taps} taps')
         b.close()
     return width,problems,done
+# 390x659, the phone browser with its bars: nothing on the start screen or in the questions is behind the buttons below.
+HIDDEN='''()=>{const foot=document.querySelector('.askfoot').getBoundingClientRect(),out=[]
+ for(const e of document.querySelectorAll('.askbody :is(button,select,label,summary),.welcome :is(h1,.lead,.notice,select)'))if(e.checkVisibility()&&e.getBoundingClientRect().bottom>foot.top+.5)out.push(e.innerText.slice(0,20)+' '+Math.round(e.getBoundingClientRect().bottom-foot.top))
+ const filled=[...document.querySelectorAll('main button')].filter(e=>e.checkVisibility()&&!e.dataset.pick&&getComputedStyle(e).backgroundColor==='rgb(19, 91, 180)').length
+ if(foot.bottom>innerHeight+1)out.push('buttons below the screen');if(scrollY)out.push('scrolled');if(filled>1)out.push('filled '+filled)
+ if(document.querySelector('.welcome')&&document.documentElement.scrollHeight>innerHeight+1)out.push('start screen scrolls')
+ return out}'''
+def phone(lang):
+    problems=[]
+    with sync_playwright() as pw:
+        b=pw.chromium.launch(executable_path=os.getenv('CHROME'))
+        for size in ((390,659),(1440,900)):
+            for query,time in (('','10:00'),('&hotel=hakatagreen','10:00'),('','21:30')):
+                p=b.new_context(viewport=dict(width=size[0],height=size[1]),timezone_id='Asia/Tokyo',service_workers='block').new_page();p.set_default_timeout(30000)
+                p.on('pageerror',lambda e:problems.append('error '+str(e)))
+                p.clock.set_fixed_time(f'2027-01-14T{time}:00+09:00');p.goto(url+'?lang='+lang+query);p.wait_for_selector('.welcome')
+                # A blocked service worker shows a warning that a real first visit does not have.
+                p.wait_for_function("cache==='failed'");p.evaluate("cache='ready';network();statusMessage('')")
+                look=lambda name:problems.extend((size,lang,query,time,name,x) for x in p.evaluate(HIDDEN))
+                look('start')
+                if size[0]==1440 and p.evaluate("new Set([...document.querySelectorAll('.welcome :is(select,.askfoot button)')].map(e=>Math.round(e.getBoundingClientRect().width))).size")!=1:problems.append((lang,'widths differ'))
+                p.click('[data-start]');look('who');p.click('[data-add-sibling]');look('two children');p.click('[data-add-sibling]')
+                p.click('.ask label:has(>[name=age][value="1"])');p.click('[data-next-question]');look('when')
+                first=p.locator('[data-pick]:not(:disabled)').nth(3).get_attribute('data-pick');p.click(f'[data-pick="{first}"]');look('first day');p.evaluate("pickDate(addDays(plan.date,20))");look('too long')
+                p.click('[data-next-question]');look('what');p.context.close()
+        b.close()
+    return lang,problems,['start and questions']
 failed=0
 with ThreadPoolExecutor(4) as pool:
     for width,problems,done in pool.map(run,[320,360,390,430,768,1024,1440]):
         print('FAIL' if problems else 'PASS',width,', '.join(done));failed+=len(problems)
+        for x in problems[:40]:print('  ',x)
+    for lang,problems,done in pool.map(phone,langs):
+        print('FAIL' if problems else 'PASS',lang,', '.join(done));failed+=len(problems)
         for x in problems[:40]:print('  ',x)
 server.shutdown()
 assert not failed,failed

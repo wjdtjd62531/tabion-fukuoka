@@ -2,6 +2,7 @@
 import os,re,threading
 from http.server import ThreadingHTTPServer,SimpleHTTPRequestHandler
 from playwright.sync_api import sync_playwright
+from pick import pick_dates
 
 class Pages(SimpleHTTPRequestHandler):
     def log_message(self,*args):pass
@@ -20,20 +21,23 @@ with sync_playwright() as pw:
         return p
     def back(p):
         p.wait_for_timeout(150);p.evaluate('history.back()');p.wait_for_timeout(300)
-    def answer(p):
-        p.click('[data-start]');p.click('.ask label:has(>[name=age][value="1"])')
-        for _ in range(3):p.click('[data-next-question]')
+    def answer(p,day=None):
+        p.click('[data-start]');p.click('.ask label:has(>[name=age][value="1"])');p.click('[data-next-question]')
+        if day:pick_dates(p,day)
+        for _ in range(2):p.click('[data-next-question]')
         p.wait_for_selector('.tripcard')
 
     # Welcome, three questions and home are one flow, and back walks it one step at a time.
     p=visit();ev=p.evaluate
     assert ev("localStorage.getItem('tabion.v1')") is None and not p.locator('nav button').count()
-    p.fill('#guestName','지우네');p.click('[data-start]')
+    assert not p.locator('main input').count();p.click('[data-start]')
     p.click('.ask label:has(>[name=age][value="1"])');p.click('[data-next-question]')
     assert '2 / 3' in p.inner_text('.ask')
     back(p);assert '1 / 3' in p.inner_text('.ask') and p.locator('.ask [name=age]:checked').input_value()=='1'
-    back(p);assert p.input_value('#guestName')=='지우네'
+    back(p);assert p.locator('.welcome [data-start]').count()
     answer(p)
+    # The nickname is asked in the trip settings only.
+    p.click('.cond1 [data-settings]');p.fill('[name=nick]','지우네');p.locator('[name=nick]').press('Tab');p.click('dialog [data-close]');p.click('nav [data-tab="3"]')
     assert '지우네' in p.inner_text('main') and ev("readLocal('guest.name')")=='지우네'
     assert ev("JSON.stringify(makeBackup()).includes('지우네')") is False
 
@@ -101,7 +105,7 @@ with sync_playwright() as pw:
     q.click('[data-start]');assert q.locator('[data-next-question]').is_disabled()
     q.click('.ask label:has(>[name=kids][value="0"])')
     assert not q.locator('.ask [name=age],.ask [name=buggy]').count() and qe('document.activeElement.name')=='kids'
-    q.click('[data-next-question]');qe("()=>{const e=document.querySelector('#tripEnd');e.value=addDays(plan.date,1);e.dispatchEvent(new Event('change',{bubbles:true}))}")
+    q.click('[data-next-question]');pick_dates(q,qe('plan.date'),qe('addDays(plan.date,1)'))
     q.select_option('#askBase','miyako');q.click('[data-next-question]')
     assert not q.locator('.ask [name=nursing]').count()
     q.click('.ask label:has(>[name=pause])');q.select_option('#askNapMin','90');q.click('[data-next-question]');q.wait_for_selector('.tripcard')
@@ -146,7 +150,7 @@ with sync_playwright() as pw:
         p.click('[data-start]')
         p.click('.ask label:has(>[name=kids][value="0"])' if age is None else f'.ask label:has(>[name=age][value="{age}"])')
         p.click('[data-next-question]')
-        if sea:p.fill('#tripEnd','2026-12-27')
+        if sea:pick_dates(p,'2026-12-25','2026-12-27')
         if zone:p.select_option('#askBase',p.evaluate('[...zoneStays.keys()][0]'))
         p.click('[data-next-question]');p.click('[data-next-question]');p.wait_for_selector('.tripcard')
         # A blocked service worker shows its own warning; a real first visit does not.
@@ -200,7 +204,7 @@ with sync_playwright() as pw:
         p.context.close()
     p=first();p.evaluate("()=>{const d=addDays(today,5);days={[d]:snapshot({...plan,date:d,kept:null})};plan=restore(days[d]);view=3;render()}")
     assert '여행까지 5일' in p.inner_text('.greeting');one(p,'일정 보기','view===0')
-    p=visit(390,now='2026-12-25T12:30:00Z');answer(p);assert not p.evaluate('recommend().stops.length');one(p,'내일 일정 만들기','plan.date===addDays(today,1)&&view===0')
+    p=visit(390,now='2026-12-25T12:30:00Z');answer(p,'2026-12-25');assert not p.evaluate('recommend().stops.length');one(p,'내일 일정 만들기','plan.date===addDays(today,1)&&view===0')
     p=first();p.clock.set_fixed_time('2026-12-25T11:00:00Z');p.evaluate('render()');assert '오늘 일정 시간이 지났어요' in p.inner_text('.next');one(p,'내일 일정 만들기','plan.date===addDays(today,1)')
     p=first();p.evaluate("recommend().stops.forEach(x=>markVisit(x.id,true));statusMessage('');render()");assert '모든 방문지를 마쳤어요' in p.inner_text('.next');one(p,'내일 일정 만들기','plan.date===addDays(today,1)')
     assert not errors,errors
