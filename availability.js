@@ -228,8 +228,9 @@ function breakAvailable(p,leg){
 }
 // A ?hotel= link never overwrites a saved trip. It asks first.
 function hotelBanner(){
- return pendingHotel?`<div class="notice"><p>${tr('出発地|출발 기준|Starting point|出发地')} · <b>${name(pendingHotel)}</b></p>
- <div class="tools"><button data-usehotel>${tr('変更する|출발지 변경|Change start|修改出发地')}</button><button data-stayput>${tr('今のまま|기존 일정 유지|Keep mine|保留原行程')}</button></div></div>`:''
+ const stay=pendingHotel||pendingZone
+ return carryBanner()+(stay?`<div class="notice"><p>${tr('出発地|출발 기준|Starting point|出发地')} · <b>${name(stay)}</b></p>
+ <div class="tools"><button data-usehotel>${tr('変更する|출발지 변경|Change start|修改出发地')}</button><button data-stayput>${tr('今のまま|기존 일정 유지|Keep mine|保留原行程')}</button></div></div>`:'')
 }
 // No inbox exists yet, so both buttons promise only what they do: copy text.
 const copyReport='訂正文をコピー|신고 문구 복사|Copy report|复制反馈'

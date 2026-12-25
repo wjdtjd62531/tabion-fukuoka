@@ -1990,7 +1990,10 @@ function sosAction(d){
  }
  if('finish'in d&&cur.i>=0){route(ids.slice(0,cur.i+1),{},tr('ここで終了|여기서 일정 마침|Ended here'));dialog.close();render();return}
  sosView();
- const answer='need'in d&&dialog.querySelector?.('.sosResult') // the headless check has a stub dialog
+ if('need'in d)showAnswer();
+}
+function showAnswer(){
+ const answer=dialog.querySelector?.('.sosResult') // the headless check has a stub dialog
  if(answer){answer.scrollIntoView({block:'start'});answer.focus({preventScroll:true})}
 }
 // Home: the open day is today's, else the next saved one, which is shown as a preview.
@@ -2247,6 +2250,116 @@ function daySummary(){
  }
  return [...lines,shareUrl()].join('\n');
 }
+// What a guide page's button carries here: ?with= a place, ?near= the area of an assumed stay, ?need= a facility to find now,
+// or a sample day (a shared link without a date). It lives in memory only, and leaves the address once it is used.
+// carry: {focus} or {stops,rain}. missed: what did not fit the day it was meant for, and what to do instead.
+let carry=null,pendingZone=null,missed=null;
+const needLinks=['n','d','water','s','rain'];
+function dropEntry(...keys){
+ if(location.protocol==='file:')return;
+ const url=new URL(location.href);
+ if(!keys.some(k=>url.searchParams.has(k)))return;
+ for(const k of keys)url.searchParams.delete(k);
+ setAddress(url);
+}
+function endCarry(){carry=null;dropEntry('with')}
+// Puts it into a day not saved yet, only as far as it fits, and returns the places left out.
+function bring(day){
+ const {focus,stops,rain}=carry;
+ if(focus){
+  const ids=withPlan({...day,focus},()=>{const r=recommend();return r.usingFocus?r.stops.map(p=>p.id):null});
+  if(!ids)return [focus];
+  Object.assign(day,{focus,kept:ids});return [];
+ }
+ day.rain=rain;
+ const fits=ids=>withPlan({...day,kept:ids},()=>recommend().stops.map(p=>p.id).join()===ids.join());
+ let kept=fits(stops)?stops:[];
+ if(!kept.length)for(const id of stops)if(fits([...kept,id]))kept=[...kept,id];
+ // One place left of a whole day is not that day any more: suggest a full one instead.
+ if(kept.length>1||kept.length===stops.length)day.kept=kept;
+ return stops.filter(id=>!kept.includes(id));
+}
+// Reasons and ways on, worked out once. For one place: the nearest day it fits (day, or one of this trip) and up to two like it.
+function miss(day,ids,placed=''){
+ const p=db[ids[0]],one=!!carry.focus;
+ const works=(q,on)=>autoVisit(q,on.date)&&!closed(q,on.date)&&withPlan({...on,focus:q.id,manual:null,kept:null,pick:''},()=>!constraints(timetable([q])).length&&recommend().usingFocus);
+ missed={date:day.date,ids,one,placed};
+ if(!one)return;
+ for(let n=1;n<=14&&!missed.placed&&!missed.next;n++){
+  const date=addDays(day.date,n);
+  if(!days[date]&&works(p,{...familyOf(day),date}))missed.next=date;
+ }
+ const theme=q=>Object.values(interests).filter(([,list])=>list.split(' ').includes(p.id)&&list.split(' ').includes(q.id)).length;
+ missed.like=Object.values(db).filter(q=>q!==p&&categoryOf(q)===categoryOf(p)&&indoor.has(q.id)===indoor.has(p.id)&&withPlan(day,()=>fitOf(q)>0&&(plan.kids||!kidsOnly(q)))&&!(day.manual||day.kept||[]).includes(q.id))
+  .sort((a,b)=>theme(b)-theme(a)||distance(p,a)-distance(p,b)).slice(0,8).filter(q=>works(q,day)).slice(0,2).map(q=>q.id);
+}
+// A new day around what was carried. Never called for a date that already has one.
+function carryDay(date){
+ const day=leaveNow({...familyOf(plan),date}),left=bring(day);
+ if(left.length)miss(day,left);
+ revise(day,{replace:true,label:tr('新しい日の日程です|새 날짜 일정이에요|New day')});endCarry();goToTrip();
+}
+// Into the open day: every stop stays, and the place goes where it is open and the day ends earliest, clear of the
+// nap if any spot is. A nap it runs into is shown on the itinerary, as for a route made by hand.
+function carryAdd(){
+ const id=carry.focus,p=db[id],{stops,...now}=tripNow(),ids=stops.map(q=>q.id),day={...plan,...!ids.length&&{from:leaveNow(plan).from}};
+ if(ids.length>=maxManual)return statusMessage(tr('最大8か所|최대 8곳|Maximum 8 stops'));
+ const old=constraints(now.day),clock0=plan.date===today?nowJST():0;
+ let best=null;
+ if(autoVisit(p,plan.date)&&!closed(p))for(let i=plan.date===today?now.last+1:0;i<=ids.length;i++){
+  const manual=[...ids.slice(0,i),id,...ids.slice(i)];
+  withPlan({...day,manual,assist:false,kept:null},()=>{
+   const d=schedule(manual.map(x=>db[x]));
+   if(d.end<1440&&d.rows[i].arrive>=clock0&&constraints(d).every(s=>old.includes(s))){
+    const cost=(d.nap==='clash')*1440+d.end;
+    if(!best||cost<best.cost)best={cost,manual};
+   }
+  });
+ }
+ if(best)revise({manual:best.manual,assist:false,omit:[],focus:'',area:0,from:day.from});
+ else miss({...plan,kept:ids},[id]);
+ endCarry();goToTrip();
+}
+// ko: 을 or 를, by the last letter of the name.
+const objectOf=s=>{const c=s.charCodeAt(s.length-1)-0xac00;return s+(c>=0&&c<11172?c%28?'을':'를':'을(를)')};
+const sampleDay='一日の例|하루 예시|Sample day|一日行程示例';
+const whyNot=p=>{const t=leftOut(p);return t.includes(name(p))?t:name(p)+' · '+t};
+// First visit: one line over the start screen and the questions.
+const carryLine=()=>{
+ if(!carry||entered)return '';
+ const n=carry.focus&&name(db[carry.focus]);
+ return `<div class="from carry"><p>${n?tr(`${n}を入れて作ります|${objectOf(n)} 넣어 만들어요|Planning with ${n}|行程会加入${n}`):tr('一日の例をもとに作ります|하루 예시로 만들어요|Planning from the sample day|按示例安排行程')}</p><button class="textlink" data-carrydrop>${tr('外す|빼기|Remove|去掉')}</button></div>`;
+};
+// A family with a trip is asked first. Until it chooses, nothing is stored.
+function carryBanner(){
+ let out='';
+ if(carry&&entered){
+  const p=db[carry.focus],there=p&&recommend().stops.includes(p);
+  out=`<div class="notice"><p><b>${p?name(p):tr(sampleDay)}</b> · ${tr(there?'この日の日程に入っています。|이미 이날 일정에 있어요.|Already in this day’s trip.|已在当天行程中。':'日程に入れますか？|일정에 넣을까요?|Add it to your trip?|要加入行程吗？')}</p>
+  <div class="tools">${p&&!there?`<button data-carryadd>${plan.date===today?tr('今日の日程に追加|오늘 일정에 추가|Add to today|加入今天行程'):md(plan.date)+' '+tr('日程に追加|일정에 추가|Add to this day|加入当天行程')}</button>`:''}<button data-carrynew>${tr('別の日に作る|새로 만들기|Make a new day|新建一天')}</button><button data-carrydrop>${tr('そのままにする|그대로 두기|Leave as is|保持不变')}</button></div></div>`;
+ }
+ const gone=missed&&missed.date===plan.date?missed.ids.filter(id=>!recommend().stops.includes(db[id])):[];
+ if(!gone.length)return out;
+ const {one,placed,next,like=[]}=missed;
+ return out+`<div class="notice missed"><p><b>${tr('この日に入らなかった場所|이날 넣지 못한 곳|Did not fit this day|当天未能加入的地点')}</b></p>
+ ${gone.map(id=>`<p class="warn">${withPlan({...plan,manual:null},()=>moving()?name(db[id])+' · '+tr(movingLabel):one||closed(db[id])||constraints(timetable([db[id]])).length?whyNot(db[id]):name(db[id])+' · '+tr('年齢・お昼寝・この日の予定に合わせて外しました。|나이와 낮잠, 이날 시간에 맞춰 뺐어요.|Left out to suit age, nap and this day’s time.|根据年龄、午睡和当天时间去掉了。'))}</p>`).join('')}
+ <div class="tools one">${placed?`<button data-day="${placed}">${icon('calendar')}${md(placed)} · ${tr('こちらに入れました|이날에 넣었어요|Added here instead|已加入这一天')}</button>`:next?`<button data-carryday="${next}">${icon('calendar')}${md(next)} · ${tr('この日なら行けます|이날은 갈 수 있어요|Fits this day|这天可以去')}</button>`:''}
+ ${like.map(id=>`<button data-place="${id}">${icon('pin')}${tr('ほかの候補|비슷한 곳|Similar|同类地点')} · ${name(db[id])}</button>`).join('')}
+ <button data-missedok>${tr('閉じる|닫기|Close')}</button></div></div>`;
+}
+function carryAction(d){
+ if('carryadd'in d)return carryAdd();
+ if('carrynew'in d){addDate();carry.go=true;return}
+ if('carrydrop'in d){endCarry();return render()}
+ if('missedok'in d){missed=null;return render()}
+ if(d.carryday){carry={focus:missed.ids[0]};missed=null;return days[d.carryday]?openDate(d.carryday):carryDay(d.carryday)}
+ // The sample day: its places, weather and area come along. Date, age and nap are the family's own.
+ const {sample,plan:p}=incoming;
+ carry={stops:sample,rain:p.rain};incoming=null;clearHash();
+ if(entered){addDate();carry.go=true;return}
+ if(zoneStays.has(p.base))plan.base=p.base;
+ dialog.close();ask.step=1;render();window.scrollTo(0,0);$('main h1').focus();
+}
 // Opening a shared link: rebuild the sender's plan on fresh defaults (never mixed with this browser's settings),
 // keep the sender's exact visiting order, and preview it. Nothing is saved until the family applies it.
 let incoming=null;
@@ -2264,21 +2377,21 @@ function readShared(){
  if(ignored||'stops'in o&&!stops)notes.push(tr('読めない値は無視しました。|읽을 수 없는 값은 무시했어요.|Unreadable values were ignored.'));
  // Keep the sender's order even where this device would suggest something else (another date, data update).
  if(stops?.length&&withPlan(p,()=>recommend().stops.map(x=>x.id).join())!==stops.join())Object.assign(p,{manual:stops,assist:false,omit:[],pick:''});
- return {plan:p,notes};
+ return {plan:p,notes,sample:!('date'in o)&&stops?.length?stops:null}; // a sent day always has its date
 }
 function sharedView(){
- const p=incoming.plan,{stops,day,age}=withPlan(p,()=>{const s=recommend().stops;return {stops:s,day:schedule(s),age:ageLabel()}});
+ const {plan:p,sample}=incoming,{stops,day,age}=withPlan(p,()=>{const s=recommend().stops;return {stops:s,day:schedule(s),age:ageLabel()}});
  const base=zoneStays.get(p.base)||db[p.base]||lodgings.find(h=>h.id===p.base);
- dialog.innerHTML=`<div class="top"><h2>${tr('共有されたコース|공유받은 일정|Shared trip')}</h2><button data-close aria-label="${tr('閉じる|닫기|Close')}">${icon('close')}</button></div>
- ${withPlan(p,()=>visitAlerts(day.rows))}
+ dialog.innerHTML=`<div class="top"><h2>${tr(sample?sampleDay:'共有されたコース|공유받은 일정|Shared trip')}</h2><button data-close aria-label="${tr('閉じる|닫기|Close')}">${icon('close')}</button></div>
+ ${sample?'':withPlan(p,()=>visitAlerts(day.rows))}
  ${incoming.notes.map(s=>`<p class="warn">${s}</p>`).join('')}
- <ul class="shareList"><li>${tr('訪問日|방문일|Date')} · ${md(p.date)}</li><li>${tr('旅のメンバー|여행 구성|Travellers|同行人员')} · ${age}</li>
+ <ul class="shareList">${sample?'':`<li>${tr('訪問日|방문일|Date')} · ${md(p.date)}</li><li>${tr('旅のメンバー|여행 구성|Travellers|同行人员')} · ${age}</li>`}
  <li>${tr('出発・帰着地点|출발·귀가 지점|Start point')} · ${base?name(base):tr('指定しない|지정 안 함|Not set')}</li>
  <li>${withPlan(p,()=>moving()?tr(movingLabel):clock(day.start)+' → '+clock(day.end))} · ${p.rain?tr('雨|비|Rain'):tr('晴れ|맑음|Dry')}</li></ul>
  <ol class="todayList">${stops.map((s,j)=>`<li><span><b>${withPlan(p,()=>clock(day.rows[j].arrive))}</b> ${name(s)}</span></li>`).join('')}</ol>
- <p>${tr('適用するまで、今の日程と保存データは変わりません。|적용하기 전에는 지금 일정과 저장 데이터가 바뀌지 않아요.|Your current trip and saved data stay unchanged until you apply.')}
+ ${sample?`<p>${tr('日付と年齢はあなたのものに合わせます。時刻は目安です。|날짜와 나이는 우리 가족에 맞춰요. 시각은 예상이에요.|Your own dates and ages are used. Times are estimates.|日期和年龄按你的来，时间为估计。')}</p><div class="editFoot">${entered?`<button data-sharedkeep>${tr('今の日程のまま|지금 일정 유지|Keep mine')}</button>`:''}<button class="primary" data-mine>${tr('自分の条件に変える|내 조건으로 바꾸기|Use my own details|换成我的条件')}</button></div>`:`<p>${tr('適用するまで、今の日程と保存データは変わりません。|적용하기 전에는 지금 일정과 저장 데이터가 바뀌지 않아요.|Your current trip and saved data stay unchanged until you apply.')}
  ${days[p.date]?tr('適用すると保存済みの同じ日付の日程と入れ替わります（元に戻せます）。|적용하면 같은 날짜의 저장된 일정을 대신해요(되돌리기 가능).|Applying replaces your saved trip for this date (you can undo).'):''}</p>
- <div class="editFoot"><button data-sharedkeep>${tr('今の日程のまま|지금 일정 유지|Keep mine')}</button><button class="primary" data-sharedapply>${tr('自分の日程にする|내 일정으로 적용|Use this trip')}</button></div>`;
+ <div class="editFoot"><button data-sharedkeep>${tr('今の日程のまま|지금 일정 유지|Keep mine')}</button><button class="primary" data-sharedapply>${tr('自分の日程にする|내 일정으로 적용|Use this trip')}</button></div>`}`;
  screen={key:'shared',fn:null};openDialog();
 }
 // Shared links are untrusted input: keep only known keys with valid values.
@@ -2541,6 +2654,7 @@ document.addEventListener('click',e=>{
   const p=incoming.plan;incoming=null;clearHash();dialog.close();entered=true;
   revise(p,{replace:true,label:tr('共有されたコースを適用しました|공유받은 일정을 적용했어요|Shared trip applied')});goToTrip();return;
  }
+ if(['carryadd','carrynew','carrydrop','carryday','missedok'].some(k=>k in d)||'mine'in d&&incoming?.sample)return carryAction(d);
  if('sharedkeep'in d){dialog.close();statusMessage(tr('今の日程のままです|지금 일정을 유지했어요|Kept your trip'));return}
  if(d.append)return editRoute(d.append,true);
  if('edit'in d||'build'in d)return editRoute(d.build);
@@ -2630,11 +2744,29 @@ if(requestedHotel&&!location.hash&&plan.base!==requestedHotel.id){
  else plan={...plan,base:requestedHotel.id}
 }
 if(location.hash.startsWith('#p=')){
- try{incoming=readShared();ask.step=1}
+ try{incoming=readShared();ask.step=incoming.sample?0:1}
  catch{statusMessage(tr('リンクを読み込めませんでした|링크를 읽을 수 없어요|Could not read the link'));clearHash()}
 }
 // First paint waits for planner.js and pilot.js: 오늘 shows the packing list.
-document.addEventListener('DOMContentLoaded',()=>{render();if(entered&&incoming)sharedView()});
+// One thing at a time: a shared day, then the hotel's link, then what a guide page sent. Values nobody knows are left out quietly.
+const entry=new URLSearchParams(location.search),needNow=needLinks.find(k=>k===entry.get('need'));
+dropEntry('need');
+let openNeed='';
+if(location.hash.startsWith('#p=')||incoming||requestedHotel)dropEntry('with','near');
+else{
+ const id=entry.get('with'),zone=zoneStays.get('zone:'+entry.get('near'));
+ if(Object.hasOwn(db,id)&&!['medical','hotel'].includes(db[id].type))carry={focus:id};else dropEntry('with');
+ if(zone&&!entered)plan={...plan,base:zone.id};
+ else if(zone&&!realBase()&&plan.base!==zone.id)pendingZone=zone; // a real stay says more than an assumed one
+ else dropEntry('near');
+ if(sosNeeds[needNow])openNeed=needNow;
+ else if(needNow){view=1;filter=needNow} // stroller loans are a filter in Find
+}
+document.addEventListener('DOMContentLoaded',()=>{
+ render();
+ if(incoming&&(entered||incoming.sample))sharedView();
+ else if(openNeed){sos={need:openNeed,message:''};sosView();showAnswer()} // only looks: it never switches the day to rain
+});
 for(const ev of ['online','offline'])window.addEventListener(ev,()=>{
  network();
  if(!dialog.open)statusMessage(navigator.onLine?tr('インターネットに再接続しました|인터넷에 다시 연결됐어요|Back online'):netDetail(netState()));

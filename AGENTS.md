@@ -101,7 +101,7 @@ TABION은 갈 곳을 어디서 정했든, 아이와 움직이는 하루가 끊�
   node tests/build-consistency.mjs && node tests/evidence.mjs && node tests/recommendation.mjs && node tests/solo.mjs && node tests/afternoon.mjs
   node tests/breaks.mjs && node tests/flight.mjs && node tests/font.mjs && node tests/places.mjs && node research/gate.mjs
   node research/pages.mjs && node research/guide.mjs && node tests/pages.mjs
-  python tests/browser.py && python tests/stays.py && python tests/home.py && python tests/find.py && python tests/today.py && python tests/layout.py && python tests/pilot.py && python tests/update.py
+  python tests/browser.py && python tests/entry.py && python tests/stays.py && python tests/home.py && python tests/find.py && python tests/today.py && python tests/layout.py && python tests/pilot.py && python tests/update.py
   git diff --check
 - Report in Korean: 변경한 것 / 실행한 검사와 결과 / 확인하지 못한 것. Do not claim real-device or production checks you did not run.
 - Do not push, merge, or deploy.

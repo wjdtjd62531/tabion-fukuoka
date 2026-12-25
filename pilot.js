@@ -197,8 +197,9 @@ document.addEventListener('click',e=>{
  }
  if('usehotel'in d||'stayput'in d){
   if('usehotel'in d&&pendingHotel){revise({base:pendingHotel.id})}
-  pendingHotel=null
-  const url=new URL(location.href);url.searchParams.delete('hotel')
+  else if('usehotel'in d&&pendingZone)chooseStay(pendingZone.id)
+  pendingHotel=pendingZone=null
+  const url=new URL(location.href);url.searchParams.delete('hotel');url.searchParams.delete('near')
   if(location.protocol!=='file:')setAddress(url)
   render()
  }

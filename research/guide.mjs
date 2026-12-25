@@ -634,6 +634,14 @@ function loadApprovedFieldDates(root, fieldOverride) {
  return map
 }
 
+// The address each button opens. The app reads these: with, near and need, or a shared day without a date.
+const NEED_BY_FILTER = {rain_indoor: 'rain', nursing_open: 'n', formula_water: 'water', stroller_loan: 's'}
+const ctaLabel = entry => entry.startsWith('&with=') ? '이 장소를 넣어 일정 만들기'
+ : entry.startsWith('&near=') ? '이 지역에 묵는다고 보고 일정 만들기'
+ : entry.startsWith('&need=') ? '지금 갈 수 있는 곳 찾기'
+ : entry.startsWith('#p=') ? '이 하루를 앱에서 보기'
+ : 'TABION 앱에서 오늘 운영·일정 확인하기'
+
 function layoutHtml({
  filePath,
  title,
@@ -649,10 +657,11 @@ function layoutHtml({
  hubFile,
  rootFile,
  appFile,
- extraNotice = ''
+ extraNotice = '',
+ entry = ''
 }) {
  const cssHref = relHref(filePath, 'ko/fukuoka/guide.css')
- const appHref = relHref(filePath, appFile) + '?lang=ko'
+ const appHref = relHref(filePath, appFile) + '?lang=ko' + entry
  const hubHref = hubFile ? relHref(filePath, hubFile) : relHref(filePath, rootFile)
  const rootHref = relHref(filePath, rootFile)
  const urlPath = pageUrlPath(filePath)
@@ -732,7 +741,7 @@ ${crumbWrap}<main id="main" class="wrap">
   ${metaItems.length ? `<div class="meta-list">${metaItems.join('')}</div>` : ''}
   <p class="notice">${esc(DISCLAIMER)}${extraNotice ? ' ' + esc(extraNotice) : ''}</p>
   <div class="cta-row">
-   <a class="primary" href="${esc(appHref)}">TABION 앱에서 오늘 운영·일정 확인하기</a>
+   <a class="primary" href="${esc(appHref)}">${esc(ctaLabel(entry))}</a>
   </div>
  </section>
  ${bodyHtml}
@@ -1024,7 +1033,8 @@ function renderSpotPage(item, ctx) {
    origin: ctx.origin,
    hubFile: ctx.hubFile,
    rootFile: 'index.html',
-   appFile: 'app/index.html'
+   appFile: 'app/index.html',
+   entry: `&with=${item.page.target.id}`
   })
  }
 }
@@ -1122,7 +1132,8 @@ function renderAreaPage(item, ctx) {
    origin: ctx.origin,
    hubFile: ctx.hubFile,
    rootFile: 'index.html',
-   appFile: 'app/index.html'
+   appFile: 'app/index.html',
+   entry: `&near=${item.page.target.zone}`
   })
  }
 }
@@ -1207,7 +1218,8 @@ function renderForPage(item, ctx) {
    origin: ctx.origin,
    hubFile: ctx.hubFile,
    rootFile: 'index.html',
-   appFile: 'app/index.html'
+   appFile: 'app/index.html',
+   entry: `&need=${NEED_BY_FILTER[item.page.target.filter]}`
   })
  }
 }
@@ -1371,6 +1383,7 @@ function renderDayPage(item, ctx) {
    hubFile: ctx.hubFile,
    rootFile: 'index.html',
    appFile: 'app/index.html',
+   entry: '#p=' + encodeURIComponent(JSON.stringify({base: t.base, rain: t.rain, stops: d.rows.map(r => r.id)})),
    extraNotice: '이동과 체류 시간은 모두 추정치입니다.'
   })
  }
