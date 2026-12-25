@@ -86,6 +86,11 @@ assert.match(info,/지금 아이를 받는 급환진료소가 없어요/);assert
 assert.equal(list.match(/data-place="(\w+)"/)[1],'urgent')
 ;[info,list]=clinics('2027-01-16','18:30').split('~')
 assert.doesNotMatch(info,/없어요/);assert.equal(list.match(/data-place="(\w+)"/)[1],'urgent')
+// The children's line is not a 24-hour one, so it carries its own hours; a trip without children leaves it out.
+;[info]=clinics('2027-01-14','11:30').split('~')
+assert.match(info,/href="tel:%238000"/);assert.match(info,/href="tel:0927314119"/);assert.match(info,/평일 19:00–다음 날 07:00/)
+assert.doesNotMatch(run(`withPlan({...defaults,kids:false},clinicInfo)`),/8000/)
+;[info,list]=clinics('2027-01-16','18:30').split('~')
 // Children: the three with paediatrics come first, the dentist last.
 assert.deepEqual([...clinics('2027-01-17','10:00').split('~')[1].matchAll(/<article class="place"><button class="open" data-place="(\w+)"/g)].map(m=>m[1]).filter((_,i)=>i<3).sort(),['urgent','urgente','urgents'])
 assert.ok(run("!closed(db.hakata,'2028-01-01') && db.zoo.facilities.r.s==='yes' && level(db.canal,'s')===0"))

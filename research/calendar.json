@@ -146,6 +146,12 @@
   "source": "https://www.city.fukuoka.lg.jp/hofuku/chiikiiryo/kyukyuiryo-syobo/6820_2.html",
   "at": "2026-12-25",
   "phones": ["#7119", "092-471-0099"],
+  "child": {
+   "source": "https://www.city.fukuoka.lg.jp/hofuku/chiikiiryo/kyukyuiryo-syobo/00001_2.html",
+   "at": "2026-12-25",
+   "phones": ["#8000", "092-731-4119"],
+   "hours": "平日19:00–翌7:00・土曜12:00–翌7:00・日祝は終日（翌7:00まで）|평일 19:00–다음 날 07:00 · 토 12:00–다음 날 07:00 · 일·공휴일 종일 (다음 날 07:00까지)|Weekdays 19:00–07:00 next day · Sat 12:00–07:00 next day · Sun and holidays all day, to 07:00 next day|平日19:00–次日07:00 · 周六12:00–次日07:00 · 周日和节假日全天（至次日07:00）"
+  },
   "places": {
    "urgent": {"pediatric": true, "weekday": "19:30-06:30", "sat": "17:00-07:30", "obon": "19:00-07:30", "holiday": "09:00-07:30", "newyear": "09:00-07:30", "adult": {"sat": "19:00-07:30"}},
    "urgente": {"pediatric": true, "holiday": "09:00-16:30", "newyear": "09:00-23:30"},

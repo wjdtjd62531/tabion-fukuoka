@@ -9,7 +9,7 @@ import {createHash} from 'node:crypto'
 // Times written as 9:30, ９：３０, 9時30分, 午後7時半 or 6:00 PM, in minutes. "1時間" is a length, not a time.
 function times(text){
  const out=new Set()
- for(const m of text.normalize('NFKC').matchAll(/(午前|午後|오전|오후|上午|下午)?\s*(?<!\d)(\d{1,2})(?::(\d{2})|時(?!間)(?:(\d{1,2})分|(半))?)(?:\s*([ap])\.?m\b)?/gi)){
+ for(const m of text.normalize('NFKC').replaceAll('正午','12:00').matchAll(/(午前|午後|오전|오후|上午|下午)?\s*(?<!\d)(\d{1,2})(?::(\d{2})|時(?!間)(?:(\d{1,2})分|(半))?)(?:\s*([ap])\.?m\b)?/gi)){
   let h=+m[2]
   const min=+(m[3]??m[4]??(m[5]?30:0))
   if((/午後|오후|下午/.test(m[1]||'')||/p/i.test(m[6]||''))&&h<12)h+=12
@@ -18,6 +18,7 @@ function times(text){
  return out
 }
 assert.deepEqual([...times('９：３０～18時 午後7時半 1時間 6:00 PM')],[570,1080,1170])
+assert.deepEqual([...times('正午～翌朝7時00分')],[720,420])
 
 const file=name=>new URL(name,import.meta.url)
 const json=name=>JSON.parse(fs.readFileSync(file(name)))
@@ -29,6 +30,8 @@ for(const [id,r] of Object.entries(calendar.policies))add(id+' 규칙',r.source,
 for(const r of calendar.exceptions)if(r.to>=today)add(`${r.id} ${r.from}~${r.to}`,r.source,r.windows||[])
 add('공휴일 목록',calendar.holidays.source,[])
 add('급환진료 접수 시간',calendar.clinics.source,Object.values(calendar.clinics.places).flatMap(r=>Object.values(r).filter(v=>typeof v==='string')))
+const line=calendar.clinics.child
+add('소아 전화 상담 시간',line.source,line.hours.split('|')[0].match(/\d{1,2}:\d\d/g))
 for(const r of json('public.json'))if(r.key==='hours'||r.key==='closed')add(r.id+'.'+r.key,r.source,r.key==='hours'&&r.value?[r.value]:[])
 
 const agent={'user-agent':'Mozilla/5.0 (compatible; source-check)'}

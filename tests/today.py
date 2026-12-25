@@ -375,6 +375,9 @@ def awkward():
         for lang,selector,view in (('en','.from button',"view=1;category='all';filter='all';findMap=false;render()"),('ja','.now button',"view=3;render()")):
             q=visit(b,'11:30',width=320,lang=lang,offline=True);answer(q,1,'hakatagreen');q.evaluate('()=>{'+view+'}')
             assert q.locator(selector).count();words=q.evaluate(broken,selector);check(not words,'broken words '+str(words));done(q)
+        # Nor is a phone number split over two lines.
+        q=visit(b,'11:30',width=320,lang='ko',offline=True);answer(q,1,'hakatagreen');q.evaluate("()=>{view=1;category='medical';filter='all';findMap=false;render()}")
+        split=q.evaluate("[...document.querySelectorAll('a[href^=tel]')].filter(a=>{const r=document.createRange();r.selectNodeContents(a);return new Set([...r.getClientRects()].map(x=>Math.round(x.top))).size>1}).map(a=>a.textContent)");check(not split,'split numbers '+str(split));done(q)
         assert not bad,bad
         done(p);b.close()
 

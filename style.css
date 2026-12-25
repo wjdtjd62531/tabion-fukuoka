@@ -302,6 +302,7 @@ p.leg span{text-decoration:none}
 .chips button,.plDates button{border-radius:var(--round);padding:8px 12px}
 .from{display:flex;gap:12px;align-items:center;justify-content:space-between}
 .from button{flex:none}
+a[href^="tel:"]{white-space:nowrap}
 .list,.found,.found>section{display:grid;min-width:0}
 .found,.found>section{gap:8px}
 /* A place in four lines: the name, two lines beside the picture, then the facilities across the whole row. */
