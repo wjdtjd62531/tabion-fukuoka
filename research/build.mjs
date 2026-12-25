@@ -98,7 +98,7 @@ export function validateCalendar(c,out){
  // Urgent care hours may run past midnight.
  const k=c.clinics,times=v=>/^([01]\d|2[0-3]):[0-5]\d-([01]\d|2[0-3]):[0-5]\d$/.test(v)
  const numbers=r=>official(r)&&r.phones.every(n=>/^#?[\d-]+$/.test(n))
- check(numbers(k)&&(!k.child||numbers(k.child)&&k.child.hours.split('|').length===4),'clinics')
+ check(numbers(k)&&(!k.child||numbers(k.child)&&k.child.hours.split('|').length===4&&(y=>!y||official(y)&&calendar(y.to)&&y.hours.split('|').length===4)(k.child.yearend)),'clinics')
  for(const [id,r] of Object.entries(k.places))check(ids.has(id)&&Object.entries(r).every(([key,v])=>['pediatric','dental'].includes(key)?v===true:key==='adult'?Object.values(v).every(times):['weekday','sat','obon','holiday','newyear'].includes(key)&&times(v)),id)
  check(Array.isArray(c.exceptions),'exceptions')
  const seen=[]

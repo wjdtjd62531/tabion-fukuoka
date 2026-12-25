@@ -1286,10 +1286,10 @@ function clinicInfo(){
  const now=open.status==='stale'?tr('受付時間は市の案内で確認してください。|접수 시간을 시 안내에서 다시 확인해 주세요.|Check intake hours with the city again.|请到市官网重新确认接诊时间。'):
   wait===0?tr('いま受け付けている急患診療：|지금 접수하는 급환진료소 · |Urgent care taking patients now: |现在接诊的急诊：')+name(p):
   '<b>'+tr(plan.kids?'いま子どもを受け付ける急患診療はありません。|지금 아이를 받는 급환진료소가 없어요.|No urgent care is taking children right now.|现在没有接诊儿童的急诊。':'いま受け付けている急患診療はありません。|지금 여는 급환진료소가 없어요.|No urgent care is open right now.|现在没有开诊的急诊。')+'</b> '+tr('次の受付：|다음 접수 · |Next: |下次接诊：')+when+' · '+name(p)
- const call=list=>list.map(n=>`<a class="textlink" href="tel:${encodeURIComponent(n.replaceAll('-',''))}">${n}</a>`).join(' · '),child=plan.kids&&c.child
+ const call=list=>list.map(n=>`<a class="textlink" href="tel:${encodeURIComponent(n.replaceAll('-',''))}">${n}</a>`).join(' · '),child=plan.kids&&c.child,extra=child&&child.yearend?.to>=today&&child.yearend
  return `<div class="notice"><p>${now}</p>
  <p>${tr('受診先の電話案内（24時間）|진료 안내 전화 (24시간)|Medical phone guide (24h)|就医咨询电话（24小时）')} · ${call(c.phones)}</p>${child?`
- <p>${tr('こどもの電話相談|소아 전화 상담|Children’s medical phone line|儿童就医电话咨询')} · ${call(child.phones)}<br><small>${tr(child.hours)} · <a href="${child.source}" target="_blank" rel="noopener">${tr('福岡市|후쿠오카시|Fukuoka City|福冈市')} ↗</a> · ${child.at}</small></p>`:''}
+ <p>${tr('こどもの電話相談|소아 전화 상담|Children’s medical phone line|儿童就医电话咨询')} · ${call(child.phones)}<br>${extra?`<b>${tr(extra.hours)}</b> <a class="textlink" href="${extra.source}" target="_blank" rel="noopener">PDF ↗</a><br>`:''}<small>${tr(child.hours)} · <a href="${child.source}" target="_blank" rel="noopener">${tr('福岡市|후쿠오카시|Fukuoka City|福冈市')} ↗</a> · ${child.at}</small></p>`:''}
  <small>${tr('混雑すると受付が早く終わることがあります。救急は119。|붐비면 접수가 일찍 끝날 수 있어요. 긴급하면 119.|Intake may close early when busy. In an emergency call 119.|就诊人多时可能提前停止接诊。需要急救请拨119。')} <a href="${c.source}" target="_blank" rel="noopener">${tr('福岡市|후쿠오카시|Fukuoka City|福冈市')} ↗</a> · ${c.at}</small></div>`
 }
 function eligibleDay(p,date){

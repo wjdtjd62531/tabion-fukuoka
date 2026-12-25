@@ -90,6 +90,8 @@ assert.doesNotMatch(info,/없어요/);assert.equal(list.match(/data-place="(\w+)
 ;[info]=clinics('2027-01-14','11:30').split('~')
 assert.match(info,/href="tel:%238000"/);assert.match(info,/href="tel:0927314119"/);assert.match(info,/평일 19:00–다음 날 07:00/)
 assert.doesNotMatch(run(`withPlan({...defaults,kids:false},clinicInfo)`),/8000/)
+// Over the year end the line answers all day; the note goes away once that period is over.
+assert.doesNotMatch(info,/24시간 상담/);assert.match(clinics('2026-12-31','11:30').split('~')[0],/12\/31–1\/3은 24시간 상담/)
 ;[info,list]=clinics('2027-01-16','18:30').split('~')
 // Children: the three with paediatrics come first, the dentist last.
 assert.deepEqual([...clinics('2027-01-17','10:00').split('~')[1].matchAll(/<article class="place"><button class="open" data-place="(\w+)"/g)].map(m=>m[1]).filter((_,i)=>i<3).sort(),['urgent','urgente','urgents'])

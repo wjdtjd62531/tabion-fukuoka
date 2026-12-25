@@ -150,6 +150,12 @@
    "source": "https://www.city.fukuoka.lg.jp/hofuku/chiikiiryo/kyukyuiryo-syobo/00001_2.html",
    "at": "2026-12-25",
    "phones": ["#8000", "092-731-4119"],
+   "yearend": {
+    "to": "2027-01-03",
+    "source": "https://www.city.fukuoka.lg.jp/hofuku/chiikiiryo/kyukyuiryo-syobo/documents/nenmatunensinokyuukansinryou_henkou.pdf",
+    "at": "2026-12-25",
+    "hours": "12/31–1/3は24時間対応|12/31–1/3은 24시간 상담해요|24 hours a day, 31 Dec–3 Jan|12/31–1/3期间24小时咨询"
+   },
    "hours": "平日19:00–翌7:00・土曜12:00–翌7:00・日祝は終日（翌7:00まで）|평일 19:00–다음 날 07:00 · 토 12:00–다음 날 07:00 · 일·공휴일 종일 (다음 날 07:00까지)|Weekdays 19:00–07:00 next day · Sat 12:00–07:00 next day · Sun and holidays all day, to 07:00 next day|平日19:00–次日07:00 · 周六12:00–次日07:00 · 周日和节假日全天（至次日07:00）"
   },
   "places": {
